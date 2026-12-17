@@ -1,8 +1,8 @@
 (function () {
   'use strict';
-  const nativeFetch = window.fetch.bind(window);
+  const nativeFetch = window.fetch ? window.fetch.bind(window) : () => Promise.reject(new Error('fetch not available'));
   window.__slateNotesOptionalSyncRequests = [];
-  window.fetch = function (input, init) {
+  const customFetch = function (input, init) {
     const requestUrl = typeof input === 'string' ? input : input && input.url || '';
     if (String(requestUrl).includes('/api/slate-notes/local/sync-notion')) {
       let payload = {};
@@ -18,4 +18,13 @@
     }
     return nativeFetch(input, init);
   };
+  try {
+    Object.defineProperty(window, 'fetch', {
+      value: customFetch,
+      writable: true,
+      configurable: true
+    });
+  } catch (e) {
+    try { window.fetch = customFetch; } catch (_) {}
+  }
 })();

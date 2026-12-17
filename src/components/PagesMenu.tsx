@@ -49,6 +49,7 @@ interface PagesMenuProps {
   onToCItemClick: (id: string) => void;
   onDeletePage: (id: string) => void;
   onOpenImport: () => void;
+  onOpenSettings?: (category?: string) => void;
   theme: ReadingTheme;
   isSyncing?: boolean;
   loadingRegistryId?: string | null;
@@ -68,7 +69,7 @@ function StatusDot({ status, fallbackIcon }: { status?: string; fallbackIcon: Re
   }
 
   if (status === 'checking') {
-    return <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin mt-0.5 flex-shrink-0" />;
+    return <Loader2 className="w-3.5 h-3.5 text-[#FF8C32] animate-spin mt-0.5 flex-shrink-0" />;
   }
 
   let color = "bg-neutral-500";
@@ -104,6 +105,7 @@ export default function PagesMenu({
   onToCItemClick,
   onDeletePage,
   onOpenImport,
+  onOpenSettings,
   theme,
   isSyncing = false,
   loadingRegistryId = null,
@@ -119,6 +121,9 @@ export default function PagesMenu({
   const [headings, setHeadings] = useState<ToCItem[]>([]);
   const [registrySearchTerm, setRegistrySearchTerm] = useState("");
   const [isReadLaterExpanded, setIsReadLaterExpanded] = useState<boolean>(true);
+  const [isPagesExpanded, setIsPagesExpanded] = useState<boolean>(true);
+  const [isDatabasesExpanded, setIsDatabasesExpanded] = useState<boolean>(true);
+  const [isLocalVaultExpanded, setIsLocalVaultExpanded] = useState<boolean>(true);
 
   // Notion API Connections State
   const [notionToken, setNotionToken] = useState<string>(() => {
@@ -139,8 +144,7 @@ export default function PagesMenu({
 
   // Helper to fetch Notion API connections
   const fetchConnections = async (tokenToUse?: string) => {
-    const token = tokenToUse || notionToken;
-    if (!token) return;
+    const token = tokenToUse !== undefined ? tokenToUse : notionToken;
 
     setIsFetchingConnections(true);
     setConnectionError(null);
@@ -149,7 +153,7 @@ export default function PagesMenu({
       const response = await fetch("/api/slate-notes/notion-search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: "", notionToken: token })
+        body: JSON.stringify({ query: "", notionToken: token || "" })
       });
 
       if (!response.ok) {
@@ -181,11 +185,15 @@ export default function PagesMenu({
         };
       });
 
-      setApiConnections(mappedConnections);
-      localStorage.setItem("stylo_api_connections_cache", JSON.stringify(mappedConnections));
+      if (mappedConnections.length > 0) {
+        setApiConnections(mappedConnections);
+        localStorage.setItem("stylo_api_connections_cache", JSON.stringify(mappedConnections));
+      }
     } catch (err: any) {
-      console.error("[PagesMenu] Fetch connections failed:", err);
-      setConnectionError(err.message || "Failed to sync connections.");
+      console.warn("[PagesMenu] Fetch connections warning:", err.message);
+      if (token) {
+        setConnectionError(err.message || "Failed to sync connections.");
+      }
     } finally {
       setIsFetchingConnections(false);
     }
@@ -202,35 +210,36 @@ export default function PagesMenu({
       localStorage.removeItem("notion_integration_token");
       localStorage.removeItem("stylo_api_connections_cache");
       setApiConnections([]);
+      fetchConnections("");
     }
   };
 
-  // Sync token changes from localStorage
+  // Sync token changes from localStorage or same-tab Settings updates
   useEffect(() => {
     const handleStorageChange = () => {
       const currentToken = localStorage.getItem("notion_integration_token") || "";
       if (currentToken !== notionToken) {
         setNotionToken(currentToken);
-        if (currentToken) {
-          fetchConnections(currentToken);
-        } else {
-          setApiConnections([]);
-        }
+        fetchConnections(currentToken);
+      } else {
+        fetchConnections(currentToken);
       }
     };
     window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    window.addEventListener("notion-token-updated", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("notion-token-updated", handleStorageChange);
+    };
   }, [notionToken]);
 
   // Initial load & 60-second background polling to keep API connections updated
   useEffect(() => {
-    if (notionToken) {
-      fetchConnections(notionToken);
-      const interval = setInterval(() => {
-        fetchConnections(notionToken);
-      }, 60000); // 60 seconds
-      return () => clearInterval(interval);
-    }
+    fetchConnections();
+    const interval = setInterval(() => {
+      fetchConnections();
+    }, 60000); // 60 seconds
+    return () => clearInterval(interval);
   }, [notionToken]);
 
   // Extract headings whenever the active document changes
@@ -238,12 +247,12 @@ export default function PagesMenu({
     setHeadings(extractHeadings(activeDoc.markdown));
   }, [activeDoc.markdown]);
 
+  const hasLiveApi = apiConnections && apiConnections.length > 0;
+
   // Is a document a custom imported page?
-  // A document is custom if its URL is not in our active source list
-  // and it is not a generic starter doc with ID "welcome-guide" or "meditation-journal".
   const getCustomPages = () => {
     return allPages.filter(doc => {
-      const activeSource = notionToken ? apiConnections : PRESET_REGISTRY_LINKS;
+      const activeSource = hasLiveApi ? apiConnections : PRESET_REGISTRY_LINKS;
       const isPreset = activeSource.some(link => link.url === doc.url);
       const isStarter = doc.id === "welcome-guide" || doc.id === "meditation-journal";
       return !isPreset && !isStarter;
@@ -252,8 +261,8 @@ export default function PagesMenu({
 
   const customPages = getCustomPages();
 
-  // Pick the source based on token presence
-  const activeLinksSource = notionToken ? apiConnections : PRESET_REGISTRY_LINKS;
+  // Pick the source based on live API availability
+  const activeLinksSource = hasLiveApi ? apiConnections : PRESET_REGISTRY_LINKS;
 
   // Filter links based on user sidebar search
   const filteredRegistry = activeLinksSource.filter(link => {
@@ -304,57 +313,62 @@ export default function PagesMenu({
       
       {/* HEADER PANEL: WORKSPACE LINKS */}
       <div 
-        className="flex items-center justify-between p-3 border-b border-white/10 select-none bg-white/[0.02]"
+        className="flex items-center justify-between p-3 border-b border-white/[0.07] select-none bg-white/[0.02]"
         id="registry-menu-header"
       >
-        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest font-semibold opacity-90 text-white text-left">
-          <BookMarked className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
-          <span>{notionToken ? "API Connections" : "Workspace Links"}</span>
-          <span className="text-[9px] bg-white/10 px-1.5 py-0.2 rounded text-neutral-300 font-mono">
+        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest font-semibold opacity-95 text-[#F1F1F1] text-left">
+          <BookMarked className="w-3.5 h-3.5 text-[#FF8C32]" />
+          <span>{hasLiveApi ? "Notion Navigator" : "Workspace Links"}</span>
+          {hasLiveApi && (
+            <span className="text-[8px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.2 rounded font-mono font-bold flex items-center gap-1">
+              <Check className="w-2.5 h-2.5" /> LIVE
+            </span>
+          )}
+          <span className="text-[9px] bg-white/[0.08] px-1.5 py-0.2 rounded text-[#A0A0A0] font-mono tabular-nums">
             {filteredRegistry.length + customPages.length}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
-          {notionToken && (
-            <>
-              {/* Sync / Refresh Connections */}
-              <button
-                type="button"
-                onClick={() => fetchConnections()}
-                disabled={isFetchingConnections}
-                className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-all cursor-pointer disabled:opacity-50"
-                title="Sync and update Notion API connections"
-                id="pages-menu-btn-sync-connections"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${isFetchingConnections ? "animate-spin text-amber-400" : "text-neutral-400"}`} />
-              </button>
+          {/* Sync / Refresh Connections - Always accessible */}
+          <button
+            type="button"
+            onClick={() => fetchConnections()}
+            disabled={isFetchingConnections}
+            className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-[#A0A0A0] hover:text-[#F1F1F1] transition-all cursor-pointer disabled:opacity-50"
+            title="Sync and update Notion API connections"
+            id="pages-menu-btn-sync-connections"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isFetchingConnections ? "animate-spin text-[#FF8C32]" : "text-[#A0A0A0]"}`} />
+          </button>
 
-              {/* Manage Connection settings toggle */}
-              <button
-                type="button"
-                onClick={() => {
-                  setTokenInputVal(notionToken);
-                  setShowTokenInput(!showTokenInput);
-                }}
-                className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-all cursor-pointer"
-                title="Manage Connection"
-                id="pages-menu-btn-manage-connection"
-              >
-                <Settings className={`w-3.5 h-3.5 ${showTokenInput ? "text-amber-400" : "text-neutral-400"}`} />
-              </button>
-            </>
-          )}
+          {/* Manage Connection settings toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenSettings) {
+                onOpenSettings("connections");
+              } else {
+                setTokenInputVal(notionToken);
+                setShowTokenInput(!showTokenInput);
+              }
+            }}
+            className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-[#A0A0A0] hover:text-[#FF8C32] transition-all cursor-pointer"
+            title="Manage Notion Connection in Settings"
+            id="pages-menu-btn-manage-connection"
+          >
+            <Settings className="w-3.5 h-3.5" />
+          </button>
 
           {/* Quick Add / Import Page trigger */}
           <button
             type="button"
             onClick={onOpenImport}
-            className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-all cursor-pointer"
-            title="Add a custom Notion workspace link"
+            className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-[#A0A0A0] hover:text-[#FF8C32] transition-all cursor-pointer"
+            title="Import or link Notion workspace page"
             id="pages-menu-btn-import"
           >
-            <Plus className="w-3.5 h-3.5 text-neutral-400" />
+            <Plus className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
@@ -362,20 +376,20 @@ export default function PagesMenu({
       <div className="p-2.5 space-y-3 select-none flex flex-col">
         {/* Quick search filter */}
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 w-3 h-3 text-neutral-500" />
+          <Search className="absolute left-2.5 top-2.5 w-3 h-3 text-[#585A60]" />
           <input
             type="text"
             value={registrySearchTerm}
             onChange={(e) => setRegistrySearchTerm(e.target.value)}
             placeholder="Search workspace links..."
-            className="w-full text-xs pl-8 pr-7 py-1.5 rounded border bg-black/40 border-white/10 text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-amber-500 transition-all"
+            className="w-full text-xs pl-8 pr-7 py-1.5 rounded-lg border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32] transition-all"
             id="sidebar-registry-search"
           />
           {registrySearchTerm && (
             <button
               type="button"
               onClick={() => setRegistrySearchTerm("")}
-              className="absolute right-2 top-2 text-xs text-neutral-500 hover:text-white"
+              className="absolute right-2 top-2 text-xs text-[#A0A0A0] hover:text-[#F1F1F1]"
             >
               ×
             </button>
@@ -384,16 +398,16 @@ export default function PagesMenu({
 
         {/* Notion API Connected Pages Only Toggle */}
         {onToggleFilterOnlyNotionAPI && (
-          <div className="flex items-center justify-between p-2 rounded-lg bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 transition-all select-none" id="sidebar-filter-notion-toggle">
-            <span className="text-[10px] font-mono text-neutral-400 uppercase tracking-wide flex items-center gap-1.5">
-              <Wifi className={`w-3 h-3 ${filterOnlyNotionAPI ? "text-amber-400 animate-pulse" : "text-neutral-500"}`} />
+          <div className="flex items-center justify-between p-2 rounded-lg bg-[#202124]/60 hover:bg-[#202124] border border-white/[0.07] transition-all select-none" id="sidebar-filter-notion-toggle">
+            <span className="text-[10px] font-mono text-[#A0A0A0] uppercase tracking-wide flex items-center gap-1.5">
+              <Wifi className={`w-3 h-3 ${filterOnlyNotionAPI ? "text-[#FF8C32]" : "text-[#585A60]"}`} />
               <span>Notion API Only</span>
             </span>
             <button
               type="button"
               onClick={() => onToggleFilterOnlyNotionAPI(!filterOnlyNotionAPI)}
               className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                filterOnlyNotionAPI ? "bg-amber-500" : "bg-neutral-800"
+                filterOnlyNotionAPI ? "bg-[#FF8C32]" : "bg-[#292B2E]"
               }`}
               id="btn-toggle-notion-filter"
               title="Filter sidebar to only show Notion API connected pages"
@@ -414,40 +428,38 @@ export default function PagesMenu({
             onClick={() => setShowDashboard(true)}
             className={`w-full flex items-center gap-2.5 p-2 rounded-lg transition-all border text-left cursor-pointer ${
               showDashboard 
-                ? "bg-amber-500/10 border-amber-500/35 text-amber-400 font-bold" 
-                : "bg-white/[0.01] border-white/5 hover:bg-white/[0.03] text-neutral-300 hover:text-white"
+                ? "bg-[rgba(255,140,50,0.12)] border-[#FF8C32]/35 text-[#FF8C32] font-bold" 
+                : "bg-[#202124]/50 border-white/[0.07] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1]"
             }`}
             id="btn-sidebar-dashboard"
           >
-            <Home className={`w-3.5 h-3.5 ${showDashboard ? "text-amber-400" : "text-neutral-400"}`} />
-            <span className="text-xs tracking-wide">🏠 Master Dashboard</span>
+            <Home className={`w-3.5 h-3.5 ${showDashboard ? "text-[#FF8C32]" : "text-[#A0A0A0]"}`} />
+            <span className="text-xs tracking-wide">Master Dashboard</span>
             {showDashboard && (
-              <span className="text-[8px] font-mono font-extrabold bg-amber-500/25 text-amber-400 px-1.5 py-0.5 rounded uppercase ml-auto">
+              <span className="text-[8px] font-mono font-extrabold bg-[#FF8C32]/20 text-[#FF8C32] px-1.5 py-0.5 rounded uppercase ml-auto">
                 Active
               </span>
             )}
           </button>
         )}
 
-        {/* Token Management Inline Panel */}
-        {(showTokenInput || !notionToken) && (
-          <div className="p-3 rounded-lg border border-white/10 bg-white/[0.02] space-y-2.5 animate-fade-in text-left">
+        {/* Token Management Inline Panel (toggled via button or shown when disconnected) */}
+        {showTokenInput && (
+          <div className="p-3 rounded-lg border border-white/[0.08] bg-[#202124]/80 space-y-2.5 animate-fade-in text-left">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-amber-400 font-bold">
-                <Lock className="w-3 h-3 text-amber-500" />
+              <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-[#FF8C32] font-bold">
+                <Lock className="w-3 h-3 text-[#FF8C32]" />
                 <span>Notion Workspace Connection</span>
               </div>
-              {notionToken && (
-                <button
-                  type="button"
-                  onClick={() => setShowTokenInput(false)}
-                  className="text-neutral-500 hover:text-white text-[10px] uppercase font-mono"
-                >
-                  Cancel
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowTokenInput(false)}
+                className="text-[#A0A0A0] hover:text-[#F1F1F1] text-[10px] uppercase font-mono"
+              >
+                Close
+              </button>
             </div>
-            <p className="text-[10px] text-neutral-400 font-sans leading-relaxed">
+            <p className="text-[10px] text-[#A0A0A0] font-sans leading-relaxed">
               Connect your Notion workspace by saving your Integration Token. Real-time connections will automatically update.
             </p>
             <div className="space-y-1.5">
@@ -456,14 +468,14 @@ export default function PagesMenu({
                 placeholder="Enter Notion secret_..."
                 value={tokenInputVal}
                 onChange={(e) => setTokenInputVal(e.target.value)}
-                className="w-full text-xs px-2.5 py-1.5 rounded border bg-black/60 border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500 font-mono"
+                className="w-full text-xs px-2.5 py-1.5 rounded border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32] font-mono"
               />
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => handleSaveTokenInSidebar(tokenInputVal)}
                   disabled={isFetchingConnections}
-                  className="flex-1 py-1.5 bg-amber-500 hover:bg-amber-600 text-black font-bold font-mono text-[10px] uppercase tracking-wider rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="flex-1 py-1.5 bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] font-bold font-mono text-[10px] uppercase tracking-wider rounded-md transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
                 >
                   {isFetchingConnections ? (
                     <Loader2 className="w-3 h-3 animate-spin" />
@@ -475,11 +487,9 @@ export default function PagesMenu({
                   <button
                     type="button"
                     onClick={() => {
-                      if (confirm("Disconnect Notion Integration? Your API connections list will be cleared.")) {
-                        handleSaveTokenInSidebar("");
-                        setTokenInputVal("");
-                        setShowTokenInput(false);
-                      }
+                      handleSaveTokenInSidebar("");
+                      setTokenInputVal("");
+                      setShowTokenInput(false);
                     }}
                     className="px-2.5 py-1.5 bg-rose-950/40 hover:bg-rose-900/40 text-rose-300 border border-rose-900/30 font-bold font-mono text-[10px] uppercase tracking-wider rounded-md transition-all cursor-pointer"
                   >
@@ -506,31 +516,31 @@ export default function PagesMenu({
           ) : (
             <>
               {/* Read Later Queue Section */}
-              <div className="space-y-1.5 pb-2 border-b border-white/5" id="read-later-queue-section">
+              <div className="space-y-1.5 pb-2 border-b border-white/[0.07]" id="read-later-queue-section">
                 <button
                   type="button"
                   onClick={() => setIsReadLaterExpanded(!isReadLaterExpanded)}
-                  className="w-full flex items-center justify-between p-2 rounded-lg bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/15 transition-all text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-2 rounded-lg bg-[#202124]/80 hover:bg-[#292B2E] border border-[#FF8C32]/20 transition-all text-left cursor-pointer"
                   id="btn-toggle-read-later-collapse"
                 >
-                  <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                    <Bookmark className="w-3.5 h-3.5 fill-current text-amber-400" />
+                  <span className="text-[10px] font-mono font-bold text-[#FF8C32] uppercase tracking-wider flex items-center gap-1.5">
+                    <Bookmark className="w-3.5 h-3.5 fill-current text-[#FF8C32]" />
                     <span>Read Later Queue</span>
-                    <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded font-mono">
+                    <span className="text-[9px] bg-[#FF8C32]/20 text-[#FF8C32] px-1.5 py-0.2 rounded font-mono tabular-nums">
                       {readLaterPages.length}
                     </span>
                   </span>
                   {isReadLaterExpanded ? (
-                    <ChevronDown className="w-3 h-3 text-amber-400" />
+                    <ChevronDown className="w-3 h-3 text-[#FF8C32]" />
                   ) : (
-                    <ChevronRight className="w-3 h-3 text-amber-400" />
+                    <ChevronRight className="w-3 h-3 text-[#FF8C32]" />
                   )}
                 </button>
 
                 {isReadLaterExpanded && (
                   <div className="pl-1 space-y-1 animate-fade-in" id="read-later-queue-list">
                     {readLaterPages.length === 0 ? (
-                      <div className="p-4 text-center text-[10px] text-neutral-500 italic bg-white/[0.01] border border-dashed border-white/5 rounded-lg leading-relaxed">
+                      <div className="p-4 text-center text-[10px] text-[#585A60] italic bg-[#202124]/30 border border-dashed border-white/[0.07] rounded-lg leading-relaxed">
                         No articles saved for later. Click the bookmark button on any article to add it here.
                       </div>
                     ) : (
@@ -543,13 +553,13 @@ export default function PagesMenu({
                             <div 
                               className={`group/link flex items-center justify-between p-2 rounded-lg transition-all border relative overflow-hidden ${
                                 isActive 
-                                  ? "bg-amber-500/10 border-amber-500/20 shadow-md" 
-                                  : "bg-white/[0.01] border-transparent hover:bg-white/[0.03]"
+                                  ? "bg-[rgba(255,140,50,0.12)] border-[#FF8C32]/30 shadow-md" 
+                                  : "bg-white/[0.01] border-transparent hover:bg-[#292B2E]/60"
                               }`}
                             >
                               {isScanning && (
                                 <motion.div 
-                                  className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-500/15 to-transparent pointer-events-none"
+                                  className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FF8C32]/15 to-transparent pointer-events-none"
                                   animate={{ x: ['-100%', '100%'] }}
                                   transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
                                 />
@@ -565,18 +575,18 @@ export default function PagesMenu({
                                 id={`btn-select-readlater-${doc.id}`}
                               >
                                 {isActive ? (
-                                  <BookOpen className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+                                  <BookOpen className="w-3.5 h-3.5 text-[#FF8C32] mt-0.5 flex-shrink-0" />
                                 ) : (
-                                  <Bookmark className="w-3 h-3 text-amber-500/70 fill-current mt-1 flex-shrink-0 group-hover/link:text-amber-500 transition-colors" />
+                                  <Bookmark className="w-3 h-3 text-[#FF8C32]/70 fill-current mt-1 flex-shrink-0 group-hover/link:text-[#FF8C32] transition-colors" />
                                 )}
 
                                 <div className="flex flex-col min-w-0 flex-1">
                                   <span className={`truncate text-xs leading-tight font-medium ${
-                                    isActive ? "font-bold text-white" : "text-neutral-300 hover:text-white"
+                                    isActive ? "font-bold text-[#F1F1F1]" : "text-[#A0A0A0] hover:text-[#F1F1F1]"
                                   }`}>
                                     {doc.title}
                                   </span>
-                                  <span className="text-[8px] font-mono text-amber-500/70 truncate">
+                                  <span className="text-[8px] font-mono text-[#FF8C32]/75 truncate">
                                     Queued Article
                                   </span>
                                 </div>
@@ -589,7 +599,7 @@ export default function PagesMenu({
                                     e.stopPropagation();
                                     onToggleReadLater?.(doc);
                                   }}
-                                  className="p-1 rounded hover:bg-amber-500/10 text-neutral-500 hover:text-amber-400 transition-all cursor-pointer"
+                                  className="p-1 rounded hover:bg-[#FF8C32]/15 text-[#A0A0A0] hover:text-[#FF8C32] transition-all cursor-pointer"
                                   title="Remove from Read Later Queue"
                                   id={`btn-remove-readlater-${doc.id}`}
                                 >
@@ -606,142 +616,261 @@ export default function PagesMenu({
                 )}
               </div>
 
-              {/* Render PRESET REGISTRY LINKS */}
-              {sortedRegistry.map(link => {
-                const existingDoc = allPages.find(p => p.url === link.url);
-                const isActive = isPresetActive(link);
-                const isLoading = loadingRegistryId === link.id;
-                const isAccessible = notionToken ? true : linkStatuses?.[link.id]?.status === 'public';
-                const isScanning = scanningIds.includes(link.id);
+              {/* Expandable Databases Section (if any databases exist) */}
+              {sortedRegistry.filter(l => l.type === 'database').length > 0 && (
+                <div className="space-y-1.5 pb-2 border-b border-white/[0.07]" id="databases-accordion-section">
+                  <button
+                    type="button"
+                    onClick={() => setIsDatabasesExpanded(!isDatabasesExpanded)}
+                    className="w-full flex items-center justify-between p-1.5 rounded-lg bg-white/[0.02] hover:bg-[#202124] border border-white/[0.05] transition-all text-left cursor-pointer"
+                  >
+                    <span className="text-[10px] font-mono font-bold text-[#FF8C32] uppercase tracking-wider flex items-center gap-1.5">
+                      <Database className="w-3.5 h-3.5 text-[#FF8C32]" />
+                      <span>Notion Databases</span>
+                      <span className="text-[9px] bg-[#FF8C32]/20 text-[#FF8C32] px-1.5 py-0.2 rounded font-mono tabular-nums">
+                        {sortedRegistry.filter(l => l.type === 'database').length}
+                      </span>
+                    </span>
+                    {isDatabasesExpanded ? <ChevronDown className="w-3 h-3 text-[#FF8C32]" /> : <ChevronRight className="w-3 h-3 text-[#FF8C32]" />}
+                  </button>
+                  {isDatabasesExpanded && (
+                    <div className="space-y-1 animate-fade-in">
+                      {sortedRegistry.filter(l => l.type === 'database').map(link => {
+                        const existingDoc = allPages.find(p => p.url === link.url);
+                        const isActive = isPresetActive(link);
+                        const isLoading = loadingRegistryId === link.id;
+                        const isAccessible = hasLiveApi ? true : (notionToken ? true : linkStatuses?.[link.id]?.status === 'public');
+                        const isScanning = scanningIds.includes(link.id);
 
-                return (
-                  <div key={link.id} className="flex flex-col space-y-1" id={`page-node-${link.id}`}>
-                    <div
-                      className={`group/link flex items-center justify-between p-2 rounded-lg transition-all border relative overflow-hidden ${
-                        isActive 
-                          ? "bg-amber-500/10 border-amber-500/20 shadow-md" 
-                          : isAccessible
-                            ? "bg-emerald-500/5 border-emerald-500/15 hover:bg-emerald-500/10"
-                            : existingDoc 
-                              ? "bg-white/[0.01] border-transparent hover:bg-white/[0.03]"
-                              : "bg-transparent border-transparent hover:bg-white/[0.02]"
-                      }`}
-                    >
-                      {/* Subtle sweeping gradient row-level loader if currently being checked */}
-                      {isScanning && (
-                        <motion.div 
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-500/15 to-transparent pointer-events-none"
-                          animate={{ x: ['-100%', '100%'] }}
-                          transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
-                        />
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => onLoadRegistryLink?.(link)}
-                        disabled={isLoading}
-                        className="flex-1 flex items-start gap-2 text-left truncate cursor-pointer disabled:opacity-50 z-10"
-                        id={`btn-select-preset-${link.id}`}
-                      >
-                        {isLoading ? (
-                          <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin mt-0.5 flex-shrink-0" />
-                        ) : isActive ? (
-                          isSyncing ? (
-                            <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin mt-0.5 flex-shrink-0" />
-                          ) : (
-                            <BookOpen className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
-                          )
-                        ) : (
-                          <StatusDot 
-                            status={isScanning ? 'checking' : linkStatuses?.[link.id]?.status} 
-                            fallbackIcon={
-                              link.type === 'database' ? (
-                                <Database className="w-3.5 h-3.5 text-indigo-400 mt-0.5 flex-shrink-0" />
-                              ) : (
-                                <Globe className="w-3.5 h-3.5 text-neutral-500 group-hover/link:text-amber-500 transition-colors mt-0.5 flex-shrink-0" />
-                              )
-                            }
-                          />
-                        )}
-
-                        <div className="flex flex-col min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className={`truncate text-xs leading-tight ${
-                              isActive ? "font-bold text-white" : isAccessible ? "font-medium text-emerald-300 hover:text-emerald-200" : existingDoc ? "text-neutral-200 hover:text-white" : "text-neutral-400 hover:text-white"
-                            }`}>
-                              {link.title}
-                            </span>
-                            {isAccessible && (
-                              <span className="text-[8px] font-mono font-extrabold bg-emerald-500/15 text-emerald-400 px-1 py-0.2 rounded uppercase flex-shrink-0">
-                                {notionToken ? "Connected" : "Active"}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-[9px] font-mono text-neutral-500 group-hover/link:text-neutral-400 transition-colors truncate">
-                            {link.category}
-                          </span>
-                        </div>
-
-                        {isActive && isSyncing && (
-                          <span className="text-[8px] font-mono font-bold bg-amber-500/15 text-amber-400 px-1 py-0.5 rounded uppercase flex-shrink-0 animate-pulse mt-0.5">
-                            Syncing
-                          </span>
-                        )}
-                      </button>
-
-                      {/* Direct External Link to Notion */}
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="opacity-0 group-hover/link:opacity-100 p-1.5 text-neutral-500 hover:text-white rounded transition-opacity"
-                        title="Open page in Notion"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-
-                    {/* Table of Contents headings nested directly beneath the active preset link */}
-                    {isActive && headings.length > 0 && (
-                      <div 
-                        className="ml-3 pl-3.5 border-l border-white/10 border-dashed py-1.5 space-y-1 animate-fade-in"
-                        id={`toc-submenu-${link.id}`}
-                      >
-                        <div className="text-[9px] font-mono uppercase tracking-wider text-neutral-500 select-none pb-1">
-                          Table of Contents
-                        </div>
-                        
-                        {headings.map((heading) => {
-                          const isHeadingActive = activeHeadingId === heading.id;
-                          const paddingLeft = 
-                            heading.level === 1 ? "pl-0" : 
-                            heading.level === 2 ? "pl-3" : "pl-5";
-
-                          return (
-                            <button
-                              key={heading.id}
-                              onClick={() => onToCItemClick(heading.id)}
-                              className={`w-full text-left py-0.5 px-2 rounded text-[11px] transition-all duration-150 flex items-start gap-1 group/item ${paddingLeft} ${
-                                isHeadingActive
-                                  ? "bg-white/5 text-amber-400 font-medium translate-x-1"
-                                  : "text-neutral-400 hover:text-neutral-200"
+                        return (
+                          <div key={link.id} className="flex flex-col space-y-1" id={`page-node-${link.id}`}>
+                            <div
+                              className={`group/link flex items-center justify-between p-2 rounded-lg transition-all border relative overflow-hidden ${
+                                isActive 
+                                  ? "bg-[rgba(255,140,50,0.12)] border-[#FF8C32]/30 shadow-md" 
+                                  : isAccessible
+                                    ? "bg-emerald-500/5 border-emerald-500/15 hover:bg-emerald-500/10"
+                                    : existingDoc 
+                                      ? "bg-white/[0.01] border-transparent hover:bg-[#292B2E]/60"
+                                      : "bg-transparent border-transparent hover:bg-[#292B2E]/40"
                               }`}
-                              id={`toc-submenu-item-${heading.id}`}
                             >
-                              <Hash className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 transition-opacity ${
-                                isHeadingActive ? "opacity-100" : "opacity-0 group-hover/item:opacity-40"
-                              }`} />
-                              <span className="truncate leading-tight" title={heading.text}>
-                                {heading.text}
-                              </span>
+                              {isScanning && (
+                                <motion.div 
+                                  className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FF8C32]/15 to-transparent pointer-events-none"
+                                  animate={{ x: ['-100%', '100%'] }}
+                                  transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                                />
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={() => onLoadRegistryLink?.(link)}
+                                disabled={isLoading}
+                                className="flex-1 flex items-start gap-2 text-left truncate cursor-pointer disabled:opacity-50 z-10"
+                                id={`btn-select-preset-${link.id}`}
+                              >
+                                {isLoading ? (
+                                  <Loader2 className="w-3.5 h-3.5 text-[#FF8C32] animate-spin mt-0.5 flex-shrink-0" />
+                                ) : isActive ? (
+                                  isSyncing ? (
+                                    <Loader2 className="w-3.5 h-3.5 text-[#FF8C32] animate-spin mt-0.5 flex-shrink-0" />
+                                  ) : (
+                                    <BookOpen className="w-3.5 h-3.5 text-[#FF8C32] mt-0.5 flex-shrink-0" />
+                                  )
+                                ) : (
+                                  <Database className="w-3.5 h-3.5 text-[#FF8C32] mt-0.5 flex-shrink-0" />
+                                )}
+
+                                <div className="flex flex-col min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <span className={`truncate text-xs leading-tight ${
+                                      isActive ? "font-bold text-[#F1F1F1]" : isAccessible ? "font-medium text-emerald-300 hover:text-emerald-200" : existingDoc ? "text-[#F1F1F1]/90 hover:text-white" : "text-[#A0A0A0] hover:text-[#F1F1F1]"
+                                    }`}>
+                                      {link.title}
+                                    </span>
+                                    {isAccessible && (
+                                      <span className="text-[8px] font-mono font-extrabold bg-emerald-500/15 text-emerald-400 px-1 py-0.2 rounded uppercase flex-shrink-0">
+                                        {hasLiveApi ? "Synced" : (notionToken ? "Connected" : "Active")}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <span className="text-[9px] font-mono text-[#585A60] group-hover/link:text-[#A0A0A0] transition-colors truncate">
+                                    Database
+                                  </span>
+                                </div>
+                              </button>
+
+                              <a
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="opacity-0 group-hover/link:opacity-100 p-1.5 text-neutral-500 hover:text-white rounded transition-opacity"
+                                title="Open database in Notion"
+                              >
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Expandable Pages Section */}
+              <div className="space-y-1.5 pb-2" id="pages-accordion-section">
+                <button
+                  type="button"
+                  onClick={() => setIsPagesExpanded(!isPagesExpanded)}
+                  className="w-full flex items-center justify-between p-1.5 rounded-lg bg-white/[0.02] hover:bg-[#202124] border border-white/[0.05] transition-all text-left cursor-pointer"
+                >
+                  <span className="text-[10px] font-mono font-bold text-[#F1F1F1] uppercase tracking-wider flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-[#FF8C32]" />
+                    <span>{hasLiveApi ? "Notion Pages" : "Workspace Links"}</span>
+                    <span className="text-[9px] bg-white/[0.08] text-[#A0A0A0] px-1.5 py-0.2 rounded font-mono tabular-nums">
+                      {sortedRegistry.filter(l => l.type !== 'database').length}
+                    </span>
+                  </span>
+                  {isPagesExpanded ? <ChevronDown className="w-3 h-3 text-[#A0A0A0]" /> : <ChevronRight className="w-3 h-3 text-[#A0A0A0]" />}
+                </button>
+
+                {isPagesExpanded && (
+                  <div className="space-y-1 animate-fade-in">
+                    {sortedRegistry.filter(l => l.type !== 'database').map(link => {
+                      const existingDoc = allPages.find(p => p.url === link.url);
+                      const isActive = isPresetActive(link);
+                      const isLoading = loadingRegistryId === link.id;
+                      const isAccessible = hasLiveApi ? true : (notionToken ? true : linkStatuses?.[link.id]?.status === 'public');
+                      const isScanning = scanningIds.includes(link.id);
+
+                      return (
+                        <div key={link.id} className="flex flex-col space-y-1" id={`page-node-${link.id}`}>
+                          <div
+                            className={`group/link flex items-center justify-between p-2 rounded-lg transition-all border relative overflow-hidden ${
+                              isActive 
+                                ? "bg-[rgba(255,140,50,0.12)] border-[#FF8C32]/30 shadow-md" 
+                                : isAccessible
+                                  ? "bg-emerald-500/5 border-emerald-500/15 hover:bg-emerald-500/10"
+                                  : existingDoc 
+                                    ? "bg-white/[0.01] border-transparent hover:bg-[#292B2E]/60"
+                                    : "bg-transparent border-transparent hover:bg-[#292B2E]/40"
+                            }`}
+                          >
+                            {isScanning && (
+                              <motion.div 
+                                className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FF8C32]/15 to-transparent pointer-events-none"
+                                animate={{ x: ['-100%', '100%'] }}
+                                transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
+                              />
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() => onLoadRegistryLink?.(link)}
+                              disabled={isLoading}
+                              className="flex-1 flex items-start gap-2 text-left truncate cursor-pointer disabled:opacity-50 z-10"
+                              id={`btn-select-preset-${link.id}`}
+                            >
+                              {isLoading ? (
+                                <Loader2 className="w-3.5 h-3.5 text-[#FF8C32] animate-spin mt-0.5 flex-shrink-0" />
+                              ) : isActive ? (
+                                isSyncing ? (
+                                  <Loader2 className="w-3.5 h-3.5 text-[#FF8C32] animate-spin mt-0.5 flex-shrink-0" />
+                                ) : (
+                                  <BookOpen className="w-3.5 h-3.5 text-[#FF8C32] mt-0.5 flex-shrink-0" />
+                                )
+                              ) : (
+                                <StatusDot 
+                                  status={isScanning ? 'checking' : linkStatuses?.[link.id]?.status} 
+                                  fallbackIcon={
+                                    <Globe className="w-3.5 h-3.5 text-[#585A60] group-hover/link:text-[#FF8C32] transition-colors mt-0.5 flex-shrink-0" />
+                                  }
+                                />
+                              )}
+
+                              <div className="flex flex-col min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className={`truncate text-xs leading-tight ${
+                                    isActive ? "font-bold text-[#F1F1F1]" : isAccessible ? "font-medium text-emerald-300 hover:text-emerald-200" : existingDoc ? "text-[#F1F1F1]/90 hover:text-white" : "text-[#A0A0A0] hover:text-[#F1F1F1]"
+                                  }`}>
+                                    {link.title}
+                                  </span>
+                                  {isAccessible && (
+                                    <span className="text-[8px] font-mono font-extrabold bg-emerald-500/15 text-emerald-400 px-1 py-0.2 rounded uppercase flex-shrink-0">
+                                      {hasLiveApi ? "Synced" : (notionToken ? "Connected" : "Active")}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[9px] font-mono text-[#585A60] group-hover/link:text-[#A0A0A0] transition-colors truncate">
+                                  {link.category}
+                                </span>
+                              </div>
+
+                              {isActive && isSyncing && (
+                                <span className="text-[8px] font-mono font-bold bg-[rgba(255,140,50,0.15)] text-[#FF8C32] px-1 py-0.5 rounded uppercase flex-shrink-0 mt-0.5">
+                                  Syncing
+                                </span>
+                              )}
                             </button>
-                          );
-                        })}
-                      </div>
-                    )}
+
+                            {/* Direct External Link to Notion */}
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="opacity-0 group-hover/link:opacity-100 p-1.5 text-neutral-500 hover:text-white rounded transition-opacity"
+                              title="Open page in Notion"
+                            >
+                              <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+
+                          {/* Table of Contents headings nested directly beneath the active preset link */}
+                          {isActive && headings.length > 0 && (
+                            <div 
+                              className="ml-3 pl-3.5 border-l border-white/10 border-dashed py-1.5 space-y-1 animate-fade-in"
+                              id={`toc-submenu-${link.id}`}
+                            >
+                              <div className="text-[9px] font-mono uppercase tracking-wider text-neutral-500 select-none pb-1">
+                                Table of Contents
+                              </div>
+                              
+                              {headings.map((heading) => {
+                                const isHeadingActive = activeHeadingId === heading.id;
+                                const paddingLeft = 
+                                  heading.level === 1 ? "pl-0" : 
+                                  heading.level === 2 ? "pl-3" : "pl-5";
+
+                                return (
+                                  <button
+                                    key={heading.id}
+                                    onClick={() => onToCItemClick(heading.id)}
+                                    className={`w-full text-left py-0.5 px-2 rounded text-[11px] transition-all duration-150 flex items-start gap-1 group/item ${paddingLeft} ${
+                                      isHeadingActive
+                                        ? "bg-white/5 text-[#FF8C32] font-medium translate-x-1"
+                                        : "text-[#A0A0A0] hover:text-[#F1F1F1]"
+                                    }`}
+                                    id={`toc-submenu-item-${heading.id}`}
+                                  >
+                                    <Hash className={`w-2.5 h-2.5 mt-0.5 flex-shrink-0 transition-opacity ${
+                                      isHeadingActive ? "opacity-100" : "opacity-0 group-hover/item:opacity-40"
+                                    }`} />
+                                    <span className="truncate leading-tight" title={heading.text}>
+                                      {heading.text}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                )}
+              </div>
 
               {/* Render CUSTOM ADDED WORKSPACE LINKS */}
               {filteredCustomPages.map((doc) => {
@@ -756,18 +885,18 @@ export default function PagesMenu({
                     <div 
                       className={`group/link flex items-center justify-between p-2 rounded-lg transition-all border relative overflow-hidden ${
                         isActive 
-                          ? "bg-amber-500/10 border-amber-500/20 shadow-md" 
+                          ? "bg-[rgba(255,140,50,0.12)] border-[#FF8C32]/30 shadow-md" 
                           : isAccessible
                             ? "bg-emerald-500/5 border-emerald-500/15 hover:bg-emerald-500/10"
                             : isPrivate
                               ? "bg-rose-500/5 border-rose-500/15 hover:bg-rose-500/10"
-                              : "bg-transparent border-transparent hover:bg-white/[0.02]"
+                              : "bg-transparent border-transparent hover:bg-[#292B2E]/40"
                       }`}
                     >
                       {/* Subtle sweeping gradient row-level loader if currently being checked */}
                       {isScanning && (
                         <motion.div 
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-500/15 to-transparent pointer-events-none"
+                          className="absolute inset-0 bg-gradient-to-r from-transparent via-[#FF8C32]/15 to-transparent pointer-events-none"
                           animate={{ x: ['-100%', '100%'] }}
                           transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
                         />
@@ -781,15 +910,15 @@ export default function PagesMenu({
                       >
                         {isActive ? (
                           isSyncing ? (
-                            <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin mt-0.5 flex-shrink-0" />
+                            <Loader2 className="w-3.5 h-3.5 text-[#FF8C32] animate-spin mt-0.5 flex-shrink-0" />
                           ) : (
-                            <BookOpen className="w-3.5 h-3.5 text-amber-400 mt-0.5 flex-shrink-0" />
+                            <BookOpen className="w-3.5 h-3.5 text-[#FF8C32] mt-0.5 flex-shrink-0" />
                           )
                         ) : (
                           <StatusDot 
                             status={isScanning ? 'checking' : statusObj?.status} 
                             fallbackIcon={
-                              <Pin className="w-3 h-3 text-amber-500/70 -rotate-45 mt-1 flex-shrink-0 group-hover/link:text-amber-500 transition-colors" />
+                              <Pin className="w-3 h-3 text-[#FF8C32]/75 -rotate-45 mt-1 flex-shrink-0 group-hover/link:text-[#FF8C32] transition-colors" />
                             } 
                           />
                         )}
@@ -798,12 +927,12 @@ export default function PagesMenu({
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span className={`truncate text-xs leading-tight ${
                               isActive 
-                                ? "font-bold text-white" 
+                                ? "font-bold text-[#F1F1F1]" 
                                 : isAccessible 
                                   ? "font-medium text-emerald-300 hover:text-emerald-200" 
                                   : isPrivate
                                     ? "text-rose-300/90 hover:text-rose-200"
-                                    : "text-neutral-400 hover:text-white"
+                                    : "text-[#A0A0A0] hover:text-[#F1F1F1]"
                             }`}>
                               {doc.title}
                             </span>
@@ -818,13 +947,13 @@ export default function PagesMenu({
                               </span>
                             )}
                           </div>
-                          <span className="text-[8px] font-mono text-neutral-500 group-hover/link:text-neutral-400 truncate">
+                          <span className="text-[8px] font-mono text-[#585A60] group-hover/link:text-[#A0A0A0] truncate">
                             Custom Imported Link
                           </span>
                         </div>
 
                         {isActive && isSyncing && (
-                          <span className="text-[8px] font-mono font-bold bg-amber-500/15 text-amber-400 px-1 py-0.5 rounded uppercase flex-shrink-0 animate-pulse mt-0.5">
+                          <span className="text-[8px] font-mono font-bold bg-[rgba(255,140,50,0.15)] text-[#FF8C32] px-1 py-0.5 rounded uppercase flex-shrink-0 mt-0.5">
                             Syncing
                           </span>
                         )}

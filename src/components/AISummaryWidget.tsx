@@ -102,21 +102,21 @@ export default function AISummaryWidget({
     >
       <motion.div
         layout
-        className={`rounded-xl border border-amber-500/20 bg-neutral-900/85 backdrop-blur-md text-white shadow-xl overflow-hidden transition-all duration-300`}
+        className="glass-companion-card rounded-xl border border-white/[0.09] bg-[#202124]/85 backdrop-blur-xl text-[#F1F1F1] shadow-2xl overflow-hidden transition-all duration-300"
         animate={{ height: "auto" }}
       >
         {/* Header bar of the widget */}
-        <div className="flex items-center justify-between p-3 border-b border-white/5 bg-gradient-to-r from-amber-500/10 to-transparent">
+        <div className="flex items-center justify-between p-3 border-b border-white/[0.07] bg-gradient-to-r from-[#FF8C32]/12 to-transparent">
           <div className="flex items-center gap-1.5 min-w-0">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 animate-pulse" />
-            <h4 className="font-mono text-[10px] uppercase tracking-wider font-bold truncate text-neutral-200">
+            <Sparkles className="w-3.5 h-3.5 text-[#FF8C32] flex-shrink-0" />
+            <h4 className="font-mono text-[10px] uppercase tracking-wider font-bold truncate text-[#F1F1F1]">
               Auto Summary
             </h4>
           </div>
           <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="p-1 rounded hover:bg-white/5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              className="p-1 rounded hover:bg-white/10 text-[#A0A0A0] hover:text-[#F1F1F1] transition-colors cursor-pointer"
               title={isCollapsed ? "Expand summary" : "Minimize summary"}
               id="summary-widget-collapse-btn"
             >
@@ -142,10 +142,10 @@ export default function AISummaryWidget({
               <div className="p-3.5 space-y-3">
                 {loading && (
                   <div className="py-6 flex flex-col items-center justify-center space-y-3 text-center">
-                    <Loader2 className="w-6 h-6 text-amber-500 animate-spin" />
+                    <Loader2 className="w-6 h-6 text-[#FF8C32] animate-spin" />
                     <div className="space-y-0.5">
-                      <p className="text-[11px] font-semibold text-neutral-300">Summing up...</p>
-                      <p className="text-[9px] text-neutral-500">Gemini is extracting 3 bullet points</p>
+                      <p className="text-[11px] font-semibold text-[#F1F1F1]">Summing up...</p>
+                      <p className="text-[9px] text-[#A0A0A0]">Extracting 3 key points</p>
                     </div>
                   </div>
                 )}
@@ -168,7 +168,7 @@ export default function AISummaryWidget({
 
                 {!loading && !error && summary && (
                   <div className="space-y-2.5">
-                    <div className="text-[11px] text-neutral-300 leading-normal font-sans border-l-2 border-amber-500/40 pl-2.5 py-0.5 space-y-2 max-h-56 overflow-y-auto scrollbar-thin">
+                    <div className="text-[11px] text-[#F1F1F1]/90 leading-normal font-sans border-l-2 border-[#FF8C32]/50 pl-2.5 py-0.5 space-y-2 max-h-56 overflow-y-auto scrollbar-thin">
                       <Markdown
                         rehypePlugins={[rehypeRaw]}
                         remarkPlugins={[remarkGfm]}

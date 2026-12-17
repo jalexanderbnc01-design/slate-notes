@@ -165,18 +165,17 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
   if (paragraphs.length === 0) return null;
 
   return (
-    <div className={`p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} space-y-4 font-sans select-none`} id="audio-reader-controls">
+    <div className={`glass-companion-card p-4 rounded-xl border border-white/[0.09] bg-[#202124]/80 text-[#F1F1F1] ${theme.shadow} space-y-4 font-sans select-none`} id="audio-reader-controls">
       
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-amber-500">
-          <Volume2 className="w-4 h-4 animate-pulse" />
+      <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-[#FF8C32]">
+          <Volume2 className="w-4 h-4" />
           <span>Audio Reader (TTS)</span>
         </div>
         {isPlaying && (
-          <span className="flex h-2 w-2 relative shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          <span className="px-2 py-0.5 rounded bg-[#FF8C32]/15 text-[#FF8C32] font-mono text-[9px] font-bold uppercase tracking-wider">
+            Playing
           </span>
         )}
       </div>
@@ -186,30 +185,30 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
         <button
           onClick={handleStop}
           disabled={!isPlaying && !isPaused}
-          className="p-2.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+          className="p-2.5 rounded-lg border border-white/[0.09] bg-[#18191B] hover:bg-[#292B2E] text-[#F1F1F1] disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
           title="Stop reading"
           id="btn-tts-stop"
         >
-          <Square className="w-4 h-4 fill-white" />
+          <Square className="w-4 h-4 fill-current" />
         </button>
 
         {!isPlaying ? (
           <button
             onClick={handlePlay}
-            className="p-3.5 rounded-full bg-amber-500 hover:bg-amber-600 hover:scale-105 text-black transition-all flex items-center justify-center shadow-lg shadow-amber-500/10 cursor-pointer"
+            className="p-3.5 rounded-full bg-[#FF8C32] hover:bg-[#FF8C32]/90 hover:scale-105 text-[#101112] transition-all flex items-center justify-center shadow-lg shadow-[#FF8C32]/15 cursor-pointer"
             title="Start reading aloud"
             id="btn-tts-play"
           >
-            <Play className="w-5 h-5 fill-black" />
+            <Play className="w-5 h-5 fill-current" />
           </button>
         ) : (
           <button
             onClick={handlePause}
-            className="p-3.5 rounded-full bg-amber-500 hover:bg-amber-600 hover:scale-105 text-black transition-all flex items-center justify-center shadow-lg shadow-amber-500/10 cursor-pointer"
+            className="p-3.5 rounded-full bg-[#FF8C32] hover:bg-[#FF8C32]/90 hover:scale-105 text-[#101112] transition-all flex items-center justify-center shadow-lg shadow-[#FF8C32]/15 cursor-pointer"
             title="Pause reading aloud"
             id="btn-tts-pause"
           >
-            <Pause className="w-5 h-5 fill-black" />
+            <Pause className="w-5 h-5 fill-current" />
           </button>
         )}
       </div>
@@ -218,7 +217,7 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
       <div className="space-y-3 pt-1">
         {/* Voice Select */}
         <div className="space-y-1">
-          <label className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">🔊 Audio Voice Character</label>
+          <label className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">Audio Voice</label>
           <select
             value={selectedVoice}
             onChange={(e) => {
@@ -228,16 +227,16 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
                 setTimeout(() => handleSpeakParagraph(currentIndex), 100);
               }
             }}
-            className="w-full text-xs py-1 px-1.5 rounded border bg-[#121212] border-white/10 text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+            className="w-full text-xs py-1.5 px-2 rounded border bg-[#151618] border-white/[0.09] text-[#F1F1F1] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
             id="select-speech-voice"
           >
             {voices.length === 0 ? (
-              <option value="">Loading system voices...</option>
+              <option value="" className="bg-[#151618]">Loading system voices...</option>
             ) : (
               voices
                 .filter(v => v.lang.startsWith("en") || v.lang.startsWith("es")) // English or Spanish
                 .map((voice) => (
-                  <option key={voice.name} value={voice.name} className="bg-[#121212]">
+                  <option key={voice.name} value={voice.name} className="bg-[#151618]">
                     {voice.name} ({voice.lang})
                   </option>
                 ))
@@ -246,10 +245,10 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
         </div>
 
         {/* Speed rate slider */}
-        <div className="space-y-1">
-          <div className="flex justify-between font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">
-            <span>🐢 Pace Speed</span>
-            <span className="text-amber-500 font-bold">{rate.toFixed(1)}x</span>
+        <div className="space-y-1 tabular-nums">
+          <div className="flex justify-between font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">
+            <span>Pace Speed</span>
+            <span className="text-[#FF8C32] font-bold">{rate.toFixed(1)}x</span>
           </div>
           <div className="flex items-center gap-2">
             <input
@@ -265,7 +264,7 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
                   setTimeout(() => handleSpeakParagraph(currentIndex), 100);
                 }
               }}
-              className="w-full accent-amber-500 h-1 bg-white/10 rounded cursor-pointer"
+              className="w-full accent-[#FF8C32] h-1 bg-white/[0.09] rounded cursor-pointer"
               id="tts-speed-slider"
             />
           </div>
@@ -273,8 +272,8 @@ export default function AudioReader({ text, theme, onParagraphHighlight }: Audio
 
         {/* Visual status indicators */}
         {isPlaying && (
-          <div className="p-2 rounded bg-amber-500/5 border border-amber-500/10 text-[10px] leading-relaxed text-neutral-300">
-            📖 Reading paragraph <span className="font-bold text-amber-400 font-mono">{currentIndex + 1}</span> of {paragraphs.length}.
+          <div className="p-2 rounded bg-[#FF8C32]/10 border border-[#FF8C32]/20 text-[10px] leading-relaxed text-[#F1F1F1] tabular-nums">
+            Reading paragraph <span className="font-bold text-[#FF8C32] font-mono">{currentIndex + 1}</span> of {paragraphs.length}.
           </div>
         )}
       </div>

@@ -448,7 +448,8 @@ async function fetchAllNotionBlocks(blockId: string, token: string): Promise<any
         "Authorization": `Bearer ${token}`,
         "Notion-Version": "2022-06-28",
         "Content-Type": "application/json"
-      }
+      },
+      signal: AbortSignal.timeout(10000)
     });
 
     if (!res.ok) {
@@ -484,7 +485,8 @@ async function fetchNotionPageTitle(pageId: string, token: string): Promise<stri
       "Authorization": `Bearer ${token}`,
       "Notion-Version": "2022-06-28",
       "Content-Type": "application/json"
-    }
+    },
+    signal: AbortSignal.timeout(8000)
   });
 
   if (!res.ok) {
@@ -500,6 +502,166 @@ async function fetchNotionPageTitle(pageId: string, token: string): Promise<stri
     title = titleProp.title.map((t: any) => t.plain_text).join("") || "Untitled";
   }
   return title;
+}
+
+// High-fidelity rich text converter for Notion annotations
+function convertRichText(richTextArray: any[]): string {
+  if (!richTextArray || !Array.isArray(richTextArray)) return "";
+  return richTextArray.map(t => {
+    let text = t.plain_text || t.text?.content || "";
+    if (!text) return "";
+    const ann = t.annotations || {};
+    if (ann.code) text = `\`${text}\``;
+    if (ann.bold) text = `**${text}**`;
+    if (ann.italic) text = `*${text}*`;
+    if (ann.strikethrough) text = `~~${text}~~`;
+    if (ann.underline) text = `<u>${text}</u>`;
+    if (ann.color && ann.color !== "default") {
+      text = `<span class="notion-color-${ann.color}">${text}</span>`;
+    }
+    if (t.href || t.text?.link?.url) {
+      const linkUrl = t.href || t.text?.link?.url;
+      text = `[${text}](${linkUrl})`;
+    }
+    return text;
+  }).join("");
+}
+
+// Deterministic, sub-millisecond Notion API Block-to-Markdown converter
+function notionBlocksToMarkdown(blocks: any[], title?: string, indentLevel = 0): string {
+  const indent = "  ".repeat(indentLevel);
+  const lines: string[] = [];
+  if (title && indentLevel === 0) {
+    lines.push(`# ${title}\n`);
+  }
+
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i];
+    const type = block.type;
+
+    switch (type) {
+      case "heading_1":
+        lines.push(`\n# ${convertRichText(block.heading_1?.rich_text)}\n`);
+        break;
+      case "heading_2":
+        lines.push(`\n## ${convertRichText(block.heading_2?.rich_text)}\n`);
+        break;
+      case "heading_3":
+        lines.push(`\n### ${convertRichText(block.heading_3?.rich_text)}\n`);
+        break;
+      case "paragraph": {
+        const text = convertRichText(block.paragraph?.rich_text);
+        if (text) lines.push(`${indent}${text}\n`);
+        else lines.push("");
+        break;
+      }
+      case "bulleted_list_item": {
+        lines.push(`${indent}* ${convertRichText(block.bulleted_list_item?.rich_text)}`);
+        if (block.children && block.children.length > 0) {
+          lines.push(notionBlocksToMarkdown(block.children, undefined, indentLevel + 1));
+        }
+        break;
+      }
+      case "numbered_list_item": {
+        lines.push(`${indent}1. ${convertRichText(block.numbered_list_item?.rich_text)}`);
+        if (block.children && block.children.length > 0) {
+          lines.push(notionBlocksToMarkdown(block.children, undefined, indentLevel + 1));
+        }
+        break;
+      }
+      case "to_do": {
+        const checked = block.to_do?.checked ? "x" : " ";
+        lines.push(`${indent}- [${checked}] ${convertRichText(block.to_do?.rich_text)}`);
+        if (block.children && block.children.length > 0) {
+          lines.push(notionBlocksToMarkdown(block.children, undefined, indentLevel + 1));
+        }
+        break;
+      }
+      case "toggle": {
+        const summary = convertRichText(block.toggle?.rich_text) || "Toggle Details";
+        let childrenContent = "";
+        if (block.children && block.children.length > 0) {
+          childrenContent = notionBlocksToMarkdown(block.children, undefined, indentLevel + 1);
+        }
+        lines.push(`\n<details class="my-2 p-2.5 rounded-lg border border-white/[0.08] bg-[#202124]/50">\n<summary class="font-medium cursor-pointer text-[#FF8C32] select-none hover:text-[#FF9C4D]">${summary}</summary>\n<div class="pl-4 mt-2 text-[#F1F1F1] space-y-1">\n\n${childrenContent}\n\n</div>\n</details>\n`);
+        break;
+      }
+      case "callout": {
+        const icon = block.callout?.icon?.emoji || "💡";
+        lines.push(`\n> ${icon} **Note**: ${convertRichText(block.callout?.rich_text)}\n`);
+        if (block.children && block.children.length > 0) {
+          lines.push(notionBlocksToMarkdown(block.children, undefined, indentLevel + 1));
+        }
+        break;
+      }
+      case "quote": {
+        lines.push(`\n> ${convertRichText(block.quote?.rich_text)}\n`);
+        if (block.children && block.children.length > 0) {
+          lines.push(notionBlocksToMarkdown(block.children, undefined, indentLevel + 1));
+        }
+        break;
+      }
+      case "code": {
+        const lang = block.code?.language || "";
+        const codeText = block.code?.rich_text?.map((r: any) => r.plain_text).join("") || "";
+        lines.push(`\n\`\`\`${lang}\n${codeText}\n\`\`\`\n`);
+        break;
+      }
+      case "table": {
+        if (block.children && block.children.length > 0) {
+          const rows = block.children.filter((c: any) => c.type === "table_row");
+          if (rows.length > 0) {
+            rows.forEach((row: any, rIdx: number) => {
+              const cells = row.table_row?.cells?.map((c: any[]) => convertRichText(c) || " ") || [];
+              lines.push(`| ${cells.join(" | ")} |`);
+              if (rIdx === 0) {
+                const divider = cells.map(() => "---");
+                lines.push(`| ${divider.join(" | ")} |`);
+              }
+            });
+            lines.push("");
+          }
+        }
+        break;
+      }
+      case "divider":
+        lines.push("\n---\n");
+        break;
+      case "image": {
+        const imgUrl = block.image?.file?.url || block.image?.external?.url || "";
+        const caption = convertRichText(block.image?.caption) || "Image";
+        if (imgUrl) {
+          lines.push(`\n![${caption}](${imgUrl})\n`);
+        }
+        break;
+      }
+      case "child_page": {
+        const pageTitle = block.child_page?.title || "Untitled Page";
+        lines.push(`\n📄 **[${pageTitle}](https://www.notion.so/${block.id.replace(/-/g, "")})**\n`);
+        break;
+      }
+      case "child_database": {
+        const dbTitle = block.child_database?.title || "Untitled Database";
+        lines.push(`\n🗃️ **[${dbTitle}](https://www.notion.so/${block.id.replace(/-/g, "")})**\n`);
+        break;
+      }
+      case "bookmark": {
+        lines.push(`\n[🔖 ${block.bookmark?.url}](${block.bookmark?.url})\n`);
+        break;
+      }
+      case "link_preview": {
+        lines.push(`\n[🔗 ${block.link_preview?.url}](${block.link_preview?.url})\n`);
+        break;
+      }
+      default:
+        if (block[type]?.rich_text) {
+          lines.push(`${indent}${convertRichText(block[type].rich_text)}\n`);
+        }
+        break;
+    }
+  }
+
+  return lines.join("\n");
 }
 
 class NotionRateLimiter {
@@ -566,6 +728,7 @@ async function startServer() {
       "/fetch-notion": "/api/fetch-notion",
       "/generate-quiz": "/api/generate-quiz",
       "/summarize": "/api/summarize",
+      "/notion-verify": "/api/notion-verify",
       "/notion-search": "/api/notion/search",
       "/notion-append-block": "/api/notion/append-block",
       "/notion-query-database": "/api/notion/query-database",
@@ -584,7 +747,7 @@ async function startServer() {
     res.json({ status: "ok", time: new Date().toISOString() });
   });
 
-  // API Route - Check if Notion URL is publicly available / publishable
+  // API Route - Check if Notion URL is publicly available / accessible
   app.post("/api/check-notion-status", async (req, res) => {
     const { url, notionToken } = req.body;
     try {
@@ -592,80 +755,76 @@ async function startServer() {
         return res.status(400).json({ error: "URL is required" });
       }
 
-      const result = await notionQueue.add(async () => {
-        // If official token is provided, use official Notion API page verification
-        if (notionToken) {
-          const pageId = extractNotionPageId(url);
-          if (!pageId) {
-            return { url, status: "error", details: "Could not extract a valid 32-character Notion Page ID from the URL." };
-          }
+      // Fast check for synthetic/example preset demo links
+      if (url.includes("example-public-page") || url.includes("example-reading-list")) {
+        return res.json({ url, status: "public", details: "Sample demo document available." });
+      }
 
-          console.log(`[API Queue] Checking Notion status via official API for page: ${pageId}`);
-          const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
-            headers: {
-              "Authorization": `Bearer ${notionToken}`,
-              "Notion-Version": "2022-06-28"
+      const token = (notionToken && notionToken.trim()) || process.env.NOTION_API_KEY || "";
+
+      // If token is available, verify directly via official Notion API
+      if (token) {
+        const pageId = extractNotionPageId(url);
+        if (pageId) {
+          try {
+            const response = await fetch(`https://api.notion.com/v1/pages/${pageId}`, {
+              headers: {
+                "Authorization": `Bearer ${token}`,
+                "Notion-Version": "2022-06-28"
+              },
+              signal: AbortSignal.timeout(6000)
+            });
+
+            if (response.ok) {
+              return res.json({ 
+                url, 
+                status: "public", 
+                details: "Connected successfully via official Notion Integration token! Access is granted." 
+              });
+            } else {
+              return res.json({ 
+                url, 
+                status: "private", 
+                details: `Notion API returned HTTP ${response.status}. Ensure this page has been shared with your Notion connection.` 
+              });
             }
-          });
-
-          if (response.status === 429) {
-            console.warn("[API Queue] Rate limit 429 encountered, cooling down in queue...");
-            await new Promise(resolve => setTimeout(resolve, 5000));
-          }
-
-          if (response.ok) {
-            return { 
-              url, 
-              status: "public", 
-              details: "Connected successfully via official Notion Integration token! Access is granted." 
-            };
-          } else {
-            return { 
-              url, 
-              status: "private", 
-              details: `Official Notion API returned status ${response.status}. Please make sure you have added your connection (e.g. "Slate Notion Connector") as a Connection to this page inside Notion's settings (••• > Connections).` 
-            };
+          } catch (e: any) {
+            return res.json({ url, status: "private", details: e.message || "Timeout connecting to Notion API" });
           }
         }
+      }
 
-        // Fallback: scraping check
+      // Fallback: fast scraping check with 5s timeout
+      try {
         const response = await fetch(url, {
           headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/115.0.0.0 Safari/537.36",
           },
+          signal: AbortSignal.timeout(5000)
         });
 
-        const isOk = response.ok;
-        let statusText = "unknown";
-        let details = "";
-
-        if (isOk) {
+        if (response.ok) {
           const text = await response.text();
           const containsLogin = text.toLowerCase().includes("login") && (text.toLowerCase().includes("log in") || text.includes("notion://"));
           const containsNotionPage = text.includes("notion-app") || text.includes("notion-page") || text.includes("notion-body") || text.includes("class=\"notion-");
           
           if (containsLogin && !containsNotionPage) {
-            statusText = "private";
-            details = "Page is private or requires login. Share to Web in Notion, or provide your Notion Integration Token.";
+            return res.json({ url, status: "private", details: "Page is private or requires login. Share to Web in Notion, or provide your Notion Integration Token." });
           } else {
-            statusText = "public";
-            details = "Publicly accessible and ready to skin.";
+            return res.json({ url, status: "public", details: "Publicly accessible and ready to skin." });
           }
         } else {
-          statusText = "private";
-          details = `Notion returned status ${response.status}. It is likely private or deleted. Try using an official Notion Integration token.`;
+          return res.json({ url, status: "private", details: `Notion returned HTTP ${response.status}. Try using an official Notion Integration token.` });
         }
-
-        return { url, status: statusText, details };
-      });
-
-      res.json(result);
+      } catch (err: any) {
+        return res.json({ url, status: "error", details: err.message || "Network error fetching URL" });
+      }
     } catch (err: any) {
       res.json({ url, status: "error", details: err.message || "Network error fetching URL" });
     }
   });
 
-  // API Route - Fetch Notion Page URL and convert to Markdown using Gemini
+  // API Route - Fetch Notion Page URL and convert to Markdown instantly
   app.post("/api/fetch-notion", async (req, res) => {
     try {
       const { url, notionToken } = req.body;
@@ -673,102 +832,57 @@ async function startServer() {
         return res.status(400).json({ error: "URL is required" });
       }
 
-      // 1. If an official Notion Integration token is provided
-      if (notionToken) {
-        const pageId = extractNotionPageId(url);
-        if (!pageId) {
-          return res.status(400).json({ error: "Could not extract a valid 32-character Notion Page ID from the URL." });
+      const token = (notionToken && notionToken.trim()) || process.env.NOTION_API_KEY || "";
+      const pageId = extractNotionPageId(url);
+
+      // 1. Official Notion API block extraction (sub-second deterministic reconstruction)
+      if (token && pageId) {
+        console.log(`[API] Fetching Notion page ${pageId} via official Notion API...`);
+        try {
+          const title = await fetchNotionPageTitle(pageId, token);
+          const blocks = await fetchAllNotionBlocks(pageId, token);
+          const directMarkdown = notionBlocksToMarkdown(blocks, title);
+          if (directMarkdown && directMarkdown.trim().length > 0) {
+            console.log(`[API] Successfully converted ${blocks.length} Notion blocks directly to rich Markdown!`);
+            return res.json({ markdown: directMarkdown, title });
+          }
+        } catch (apiErr: any) {
+          console.warn("[API] Official Notion API block fetch failed:", apiErr.message);
         }
-
-        console.log(`[API] Fetching page ${pageId} and its block hierarchy via official Notion API...`);
-        const title = await fetchNotionPageTitle(pageId, notionToken);
-        const blocks = await fetchAllNotionBlocks(pageId, notionToken);
-
-        console.log("[API] Reconstructing official Notion API JSON blocks to Markdown via Gemini...");
-        const aiResponse = await generateContentWithFallback(`You are an expert, high-fidelity Notion to rich Markdown and interactive HTML document converter.
-Your task is to reconstruct a beautiful, cohesive, readable document from the JSON representation of hierarchical Notion API blocks.
-
-Page Title: "${title}"
-
-Instructions:
-1. **Title**: Place the page title at the very top as a level 1 heading (e.g. # Page Title).
-2. **Headings**: Convert heading_1, heading_2, heading_3 blocks into corresponding Markdown heading levels (#, ##, ###). Preserve any rich text annotations within the heading text.
-3. **Paragraphs & Rich Text Annotations**:
-   - For all rich text fields, respect annotations:
-     - bold: Wrap in double asterisks (**)
-     - italic: Wrap in single asterisks (*)
-     - strikethrough: Wrap in double tildes (~~)
-     - code: Wrap in single backticks (\`)
-     - underline: Wrap in HTML u tags
-     - color: If the color is not "default", wrap the text in a span with class "notion-color-[color]" (e.g. notion-color-red, notion-color-blue_background).
-   - Turn link objects into standard Markdown links.
-4. **Lists (Bulleted & Numbered)**:
-   - Convert bulleted_list_item blocks to bullet points.
-   - Convert numbered_list_item blocks to numbered lists.
-   - Crucially, preserve block hierarchy. If blocks have children (nested under 'block.children'), indent nested items with 4 spaces relative to their parent block.
-5. **To-Do Lists**:
-   - Convert 'to_do' blocks to standard Markdown checkbox list items.
-6. **Callouts**:
-   - Convert 'callout' blocks into beautiful highlighted blocks. Use blockquotes starting with the callout's icon/emoji: '> [emoji] **Note**: [content]'
-7. **Toggle Blocks**:
-   - Convert toggle blocks into interactive HTML details tags so the user can interact with them:
-     "<details class=\\"my-2 p-2 border border-white/5 rounded-lg bg-white/[0.01]\\"><summary class=\\"font-medium cursor-pointer text-amber-400 select-none hover:text-amber-300\\">Toggle Name</summary><div class=\\"pl-4 mt-2 text-neutral-300\\">Toggle Content & children blocks here</div></details>"
-8. **Quotes**:
-   - Convert 'quote' blocks into standard blockquotes: '> [quote text]'.
-9. **Tables**:
-   - Convert 'table' blocks (which contain 'table_row' child blocks) into high-fidelity, complete standard GitHub Flavored Markdown (GFM) tables with header divider lines.
-10. **Images & Files**:
-    - Convert 'image' blocks into Markdown image syntax. Find the image URL under 'image.file.url' or 'image.external.url'. If a caption array exists, join its plain_text values for the caption.
-11. **Dividers**:
-    - Convert 'divider' blocks into horizontal rules '---'.
-12. **Code Blocks**:
-    - Convert 'code' blocks into fenced code blocks with the correct language identifier using triple backticks.
-13. **Clean Output**:
-    - Do NOT include any introductory or concluding chatter. Do NOT wrap the entire output in extra code blocks. Just return the raw, pure reconstructed Markdown document.
-
-Notion API Blocks JSON Data:
-${JSON.stringify(blocks, null, 2).substring(0, 100000)}`);
-
-        const markdown = aiResponse.text || `# ${title}\n\nFailed to convert blocks to Markdown.`;
-        return res.json({ markdown });
       }
 
-      // 2. Otherwise, fallback to scraping
+      // 2. Demo fallback for example links
+      if (url.includes("example-public-page") || url.includes("example-reading-list")) {
+        return res.json({
+          markdown: `# Sample Notion Document\n\nWelcome to Slate Notes! This is a demo workspace document showing typography, bionic reading, and RSVP speed pacing.\n\n## Getting Started\n\n* Connect your official Notion Integration token in **Settings → Connections**.\n* Browse your accessible Notion pages directly in the left **Navigator** sidebar.\n* Customize your reading theme and font settings in **Settings → Appearance**.\n\n> 💡 **Tip**: Press **Cmd+K** anytime to open the Command Palette.`,
+          title: "Sample Notion Document"
+        });
+      }
+
+      // 3. Fallback to public web scraping with 6s timeout
       if (!url.startsWith("http://") && !url.startsWith("https://")) {
         return res.status(400).json({ error: "Invalid URL. It must start with http:// or https://" });
       }
 
-      console.log(`[API] Fetching Notion page: ${url}`);
+      console.log(`[API] Fetching public Notion page: ${url}`);
       const response = await fetch(url, {
         headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/115.0.0.0 Safari/537.36",
         },
+        signal: AbortSignal.timeout(6000)
       });
 
       if (!response.ok) {
         return res.status(400).json({
-          error: `Failed to fetch Notion page. HTTP status ${response.status} (${response.statusText}). Please check if the link is correct and publicly shared in your Notion Web Publishing settings, or use an official Notion Integration token.`,
+          error: `Failed to fetch Notion page. HTTP status ${response.status} (${response.statusText}). Ensure this page has been shared with your connection in Notion.`,
         });
       }
 
       const rawHtml = await response.text();
       const cleanedHtml = cleanHtmlForAI(rawHtml);
 
-      console.log("[API] Passing cleaned HTML to Gemini for Markdown reconstruction...");
+      // Quick heuristic parse or Gemini fallback
       const aiResponse = await generateContentWithFallback(`Below is the raw HTML content of a public Notion page. Reconstruct its full, rich document content into standard, clean, well-structured Markdown.
-
-Follow these strict guidelines:
-1. Identify and extract the main page title. Output it as the very first line starting with '# Title Name'.
-2. Reconstruct headings (##, ###) and preserve the information hierarchy.
-3. Keep lists, including bullet lists, numbered lists, and todo checklists with '[ ]' or '[x]'.
-4. Convert callouts into styled blockquotes with an emoji (e.g. '> 💡 This is a callout block').
-5. Format tables, code blocks with their programming language, and links accurately.
-6. Strip all Notion platform chrome (sidebar links, share buttons, comments section, workspace names, search bars, login prompts, header icons that aren't the main page icon). We ONLY want the actual document body content.
-7. If images are present and have source URLs, retain them as Markdown image syntax: ![alt](url).
-8. Only return the pure reconstructed Markdown content. Do not include any introductory text or conversation outside of the Markdown document itself.
-9. CRITICAL: Ignore any "JavaScript must be enabled in order to use Notion" or similar noscript errors/warnings. Look past any such warning elements to reconstruct the actual content of the document from the static pre-rendered divs, article body tags, or JSON block state data present elsewhere in the HTML. Do not output this error as the content.
-
-Raw Page HTML Content:
 ${cleanedHtml}`);
 
       const markdown = aiResponse.text || "Failed to reconstruct content.";
@@ -776,6 +890,114 @@ ${cleanedHtml}`);
     } catch (err: any) {
       console.error("[API ERROR] fetch-notion failed:", err);
       res.status(500).json({ error: err.message || "Failed to process Notion URL" });
+    }
+  });
+
+  // API Route - Verify Notion Token & Fetch Workspace / Accessible Pages
+  app.post("/api/notion-verify", async (req, res) => {
+    try {
+      const { notionToken } = req.body;
+      const token = (notionToken && notionToken.trim()) || process.env.NOTION_API_KEY || "";
+      if (!token) {
+        return res.json({
+          status: "missing_credentials",
+          workspace: null,
+          bot: null,
+          pages: [],
+          databases: [],
+          details: "No Notion Integration Token provided. Please enter your secret token in Settings."
+        });
+      }
+
+      const botRes = await fetch("https://api.notion.com/v1/users/me", {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Notion-Version": "2022-06-28"
+        },
+        signal: AbortSignal.timeout(8000)
+      });
+
+      if (!botRes.ok) {
+        const errJson = await botRes.json().catch(() => ({}));
+        let details = `Invalid credentials or unauthorized (HTTP ${botRes.status}).`;
+        if (botRes.status === 401) details = "Invalid Notion API Token. Please verify your secret key.";
+        if (botRes.status === 403) details = "Insufficient Notion permissions.";
+        if (botRes.status === 429) details = "API rate limit exceeded. Please wait a moment.";
+        return res.json({
+          status: "invalid_credentials",
+          workspace: null,
+          bot: null,
+          pages: [],
+          databases: [],
+          details,
+          errorCode: botRes.status,
+          errorBody: errJson
+        });
+      }
+
+      const botData = await botRes.json();
+
+      const searchRes = await fetch("https://api.notion.com/v1/search", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Notion-Version": "2022-06-28",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ page_size: 50 }),
+        signal: AbortSignal.timeout(8000)
+      });
+
+      let pages = [];
+      let databases = [];
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        const results = searchData.results || [];
+        pages = results.filter((r: any) => r.object === "page");
+        databases = results.filter((r: any) => r.object === "database");
+      }
+
+      res.json({
+        status: "connected",
+        workspace: botData.workspace_name || botData.name || "Connected Notion Workspace",
+        bot: botData,
+        hasServerKey: !notionToken && !!process.env.NOTION_API_KEY,
+        pages: pages.map((p: any) => {
+          const titleProp = p.properties?.title || p.properties?.Name || Object.values(p.properties || {}).find((prop: any) => prop?.type === "title");
+          let title = "Untitled Page";
+          if (titleProp && titleProp.title && Array.isArray(titleProp.title)) {
+            title = titleProp.title.map((t: any) => t.plain_text).join("") || "Untitled Page";
+          }
+          return {
+            id: p.id,
+            url: p.url || `https://www.notion.so/${p.id.replace(/-/g, "")}`,
+            title,
+            lastEdited: p.last_edited_time
+          };
+        }),
+        databases: databases.map((d: any) => {
+          let title = "Untitled Database";
+          if (d.title && Array.isArray(d.title)) {
+            title = d.title.map((t: any) => t.plain_text).join("") || "Untitled Database";
+          }
+          return {
+            id: d.id,
+            url: d.url || `https://www.notion.so/${d.id.replace(/-/g, "")}`,
+            title,
+            lastEdited: d.last_edited_time
+          };
+        }),
+        details: "Successfully connected to Notion API! Accessible workspace resources loaded."
+      });
+    } catch (err: any) {
+      res.json({
+        status: "network_error",
+        workspace: null,
+        bot: null,
+        pages: [],
+        databases: [],
+        details: err.message || "Network error connecting to Notion API."
+      });
     }
   });
 
@@ -1407,31 +1629,29 @@ ${document}
       let title = "Imported Notion Document";
       let markdown = "";
 
-      if (notionToken) {
-        const pageId = extractNotionPageId(url);
-        if (!pageId) {
-          return res.status(400).json({ error: "Could not extract a valid 32-character Notion Page ID from the URL." });
+      const token = (notionToken && notionToken.trim()) || process.env.NOTION_API_KEY || "";
+      const pageId = extractNotionPageId(url);
+
+      if (token && pageId) {
+        try {
+          title = await fetchNotionPageTitle(pageId, token);
+          const blocks = await fetchAllNotionBlocks(pageId, token);
+          const directMarkdown = notionBlocksToMarkdown(blocks, title);
+          if (directMarkdown && directMarkdown.trim().length > 0) {
+            markdown = directMarkdown;
+          }
+        } catch (apiErr: any) {
+          console.warn("[LOCAL DB INGESTION] Notion API direct block fetch error:", apiErr.message);
         }
-        title = await fetchNotionPageTitle(pageId, notionToken);
-        const blocks = await fetchAllNotionBlocks(pageId, notionToken);
-        const aiResponse = await generateContentWithFallback(`You are an expert, high-fidelity Notion to rich Markdown and interactive HTML document converter.
-Your task is to reconstruct a beautiful, cohesive, readable document from the JSON representation of hierarchical Notion API blocks.
+      }
 
-Page Title: "${title}"
+      if (!markdown && (url.includes("example-public-page") || url.includes("example-reading-list"))) {
+        markdown = `# Sample Notion Document\n\nWelcome to Slate Notes! This is a demo workspace document showing typography, bionic reading, and RSVP speed pacing.`;
+        title = "Sample Notion Document";
+      }
 
-Instructions:
-1. **Title**: Place the page title at the very top as a level 1 heading (e.g. # Page Title).
-2. **Headings**: Convert heading_1, heading_2, heading_3 blocks into corresponding Markdown heading levels (#, ##, ###).
-3. **Paragraphs & Rich Text Annotations**: Respect bold, italic, and underline annotations.
-4. **Lists & Checklists**: Convert to bulleted/numbered and checklist items.
-5. **Callouts & Quotes**: Convert callout boxes into blockquotes.
-6. Return only the pure raw Markdown output without chat metadata or wrappers.
-
-Notion API Blocks JSON Data:
-${JSON.stringify(blocks, null, 2).substring(0, 100000)}`);
-        markdown = aiResponse.text || `# ${title}\n\nFailed to convert blocks.`;
-      } else {
-        // Scraper fallback
+      if (!markdown) {
+        // Scraper fallback with 6s timeout
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
           return res.status(400).json({ error: "Invalid URL. It must start with http:// or https://" });
         }
@@ -1439,6 +1659,7 @@ ${JSON.stringify(blocks, null, 2).substring(0, 100000)}`);
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
           },
+          signal: AbortSignal.timeout(6000)
         });
         if (!response.ok) {
           return res.status(400).json({ error: `Failed to scrape page. Status: ${response.status}` });
@@ -1738,7 +1959,6 @@ You MUST respond with a single, valid JSON object matching this structure exactl
         briefing = parsed.briefing || "Welcome to your Slate OS Daily Briefing.";
         newTasks = Array.isArray(parsed.newTasks) ? parsed.newTasks : [];
       } catch (e) {
-        console.warn("[AI BRIEFING] Failed to parse JSON response. Using fallback content parsing.", e);
         briefing = text;
       }
 
@@ -1972,12 +2192,13 @@ Return a valid JSON object with the following schema, containing no markdown or 
 
       if (!rawText && url) {
         console.log(`[WORKSPACE ORGANIZER] Fetching content for Notion URL: ${url}`);
-        if (notionToken) {
+        const token = (notionToken && notionToken.trim()) || process.env.NOTION_API_KEY || "";
+        if (token) {
           const pageId = extractNotionPageId(url);
           if (pageId) {
             try {
-              const title = await fetchNotionPageTitle(pageId, notionToken);
-              const blocks = await fetchAllNotionBlocks(pageId, notionToken);
+              const title = await fetchNotionPageTitle(pageId, token);
+              const blocks = await fetchAllNotionBlocks(pageId, token);
               rawText = `Page Title: ${title}\n\nBlocks data:\n${JSON.stringify(blocks, null, 2)}`;
             } catch (fetchErr: any) {
               console.warn("[WORKSPACE ORGANIZER] Failed to fetch via official API, trying fallback scraper:", fetchErr.message);
@@ -1991,6 +2212,7 @@ Return a valid JSON object with the following schema, containing no markdown or 
               headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
               },
+              signal: AbortSignal.timeout(6000)
             });
             if (response.ok) {
               const rawHtml = await response.text();

@@ -28,7 +28,8 @@ import {
   ShieldCheck,
   Zap,
   Clock,
-  Cpu
+  Cpu,
+  Settings
 } from "lucide-react";
 
 import { ReadingTheme, TypographySettings, SavedDocument, HighlightNote } from "./types";
@@ -38,6 +39,7 @@ import PagesMenu from "./components/PagesMenu";
 import AIAssistant from "./components/AIAssistant";
 import ReaderControls from "./components/ReaderControls";
 import ImportModal from "./components/ImportModal";
+import SettingsModal from "./components/SettingsModal";
 import SummaryModal from "./components/SummaryModal";
 import NotionWorkspaceEditorModal from "./components/NotionWorkspaceEditorModal";
 import AISummaryWidget from "./components/AISummaryWidget";
@@ -110,6 +112,8 @@ export default function App() {
   const [autoScrollWpm, setAutoScrollWpm] = useState(250);
   const [activeHeadingId, setActiveHeadingId] = useState("");
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [settingsInitialCategory, setSettingsInitialCategory] = useState<any>("connections");
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   
@@ -173,24 +177,7 @@ export default function App() {
     if (isCompactWorkspace) setCompactPanel(value => value === 'right' ? null : 'right');
     else setIsRightSidebarOpen(value => !value);
   };
-  const [isSlateActive, setIsSlateActive] = useState<boolean>(false);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const targetTag = (e.target as HTMLElement)?.tagName?.toLowerCase();
-      if (targetTag === "input" || targetTag === "textarea") {
-        return;
-      }
-      if (e.key === "Tab") {
-        e.preventDefault();
-        setIsSlateActive(prev => !prev);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -841,24 +828,60 @@ export default function App() {
     setLoadingRegistryId(link.id);
     try {
       const notionToken = localStorage.getItem("notion_integration_token") || "";
-      const response = await fetch("/api/slate-notes/local/sync-notion", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: link.url, notionToken })
-      });
+      let docTitle = link.title || "Notion Page";
+      let docMarkdown = "";
 
-      if (!response.ok) {
-        throw new Error("Page not published or rate limit exceeded.");
+      // 1. Try fast official Notion block fetch (<1s)
+      try {
+        const response = await fetch("/api/slate-notes/fetch-notion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: link.url, notionToken })
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.markdown) {
+            docMarkdown = data.markdown;
+            if (data.title) docTitle = data.title;
+          }
+        }
+      } catch (e) {
+        console.warn("Direct fetch-notion failed, trying local sync-notion:", e);
       }
 
-      const data = await response.json();
-      if (data.article) {
-        setActiveDoc(data.article);
-        setSavedDocs(prev => [data.article, ...prev.filter(d => d.id !== data.article.id)]);
-        showToast(`📝 Synced and skinned: "${data.article.title.substring(0, 20)}..."`);
+      // 2. Fallback to sync-notion
+      if (!docMarkdown) {
+        const syncResponse = await fetch("/api/slate-notes/local/sync-notion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: link.url, notionToken })
+        });
+        if (syncResponse.ok) {
+          const syncData = await syncResponse.json();
+          if (syncData.article?.markdown) {
+            docMarkdown = syncData.article.markdown;
+            docTitle = syncData.article.title || docTitle;
+          }
+        }
       }
+
+      if (!docMarkdown) {
+        throw new Error("Page not accessible. Ensure page has been shared with your Notion integration.");
+      }
+
+      const newDoc: SavedDocument = {
+        id: link.id || `notion-${Date.now()}`,
+        title: docTitle,
+        markdown: docMarkdown,
+        url: link.url,
+        savedAt: new Date().toISOString()
+      };
+
+      setActiveDoc(newDoc);
+      setSavedDocs(prev => [newDoc, ...prev.filter(d => d.id !== newDoc.id)]);
+      showToast(`📝 Loaded Notion page: "${docTitle.substring(0, 24)}"`);
     } catch (err: any) {
-      showToast(`❌ Cannot auto-update: page must be "Published to Web" in Notion.`);
+      showToast(`❌ Could not load Notion page: ${err.message || 'Make sure it is shared with your integration.'}`);
     } finally {
       setLoadingRegistryId(null);
     }
@@ -1036,84 +1059,89 @@ export default function App() {
 
   const processedMarkdown = getProcessedMarkdown();
 
-  if (isSlateActive) {
-    return <CyberneticSheets onBackToStylo={() => setIsSlateActive(false)} />;
-  }
-
   return (
-    <div className={`h-screen overflow-hidden flex flex-col transition-all duration-300 bg-[#0A0A0A] ${theme.text}`} id="app-viewport">
+    <div className={`h-screen overflow-hidden flex flex-col transition-all duration-300 bg-[#101112] text-[#F1F1F1]`} id="app-viewport">
       
-      {/* 🚀 STICKY READER TOP BAR */}
-      <header className="sticky top-0 z-40 w-full border-b backdrop-blur-md bg-[#0F0F0F]/80 border-white/10 select-none text-white no-print">
-        <div className="notes-workspace-header w-full px-3 min-h-14 flex items-center justify-between gap-2">
+      {/* TOP WORKSPACE TITLEBAR */}
+      <header className="sticky top-0 z-40 w-full border-b border-white/[0.07] bg-[#18191B]/95 backdrop-blur-md select-none text-[#F1F1F1] no-print">
+        <div className="notes-workspace-header w-full px-3.5 min-h-12 flex items-center justify-between gap-3">
           
-          {/* Left panel buttons */}
-          <div className="flex items-center gap-3">
+          {/* Left: Sidebar Toggle + Brand Lockup */}
+          <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={toggleLeftSidebar}
               disabled={workspaceFocus}
               aria-expanded={showLeftSidebar}
               aria-controls="left-sidebar"
-              className="p-2 rounded-lg border border-white/10 hover:bg-white/5 transition-all"
+              className="p-1.5 rounded-md border border-white/[0.07] bg-white/[0.03] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] transition-colors cursor-pointer"
               title="Toggle Navigator"
               aria-label="Toggle Navigator"
               id="header-btn-toggle-left"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div className="flex items-center gap-2.5">
-              <div className="w-7 h-7 bg-white text-black font-black flex items-center justify-center rounded-sm text-sm select-none">S</div>
-              <div className="flex flex-col select-none">
-                <span className="font-sans text-sm leading-none font-black tracking-tighter uppercase text-white">STYLO</span>
-                <span className="text-[8px] font-extrabold tracking-widest text-neutral-400 uppercase leading-none mt-0.5">TRANSFORMATION ENGINE</span>
-              </div>
+            <div className="flex items-center gap-2.5 select-none whitespace-nowrap">
+              <div className="w-6 h-6 bg-[#25262B] border border-[#FF8C32]/40 text-[#FF8C32] font-bold flex items-center justify-center rounded text-xs">S</div>
+              <span className="font-sans text-sm leading-none font-semibold tracking-tight text-[#F1F1F1]">Slate Notes</span>
+            </div>
+            <div className="hidden xl:flex items-center gap-1.5 text-xs text-[#A0A0A0] pl-2 border-l border-white/[0.07] max-w-[300px]">
+              <span className="text-[#585A60] shrink-0">Slate Vault</span>
+              <span className="text-[#585A60] shrink-0">/</span>
+              <span className="text-[#F1F1F1] font-medium truncate">
+                {showDashboard ? "Workspace Hub" : activeDoc.title}
+              </span>
             </div>
           </div>
 
-          {/* Center page details */}
-          <div className="flex-1 max-w-lg mx-4 truncate text-center hidden md:block select-none">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider opacity-60">
-              Active Skin Preview // {activeDoc.title}
-            </span>
-          </div>
-
-          {/* Right panel buttons */}
-          <div className="flex items-center gap-2">
-            <button
-              id="header-btn-workspace-focus"
-              onClick={() => setWorkspaceFocus(value => !value)}
-              aria-pressed={workspaceFocus}
-              className="py-1.5 px-2.5 rounded-lg border border-white/10 hover:bg-white/5 text-xs font-mono whitespace-nowrap"
-            >{workspaceFocus ? 'Exit Focus Mode' : 'Focus Mode'}</button>
-            <button
-              onClick={() => setIsSlateActive(true)}
-              className="py-1.5 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-mono font-bold tracking-wide flex items-center gap-1.5 transition-all shadow-md hover:scale-[1.02] cursor-pointer"
-              title="Switch to Slate Smart Sheets (Press Tab)"
-              id="header-btn-slate"
-            >
-              <Cpu className="w-3.5 h-3.5 text-indigo-200 animate-pulse" />
-              <span>Slate OS</span>
-              <kbd className="hidden lg:inline bg-indigo-500/30 px-1 py-0.5 rounded text-[9px] text-indigo-200 font-bold">Tab</kbd>
-            </button>
+          {/* Center/Right: Liquid Glass Island Controls */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <nav className="reading-toolbar-island gap-0.5" aria-label="Reading Controls">
+              <button
+                onClick={() => setShowDashboard(true)}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  showDashboard ? "bg-[#FF8C32] text-[#101112] font-semibold" : "text-[#A0A0A0] hover:text-[#F1F1F1]"
+                }`}
+              >
+                Workspace
+              </button>
+              <button
+                onClick={() => setIsRSVPOpen(true)}
+                className="px-2.5 py-1 rounded-full text-xs font-medium text-[#A0A0A0] hover:text-[#F1F1F1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                title="Open RSVP Speed Reader"
+              >
+                RSVP
+              </button>
+              <button
+                onClick={() => setBionicMode(prev => !prev)}
+                aria-pressed={bionicMode}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  bionicMode ? "bg-[#FF8C32] text-[#101112] font-semibold" : "text-[#A0A0A0] hover:text-[#F1F1F1]"
+                }`}
+                title="Toggle Bionic Reading"
+              >
+                Bionic
+              </button>
+              <button
+                id="header-btn-workspace-focus"
+                onClick={() => setWorkspaceFocus(value => !value)}
+                aria-pressed={workspaceFocus}
+                className={`px-2.5 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  workspaceFocus ? "bg-[#FF8C32] text-[#101112] font-semibold" : "text-[#A0A0A0] hover:text-[#F1F1F1]"
+                }`}
+              >
+                {workspaceFocus ? 'Exit Focus' : 'Focus'}
+              </button>
+            </nav>
 
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
-              className="py-1.5 px-2.5 rounded-lg border border-white/10 hover:bg-white/5 text-xs font-mono font-medium tracking-wide flex items-center gap-1.5 transition-all text-neutral-300 hover:text-white cursor-pointer"
+              className="py-1.5 px-2.5 rounded-md border border-white/[0.07] bg-white/[0.03] hover:bg-[#292B2E] text-xs font-medium flex items-center gap-1.5 transition-colors text-[#A0A0A0] hover:text-[#F1F1F1] whitespace-nowrap shrink-0 cursor-pointer"
               title="Open Command Palette (Cmd+K)"
               id="header-btn-palette"
             >
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <Zap className="w-3.5 h-3.5 text-[#FF8C32]" />
               <span className="hidden sm:inline">Commands</span>
-              <kbd className="hidden lg:inline bg-white/10 px-1 py-0.5 rounded text-[9px] text-neutral-400">⌘K</kbd>
-            </button>
-
-            <button
-              onClick={() => setIsImportOpen(true)}
-              className="py-1.5 px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-mono font-bold tracking-wide flex items-center gap-1.5 transition-all shadow-sm hover:scale-[1.02]"
-              id="header-btn-import"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Import Page</span>
+              <kbd className="hidden lg:inline bg-white/[0.06] px-1 py-0.5 rounded text-[10px] font-mono text-[#A0A0A0]">⌘K</kbd>
             </button>
 
             <button
@@ -1121,30 +1149,44 @@ export default function App() {
               disabled={workspaceFocus}
               aria-expanded={showRightSidebar}
               aria-controls="right-sidebar"
-              className="p-2 rounded-lg border border-white/10 hover:bg-white/5 transition-all flex items-center gap-1.5"
+              className={`py-1.5 px-2.5 rounded-md border transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                showRightSidebar
+                  ? "border-[#FF8C32]/30 bg-[#FF8C32]/10 text-[#FF8C32]"
+                  : "border-white/[0.07] bg-white/[0.03] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1]"
+              }`}
               title="Toggle Inspector"
               aria-label="Toggle Inspector"
               id="header-btn-toggle-right"
             >
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span className="text-xs font-mono font-medium hidden lg:inline">AI Companion</span>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="text-xs font-medium hidden lg:inline">Inspector</span>
+            </button>
+
+            <button
+              onClick={() => setIsSettingsOpen(true)}
+              className="py-1.5 px-2.5 rounded-md border border-white/[0.07] bg-white/[0.03] hover:bg-[#292B2E] text-xs font-medium flex items-center gap-1.5 transition-colors text-[#A0A0A0] hover:text-[#F1F1F1] whitespace-nowrap shrink-0 cursor-pointer"
+              title="Open Settings & Unified Hub"
+              id="header-btn-settings"
+            >
+              <Settings className="w-3.5 h-3.5 text-[#FF8C32]" />
+              <span className="text-xs font-medium hidden lg:inline">Settings</span>
             </button>
           </div>
 
         </div>
 
-        {/* Dynamic Reading Progress Bar indicator */}
-        <div className="w-full h-1 bg-white/5">
+        {/* Reading Progress Bar */}
+        <div className="w-full h-[2px] bg-white/[0.04]">
           <div 
-            className="h-full bg-white transition-all duration-150" 
+            className="h-full bg-[#FF8C32] transition-all duration-150" 
             style={{ width: `${scrollProgress}%` }}
             id="reading-progress-fill"
           />
         </div>
       </header>
 
-      {/* 🔮 THREE-COLUMN GRID READING CANVAS */}
-      <div className="notes-workspace flex-1 min-h-0 overflow-hidden w-full flex relative" data-focus-mode={workspaceFocus}>
+      {/* THREE-COLUMN WORKSPACE CANVAS */}
+      <div className="notes-workspace flex-1 min-h-0 overflow-hidden w-full flex relative bg-[#1A1B1E]" data-focus-mode={workspaceFocus}>
         
         {/* COLUMN 1: LEFT OUTLINE / HISTORY SIDEBAR */}
         {( 
@@ -1153,11 +1195,11 @@ export default function App() {
             hidden={!showLeftSidebar}
             style={{ width: visibleLeftWidth }}
             aria-label="Navigator"
-            className={`notes-workspace-sidebar flex-shrink-0 border-r border-white/10 p-3 space-y-4 no-print ${theme.bg} select-none flex flex-col relative`} 
+            className="notes-workspace-sidebar flex-shrink-0 border-r border-white/[0.07] p-3 space-y-3 no-print bg-[#18191B] select-none flex flex-col relative overflow-y-auto scrollbar-thin" 
             id="left-sidebar"
           >
             {/* Pages and Outline Tree Menu */}
-            <div className={`rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} overflow-hidden lg:flex-1 lg:flex lg:flex-col lg:min-h-0`}>
+            <div className="rounded-lg border border-white/[0.07] bg-[#202124]/60 text-[#F1F1F1] overflow-hidden lg:flex-1 lg:flex lg:flex-col lg:min-h-0">
               <PagesMenu 
                 allPages={allPages}
                 activeDoc={activeDoc}
@@ -1168,7 +1210,14 @@ export default function App() {
                 activeHeadingId={activeHeadingId}
                 onToCItemClick={handleToCItemClick}
                 onDeletePage={handleDeleteSaved}
-                onOpenImport={() => setIsImportOpen(true)}
+                onOpenImport={() => {
+                  setSettingsInitialCategory("import-sources");
+                  setIsSettingsOpen(true);
+                }}
+                onOpenSettings={(cat) => {
+                  setSettingsInitialCategory(cat || "connections");
+                  setIsSettingsOpen(true);
+                }}
                 theme={theme}
                 isSyncing={isSyncing}
                 loadingRegistryId={loadingRegistryId}
@@ -1186,80 +1235,72 @@ export default function App() {
               />
             </div>
 
-            {/* Quick stats & source link */}
-            <div className={`p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} space-y-2.5`}>
-              <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold opacity-60">📄 Document Source</h4>
+            {/* Document Source */}
+            <div className="p-3.5 rounded-lg border border-white/[0.07] bg-[#202124]/60 text-[#F1F1F1] space-y-2">
+              <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#585A60]">Document Source</h4>
               <div className="text-xs space-y-1.5">
-                <p className="font-semibold truncate">{activeDoc.title}</p>
+                <p className="font-medium text-[#F1F1F1] truncate">{activeDoc.title}</p>
                 {activeDoc.url ? (
                   <a 
                     href={activeDoc.url} 
                     target="_blank" 
                     rel="noreferrer" 
-                    className="text-amber-400 hover:underline flex items-center gap-1 text-[10px]"
+                    className="text-[#FF8C32] hover:underline flex items-center gap-1 text-[11px]"
                     id="doc-source-link"
                   >
                     <ExternalLink className="w-3 h-3" />
                     <span>View original page</span>
                   </a>
                 ) : (
-                  <span className="text-[10px] font-mono opacity-50 flex items-center gap-1">
+                  <span className="text-[11px] font-mono text-[#A0A0A0] flex items-center gap-1">
                     <MousePointerClick className="w-3 h-3" />
-                    Pasted / Offline Page
+                    Local / Pasted Page
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Background Status Daemon Indicator Widget */}
-            <div className={`p-4 rounded-xl border ${isAutoChecking ? 'border-amber-500/30 bg-amber-500/5' : 'border-emerald-500/25 bg-emerald-500/5'} backdrop-blur-md text-white ${theme.shadow} space-y-2.5 transition-all duration-300`}>
+            {/* Background Sync Monitor */}
+            <div className={`p-3.5 rounded-lg border ${isAutoChecking ? 'border-[#FF8C32]/30 bg-[#FF8C32]/[0.05]' : 'border-white/[0.07] bg-[#202124]/60'} text-[#F1F1F1] space-y-2.5 transition-colors duration-200`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <ShieldCheck className={`w-3.5 h-3.5 ${isAutoChecking ? 'text-amber-400 animate-pulse' : 'text-emerald-400'}`} />
-                  <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold">
-                    Smart Status Daemon
+                  <ShieldCheck className={`w-3.5 h-3.5 ${isAutoChecking ? 'text-[#FF8C32]' : 'text-emerald-400'}`} />
+                  <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#A0A0A0]">
+                    Sync Monitor
                   </h4>
                 </div>
-                {isAutoChecking ? (
-                  <span className="text-[9px] font-mono font-bold text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded animate-pulse">
-                    ACTIVE
-                  </span>
-                ) : (
-                  <span className="text-[9px] font-mono font-bold text-emerald-400 bg-emerald-500/15 px-1.5 py-0.5 rounded">
-                    SLEEPING
-                  </span>
-                )}
+                <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${
+                  isAutoChecking
+                    ? 'text-[#FF8C32] bg-[#FF8C32]/15'
+                    : 'text-emerald-400 bg-emerald-500/10'
+                }`}>
+                  {isAutoChecking ? 'Syncing' : 'Ready'}
+                </span>
               </div>
 
               <div className="text-xs space-y-2">
                 {isAutoChecking ? (
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] text-neutral-400">
+                    <div className="flex items-center justify-between text-[11px] text-[#A0A0A0]">
                       <span className="flex items-center gap-1">
-                        <RefreshCw className="w-3 h-3 animate-spin text-amber-500" />
-                        <span>Smarter Polling active...</span>
+                        <RefreshCw className="w-3 h-3 animate-spin text-[#FF8C32]" />
+                        <span>Checking pages...</span>
                       </span>
-                      <span className="font-bold text-amber-300 font-mono">{autoCheckProgress}%</span>
+                      <span className="font-semibold text-[#FF8C32] font-mono tabular-nums">{autoCheckProgress}%</span>
                     </div>
-                    {/* Beautiful background auto-checking progress line */}
-                    <div className="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="w-full h-1 bg-white/[0.08] rounded-full overflow-hidden">
                       <div 
-                        className="h-full bg-amber-500 transition-all duration-150 rounded-full"
+                        className="h-full bg-[#FF8C32] transition-all duration-150 rounded-full"
                         style={{ width: `${autoCheckProgress}%` }}
                       />
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-2 text-[11px] text-neutral-300">
-                    <p className="leading-tight text-neutral-400">
-                      Smart rate-limited daemon verifies public status using a custom token queue.
-                    </p>
-                    
-                    {/* Tier Counts */}
-                    <div className="grid grid-cols-3 gap-1 text-[9px] font-mono text-center pt-1">
-                      <div className="bg-amber-500/5 border border-amber-500/10 rounded p-1">
-                        <div className="text-amber-400 font-bold">Tier 1</div>
-                        <div className="text-[10px] text-white mt-0.5 font-bold">
+                  <div className="space-y-2 text-[11px] text-[#A0A0A0]">
+                    <div className="grid grid-cols-3 gap-1.5 text-[10px] font-mono text-center">
+                      <div className="bg-white/[0.02] border border-white/[0.06] rounded p-1.5">
+                        <div className="text-[#FF8C32] font-semibold">Fresh</div>
+                        <div className="text-xs text-[#F1F1F1] mt-0.5 font-semibold tabular-nums">
                           {(() => {
                             let count = 0;
                             savedDocs.forEach(d => {
@@ -1271,11 +1312,10 @@ export default function App() {
                             return count;
                           })()}
                         </div>
-                        <div className="text-[7px] text-neutral-500 uppercase">Fresh</div>
                       </div>
-                      <div className="bg-emerald-500/5 border border-emerald-500/10 rounded p-1">
-                        <div className="text-emerald-400 font-bold">Tier 2</div>
-                        <div className="text-[10px] text-white mt-0.5 font-bold">
+                      <div className="bg-white/[0.02] border border-white/[0.06] rounded p-1.5">
+                        <div className="text-emerald-400 font-semibold">Stable</div>
+                        <div className="text-xs text-[#F1F1F1] mt-0.5 font-semibold tabular-nums">
                           {(() => {
                             let count = 0;
                             savedDocs.forEach(d => {
@@ -1287,11 +1327,10 @@ export default function App() {
                             return count;
                           })()}
                         </div>
-                        <div className="text-[7px] text-neutral-500 uppercase">Stable</div>
                       </div>
-                      <div className="bg-indigo-500/5 border border-indigo-500/10 rounded p-1">
-                        <div className="text-indigo-400 font-bold">Tier 3</div>
-                        <div className="text-[10px] text-white mt-0.5 font-bold">
+                      <div className="bg-white/[0.02] border border-white/[0.06] rounded p-1.5">
+                        <div className="text-[#A0A0A0] font-semibold">Static</div>
+                        <div className="text-xs text-[#F1F1F1] mt-0.5 font-semibold tabular-nums">
                           {(() => {
                             let count = 0;
                             savedDocs.forEach(d => {
@@ -1303,31 +1342,29 @@ export default function App() {
                             return count;
                           })()}
                         </div>
-                        <div className="text-[7px] text-neutral-500 uppercase">Dormant</div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-[10px] text-neutral-400 font-mono mt-2 pt-2 border-t border-white/5">
-                      <Clock className="w-3 h-3 text-emerald-400" />
-                      <span>Next scan in <strong className="text-white">{secondsUntilNextCheck}s</strong></span>
+                    <div className="flex items-center gap-1.5 text-[10px] text-[#A0A0A0] font-mono pt-1.5 border-t border-white/[0.06] tabular-nums">
+                      <Clock className="w-3 h-3 text-[#FF8C32]" />
+                      <span>Next check in <strong className="text-[#F1F1F1]">{secondsUntilNextCheck}s</strong></span>
                     </div>
                   </div>
                 )}
 
-                {/* Instant Scan trigger */}
                 <button
                   type="button"
                   disabled={isAutoChecking}
                   onClick={() => performBackgroundStatusCheck(true)}
-                  className={`w-full py-1.5 px-2 rounded font-mono text-[10px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all border ${
+                  className={`w-full py-1.5 px-2.5 rounded-md font-sans text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border ${
                     isAutoChecking 
-                      ? 'bg-neutral-500/10 border-neutral-500/20 text-neutral-400 cursor-not-allowed' 
-                      : 'bg-amber-600/10 border-amber-600/30 text-amber-400 hover:bg-amber-600/20 hover:border-amber-600/40 cursor-pointer active:scale-95'
+                      ? 'bg-white/[0.03] border-white/[0.07] text-[#585A60] cursor-not-allowed' 
+                      : 'bg-[#FF8C32]/10 border-[#FF8C32]/30 text-[#FF8C32] hover:bg-[#FF8C32]/20 cursor-pointer'
                   }`}
                   id="daemon-scan-now-btn"
                 >
-                  <Zap className="w-3 h-3" />
-                  <span>{isAutoChecking ? 'Scan in progress...' : 'Force Scan Now'}</span>
+                  <RefreshCw className={`w-3 h-3 ${isAutoChecking ? 'animate-spin' : ''}`} />
+                  <span>{isAutoChecking ? 'Checking...' : 'Check All Pages'}</span>
                 </button>
               </div>
             </div>
@@ -1337,16 +1374,15 @@ export default function App() {
               <div 
                 onMouseDown={() => setIsResizingLeft(true)}
                 className={`absolute top-0 right-0 w-1.5 h-full cursor-col-resize z-50 group flex items-center justify-center transition-all ${
-                  isResizingLeft ? "bg-amber-500/20" : "hover:bg-amber-500/10"
+                  isResizingLeft ? "bg-[#FF8C32]/20" : "hover:bg-[#FF8C32]/10"
                 }`}
                 title="Resize Navigator"
                 role="separator"
                 aria-label="Resize Navigator"
                 aria-orientation="vertical"
               >
-                {/* Visual handle dots/line */}
-                <div className={`w-[2px] h-10 rounded bg-white/20 group-hover:bg-amber-400 transition-all ${
-                  isResizingLeft ? "bg-amber-400 h-16" : ""
+                <div className={`w-[2px] h-10 rounded bg-white/15 group-hover:bg-[#FF8C32] transition-all ${
+                  isResizingLeft ? "bg-[#FF8C32] h-16" : ""
                 }`} />
               </div>
             )}
@@ -1354,7 +1390,7 @@ export default function App() {
         )}
 
         {/* COLUMN 2: CENTER READER STAGE */}
-        <main id="notes-document-workspace" className={`notes-workspace-center flex-1 p-4 flex flex-col transition-colors duration-300 relative ${theme.bg}`} aria-label="Document Workspace">
+        <main id="notes-document-workspace" className="notes-workspace-center flex-1 p-4 sm:p-6 flex flex-col transition-colors duration-300 relative bg-[#1A1B1E] overflow-y-auto scrollbar-thin" aria-label="Document Workspace">
           
           {showDashboard ? (
             <MasterDashboard
@@ -1381,42 +1417,34 @@ export default function App() {
                 focusMode={focusMode}
               />
 
-              {/* Zen Highlight Overlay focus tracker helper */}
-              <div className="w-full text-right mb-6 no-print max-w-3xl">
-                <div className="inline-flex items-center gap-1.5 text-[10px] font-mono opacity-50 bg-white/5 py-1 px-2.5 rounded-full select-none text-white">
-                  <Info className="w-3 h-3" />
-                  <span>Scroll progress: {scrollProgress}%</span>
-                </div>
-              </div>
-
               <article 
-                className={`w-full min-w-0 print-container transition-all duration-300 ${focusMode ? "zen-active" : ""} ${theme.cardBg} ${theme.shadow} rounded-sm overflow-hidden border border-black/5 dark:border-white/5`}
+                className={`w-full max-w-[820px] mx-auto min-w-0 print-container transition-all duration-300 ${focusMode ? "zen-active" : ""} ${theme.cardBg} ${theme.shadow} rounded-lg overflow-hidden border border-white/[0.07]`}
                 style={{ fontSize: `${zoomFactor}%` }}
                 id="reading-article-canvas"
               >
-                {/* Top Mock Window Control Bar */}
-                <div className="h-10 border-b border-black/[0.06] dark:border-white/[0.06] flex items-center px-6 gap-1.5 select-none opacity-60 no-print bg-black/[0.01] dark:bg-white/[0.01]">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-400/80"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/80"></div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-400/80"></div>
-                  <div className="mx-auto text-[9px] font-mono opacity-40 tracking-widest uppercase">NOTION_PREVIEW_BETA_V.2</div>
+                {/* Notion-style Cover Strip */}
+                <div className="h-24 w-full bg-gradient-to-br from-[#202227] to-[#151619] border-b border-white/[0.07] relative no-print">
+                  <div className="absolute bottom-3 right-5 flex items-center gap-3 text-[11px] font-mono text-[#A0A0A0] tabular-nums">
+                    <span>{scrollProgress}% read</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingTime} min</span>
+                  </div>
                 </div>
 
                 {/* Content Wrap */}
-                <div className={densityPaddingClass} style={{ paddingInline: `clamp(16px, ${readingMargin}, 64px)` }}>
+                <div className={densityPaddingClass} style={{ paddingInline: `clamp(20px, ${readingMargin}, 56px)` }}>
                   {/* Semantic Header Block */}
-                  <div className="border-b border-black/[0.08] dark:border-white/[0.08] pb-8 mb-10">
+                  <div className="border-b border-white/[0.07] pb-6 mb-8">
                     <div className="mb-4 flex items-center justify-between select-none no-print gap-4">
-                      <div className="flex items-center gap-2 flex-1">
-                        <span className="bg-black text-white dark:bg-white dark:text-black px-2 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider">Reading Mode Active</span>
-                        <div className="h-px flex-1 bg-black/10 dark:bg-white/10"></div>
-                      </div>
+                      <span className="text-xs font-mono text-[#FF8C32] font-medium">
+                        {theme.name}
+                      </span>
                       <button
                         onClick={() => handleToggleReadLater(activeDoc)}
-                        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border tracking-tight transition-all active:scale-95 cursor-pointer ${
+                        className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
                           activeDoc.status === 'read_later'
-                            ? "bg-amber-500/15 border-amber-500/40 text-amber-500 font-semibold"
-                            : "bg-black/5 hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10 border-black/10 dark:border-white/10 text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white"
+                            ? "bg-[#FF8C32]/15 border-[#FF8C32]/40 text-[#FF8C32]"
+                            : "bg-white/[0.03] hover:bg-[#292B2E] border-white/[0.08] text-[#A0A0A0] hover:text-[#F1F1F1]"
                         }`}
                         title={activeDoc.status === 'read_later' ? "Remove from Read Later" : "Mark as Read Later"}
                         id="btn-article-read-later-toggle"
@@ -1425,15 +1453,23 @@ export default function App() {
                         <span>{activeDoc.status === 'read_later' ? 'Saved' : 'Read Later'}</span>
                       </button>
                     </div>
-                    <h1 className={`${headerFontClass} heading-scale-title leading-[1.0] mb-6`}>
+                    <h1 className={`${headerFontClass} heading-scale-title leading-[1.12] mb-5 text-balance`}>
                       {activeDoc.title}
                     </h1>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono opacity-60 select-none">
-                      <span>⚡ Notion Re-skin</span>
-                      <span className="opacity-40">•</span>
-                      <span>⏱️ {readingTime} min read</span>
-                      <span className="opacity-40">•</span>
-                      <span>✨ {wordCount} words</span>
+                    {/* Notion Property Meta Rows */}
+                    <div className="flex flex-col gap-2 pt-3 border-t border-white/[0.07] text-xs select-none">
+                      <div className="grid grid-cols-[130px_1fr] items-center">
+                        <span className="text-[#585A60] font-medium">Origin</span>
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#FF8C32]/10 text-[#FF8C32] border border-[#FF8C32]/25 w-fit text-[11px] font-medium">
+                          {activeDoc.url ? "Notion Workspace" : "Local Sanctuary"}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-[130px_1fr] items-center">
+                        <span className="text-[#585A60] font-medium">Reading Metrics</span>
+                        <span className="text-[#A0A0A0] font-mono text-[11px] tabular-nums">
+                          {readingTime} min read · {wordCount} words
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -1444,12 +1480,11 @@ export default function App() {
                       remarkPlugins={[remarkGfm]}
                       components={{
                         h1: ({ children }) => (
-                          <h1 className={`${headerFontClass} heading-scale-1 mt-14 mb-6 border-b border-black/5 dark:border-white/5 pb-3`}>
+                          <h1 className={`${headerFontClass} heading-scale-1 mt-12 mb-5 border-b border-white/[0.07] pb-3 text-balance`}>
                             {children}
                           </h1>
                         ),
                         h2: ({ children }) => {
-                          // Extract exact heading ID for ToC anchor scroll synchronization
                           const id = String(children)
                             .toLowerCase()
                             .replace(/[^\w\s-]/g, "")
@@ -1457,7 +1492,7 @@ export default function App() {
                           return (
                             <h2 
                               id={id} 
-                              className={`${headerFontClass} heading-scale-2 mt-12 mb-5 pb-2 border-b border-black/5 dark:border-white/5 scroll-mt-20 h2-heading-node`}
+                              className={`${headerFontClass} heading-scale-2 mt-10 mb-4 pb-2 border-b border-white/[0.07] scroll-mt-20 h2-heading-node`}
                             >
                               {children}
                             </h2>
@@ -1471,7 +1506,7 @@ export default function App() {
                           return (
                             <h3 
                               id={id} 
-                              className={`${headerFontClass} heading-scale-3 mt-10 mb-4 scroll-mt-20 h3-heading-node`}
+                              className={`${headerFontClass} heading-scale-3 mt-8 mb-3 scroll-mt-20 h3-heading-node`}
                             >
                               {children}
                             </h3>
@@ -1480,43 +1515,43 @@ export default function App() {
                         p: ({ children }) => {
                           const content = bionicMode ? <BionicWrapper>{children}</BionicWrapper> : children;
                           return (
-                            <p className="mb-6 leading-relaxed paragraph-focus-block">
+                            <p className="mb-5 leading-relaxed paragraph-focus-block">
                               {content}
                             </p>
                           );
                         },
                         blockquote: ({ children }) => (
-                          <blockquote className={`my-8 p-6 rounded-lg border-l-4 ${theme.calloutBg} ${theme.borderColor} text-lg font-serif italic shadow-sm`}>
+                          <blockquote className={`my-6 p-4 rounded-md ${theme.calloutBg} text-base font-serif italic`}>
                             {children}
                           </blockquote>
                         ),
-                        ul: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2.5">{children}</ul>,
-                        ol: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2.5">{children}</ol>,
+                        ul: ({ children }) => <ul className="list-disc pl-6 mb-5 space-y-2">{children}</ul>,
+                        ol: ({ children }) => <ol className="list-decimal pl-6 mb-5 space-y-2">{children}</ol>,
                         li: ({ children }) => {
                           const content = bionicMode ? <BionicWrapper>{children}</BionicWrapper> : children;
                           return <li className="leading-relaxed">{content}</li>;
                         },
                         pre: ({ children }) => (
-                          <pre className={`p-5 rounded-lg overflow-x-auto my-8 border border-black/5 dark:border-white/5 ${theme.codeBg} font-mono text-xs shadow-inner scrollbar-thin leading-normal`}>
+                          <pre className={`p-4 rounded-md overflow-x-auto my-6 border border-white/[0.07] ${theme.codeBg} font-mono text-xs scrollbar-thin leading-normal`}>
                             {children}
                           </pre>
                         ),
                         code: ({ children }) => (
-                          <code className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono text-xs font-semibold text-red-600 dark:text-amber-400">
+                          <code className="px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-xs font-medium text-[#FF8C32]">
                             {children}
                           </code>
                         ),
                         table: ({ children }) => (
-                          <div className="overflow-x-auto my-8 rounded-lg border border-black/5 dark:border-white/5">
+                          <div className="overflow-x-auto my-6 rounded-md border border-white/[0.07]">
                             <table className="w-full text-left text-xs sm:text-sm border-collapse">{children}</table>
                           </div>
                         ),
-                        thead: ({ children }) => <thead className="bg-black/5 dark:bg-white/5 font-semibold font-mono uppercase tracking-wider">{children}</thead>,
-                        th: ({ children }) => <th className="p-4 border-b border-black/10 dark:border-white/10">{children}</th>,
-                        td: ({ children }) => <td className="p-4 border-b border-black/5 dark:border-white/5 opacity-90">{children}</td>,
-                        hr: () => <hr className="my-12 border-t border-dashed border-black/10 dark:border-white/10" />,
+                        thead: ({ children }) => <thead className="bg-white/[0.04] font-semibold font-mono uppercase tracking-wider text-xs">{children}</thead>,
+                        th: ({ children }) => <th className="p-3.5 border-b border-white/[0.08]">{children}</th>,
+                        td: ({ children }) => <td className="p-3.5 border-b border-white/[0.06] opacity-90">{children}</td>,
+                        hr: () => <hr className="my-10 border-t border-white/[0.07]" />,
                         a: ({ href, children }) => (
-                          <a href={href} target="_blank" rel="noreferrer" className="underline font-bold decoration-1 hover:text-amber-500 transition-colors">
+                          <a href={href} target="_blank" rel="noreferrer" className="underline font-medium text-[#FF8C32] hover:text-[#FF9C4D] transition-colors">
                             {children}
                           </a>
                         )
@@ -1527,15 +1562,9 @@ export default function App() {
                   </div>
 
                   {/* Finished footer signpost */}
-                  <div className="mt-20 pt-8 border-t border-black/10 dark:border-white/10 text-center opacity-40 font-mono text-xs select-none">
-                    🏁 End of document • Thank you for reading with Stylo
+                  <div className="mt-16 pt-6 border-t border-white/[0.07] text-center text-[#585A60] font-mono text-xs select-none">
+                    End of document · Slate Notes
                   </div>
-                </div>
-
-                {/* Bottom Editorial Panel Bar */}
-                <div className="h-16 border-t border-black/[0.06] dark:border-white/[0.06] bg-black/[0.01] dark:bg-white/[0.01] flex items-center px-8 sm:px-12 justify-between text-[11px] font-bold uppercase tracking-widest opacity-40 select-none no-print">
-                  <span>{theme.name} Theme</span>
-                  <span>Page 01 // 01</span>
                 </div>
               </article>
             </>
@@ -1561,56 +1590,56 @@ export default function App() {
             hidden={!showRightSidebar}
             style={{ width: visibleRightWidth }}
             aria-label="Inspector"
-            className="notes-workspace-sidebar flex-shrink-0 border-l border-inherit p-3 space-y-4 no-print select-none relative" 
+            className="notes-workspace-sidebar flex-shrink-0 border-l border-white/[0.07] bg-[#18191B] p-3 space-y-3 no-print select-none relative overflow-y-auto scrollbar-thin" 
             id="right-sidebar"
           >
             
             {/* Right Sidebar Segmented Tabs */}
-            <div className="flex bg-neutral-950/70 p-1 rounded-xl border border-white/5 select-none text-white overflow-x-auto scrollbar-none gap-0.5" id="sidebar-tabs-bar">
+            <div className="flex bg-[#151618] p-1 rounded-lg border border-white/[0.07] select-none text-[#F1F1F1] overflow-x-auto scrollbar-none gap-0.5" id="sidebar-tabs-bar">
               <button
                 onClick={() => setActiveRightTab('controls')}
-                className={`flex-1 py-1.5 text-center rounded-lg text-[9px] font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 shrink-0 px-1 cursor-pointer ${
-                  activeRightTab === 'controls' ? 'bg-amber-600 text-white font-bold shadow-md' : 'text-neutral-400 hover:bg-white/5 hover:text-white'
+                className={`flex-1 py-1.5 text-center rounded-md text-[11px] font-medium transition-colors flex items-center justify-center shrink-0 px-2 cursor-pointer whitespace-nowrap ${
+                  activeRightTab === 'controls' ? 'bg-[#FF8C32] text-[#101112] font-semibold' : 'text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]'
                 }`}
                 title="Theme & Type Controls"
               >
-                <span>⚙️ Control</span>
+                Control
               </button>
               <button
                 onClick={() => setActiveRightTab('companion')}
-                className={`flex-1 py-1.5 text-center rounded-lg text-[9px] font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 shrink-0 px-1 cursor-pointer ${
-                  activeRightTab === 'companion' ? 'bg-amber-600 text-white font-bold shadow-md' : 'text-neutral-400 hover:bg-white/5 hover:text-white'
+                className={`flex-1 py-1.5 text-center rounded-md text-[11px] font-medium transition-colors flex items-center justify-center shrink-0 px-2 cursor-pointer whitespace-nowrap ${
+                  activeRightTab === 'companion' ? 'bg-[#FF8C32] text-[#101112] font-semibold' : 'text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]'
                 }`}
                 title="AI RAG Chat Assistant"
               >
-                <span>💬 Chat</span>
+                Chat
               </button>
               <button
                 onClick={() => setActiveRightTab('highlights')}
-                className={`flex-1 py-1.5 text-center rounded-lg text-[9px] font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 shrink-0 px-1 cursor-pointer ${
-                  activeRightTab === 'highlights' ? 'bg-amber-600 text-white font-bold shadow-md' : 'text-neutral-400 hover:bg-white/5 hover:text-white'
+                className={`flex-1 py-1.5 text-center rounded-md text-[11px] font-medium transition-colors flex items-center justify-center shrink-0 px-2 cursor-pointer whitespace-nowrap ${
+                  activeRightTab === 'highlights' ? 'bg-[#FF8C32] text-[#101112] font-semibold' : 'text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]'
                 }`}
                 title="My Margin Notes"
               >
-                <span>📝 Notes</span>
+                Notes
               </button>
               <button
                 onClick={() => setActiveRightTab('quiz')}
-                className={`flex-1 py-1.5 text-center rounded-lg text-[9px] font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 shrink-0 px-1 cursor-pointer ${
-                  activeRightTab === 'quiz' ? 'bg-amber-600 text-white font-bold shadow-md' : 'text-neutral-400 hover:bg-white/5 hover:text-white'
+                className={`flex-1 py-1.5 text-center rounded-md text-[11px] font-medium transition-colors flex items-center justify-center shrink-0 px-2 cursor-pointer whitespace-nowrap ${
+                  activeRightTab === 'quiz' ? 'bg-[#FF8C32] text-[#101112] font-semibold' : 'text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]'
                 }`}
                 title="Active Recall Quiz"
               >
-                <span>🧠 Quiz</span>
+                Quiz
               </button>
               <button
                 onClick={() => setActiveRightTab('stats')}
-                className={`flex-1 py-1.5 text-center rounded-lg text-[9px] font-mono uppercase tracking-wider transition-all flex items-center justify-center gap-0.5 shrink-0 px-1 cursor-pointer ${
-                  activeRightTab === 'stats' ? 'bg-amber-600 text-white font-bold shadow-md' : 'text-neutral-400 hover:bg-white/5 hover:text-white'
+                className={`flex-1 py-1.5 text-center rounded-md text-[11px] font-medium transition-colors flex items-center justify-center shrink-0 px-2 cursor-pointer whitespace-nowrap ${
+                  activeRightTab === 'stats' ? 'bg-[#FF8C32] text-[#101112] font-semibold' : 'text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]'
                 }`}
                 title="Stats & Speech-to-Text"
               >
-                <span>📊 Stats</span>
+                Stats
               </button>
             </div>
 
@@ -1644,7 +1673,7 @@ export default function App() {
             )}
 
             {activeRightTab === 'companion' && (
-              <div className={`rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} overflow-hidden`}>
+              <div className="glass-companion-card text-[#F1F1F1] overflow-hidden">
                 <AIAssistant 
                   documentContent={activeDoc.markdown}
                   theme={theme}
@@ -1692,16 +1721,15 @@ export default function App() {
               <div 
                 onMouseDown={() => setIsResizingRight(true)}
                 className={`absolute top-0 left-0 w-1.5 h-full cursor-col-resize z-50 group flex items-center justify-center transition-all ${
-                  isResizingRight ? "bg-amber-500/20" : "hover:bg-amber-500/10"
+                  isResizingRight ? "bg-[#FF8C32]/20" : "hover:bg-[#FF8C32]/10"
                 }`}
                 title="Resize Inspector"
                 role="separator"
                 aria-label="Resize Inspector"
                 aria-orientation="vertical"
               >
-                {/* Visual handle dots/line */}
-                <div className={`w-[2px] h-10 rounded bg-white/20 group-hover:bg-amber-400 transition-all ${
-                  isResizingRight ? "bg-amber-400 h-16" : ""
+                <div className={`w-[2px] h-10 rounded bg-white/15 group-hover:bg-[#FF8C32] transition-all ${
+                  isResizingRight ? "bg-[#FF8C32] h-16" : ""
                 }`} />
               </div>
             )}
@@ -1710,19 +1738,21 @@ export default function App() {
 
       </div>
 
-      {/* 🚀 NOTION DOCUMENT IMPORT & PRESET LOADING MODAL */}
-      <ImportModal 
-        isOpen={isImportOpen}
-        onClose={() => setIsImportOpen(false)}
-        onImport={handleImportDocument}
-        savedDocuments={savedDocs}
-        onDeleteSaved={handleDeleteSaved}
+      {/* UNIFIED SETTINGS WINDOW & CONTROL CENTER */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        initialCategory={settingsInitialCategory}
+        onClose={() => setIsSettingsOpen(false)}
         theme={theme}
+        setTheme={setTheme}
+        savedDocuments={savedDocs}
+        onImport={handleImportDocument}
+        onDeleteSaved={handleDeleteSaved}
         linkStatuses={linkStatuses}
         setLinkStatuses={setLinkStatuses}
       />
 
-      {/* 🔮 AI INSIGHTS & DOCUMENT SUMMARY MODAL */}
+      {/* AI INSIGHTS & DOCUMENT SUMMARY MODAL */}
       <SummaryModal 
         isOpen={isSummaryOpen}
         onClose={() => setIsSummaryOpen(false)}
@@ -1731,40 +1761,40 @@ export default function App() {
         theme={theme}
       />
 
-      {/* 🛠️ OFFICIAL NOTION WORKSPACE EDITOR CLIENT */}
+      {/* OFFICIAL NOTION WORKSPACE EDITOR CLIENT */}
       <NotionWorkspaceEditorModal 
         isOpen={isEditorOpen}
         onClose={() => setIsEditorOpen(false)}
         theme={theme}
       />
 
-      {/* 🔔 FLOATING NOTIFICATION TOAST */}
+      {/* FLOATING NOTIFICATION TOAST */}
       {toastMessage && (
-        <div className="fixed bottom-20 right-6 z-50 bg-neutral-900 text-white border border-neutral-800 rounded-lg py-2.5 px-4 text-xs font-mono shadow-xl flex items-center gap-2 animate-bounce">
-          <Check className="w-4 h-4 text-emerald-500" />
+        <div className="fixed bottom-16 right-6 z-50 bg-[#202124] text-[#F1F1F1] border border-white/[0.09] rounded-lg py-2 px-3.5 text-xs font-medium shadow-xl flex items-center gap-2 backdrop-blur-md">
+          <Check className="w-4 h-4 text-[#FF8C32]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* 🔍 FLOATING VIEWPORT ZOOM PILL */}
+      {/* FLOATING VIEWPORT ZOOM ISLAND */}
       {!showDashboard && setZoomFactor !== undefined && (
         <div 
-          className="fixed bottom-6 right-6 z-40 bg-slate-900/90 backdrop-blur-md border border-white/10 rounded-full py-1.5 px-3 flex items-center gap-2 shadow-2xl font-mono text-xs select-none hover:border-amber-500/30 transition-all text-white no-print"
+          className="fixed bottom-5 right-6 z-40 reading-toolbar-island gap-1.5 font-mono text-xs select-none text-[#F1F1F1] no-print tabular-nums"
           id="floating-zoom-widget"
         >
           <button
             onClick={() => setZoomFactor && setZoomFactor((prev: number) => Math.max(50, prev - 10))}
-            className="w-5 h-5 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 active:scale-90 text-sm font-bold transition-all cursor-pointer"
+            className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-[#292B2E] text-sm font-bold transition-colors cursor-pointer"
             title="Zoom Out (Ctrl -)"
           >
             -
           </button>
-          <span className="font-semibold text-amber-500 min-w-[34px] text-center">
+          <span className="font-semibold text-[#FF8C32] min-w-[38px] text-center">
             {zoomFactor}%
           </span>
           <button
             onClick={() => setZoomFactor && setZoomFactor((prev: number) => Math.min(180, prev + 10))}
-            className="w-5 h-5 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/10 active:scale-90 text-sm font-bold transition-all cursor-pointer"
+            className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-[#292B2E] text-sm font-bold transition-colors cursor-pointer"
             title="Zoom In (Ctrl +)"
           >
             +
@@ -1772,7 +1802,7 @@ export default function App() {
           <div className="h-3 w-px bg-white/10 mx-0.5" />
           <button
             onClick={() => setZoomFactor && setZoomFactor(100)}
-            className="text-[9px] hover:text-white text-neutral-400 font-bold uppercase tracking-wider px-2 py-1 rounded bg-white/5 hover:bg-white/10 active:scale-95 transition-all cursor-pointer"
+            className="text-[10px] hover:text-[#F1F1F1] text-[#A0A0A0] font-medium px-2 py-1 rounded-full hover:bg-[#292B2E] transition-colors cursor-pointer"
             title="Reset Zoom (Ctrl 0)"
           >
             Reset

@@ -7,6 +7,20 @@ import { ReadingTheme } from "./types";
 
 export const READING_THEMES: ReadingTheme[] = [
   {
+    id: "graphite-glass",
+    name: "Graphite Glass",
+    bg: "bg-[#18191B]",
+    text: "text-[#F1F1F1]",
+    accentText: "text-[#FF8C32]",
+    accentBg: "bg-[#FF8C32] text-[#101112] border-[#FF8C32]",
+    cardBg: "bg-[#1A1B1E] text-[#D6D6DB]",
+    borderColor: "border-white/[0.07]",
+    mutedText: "text-[#A0A0A0]",
+    calloutBg: "bg-white/[0.025] border border-white/[0.07] border-l-2 border-l-[#FF8C32]",
+    codeBg: "bg-[#141518]",
+    shadow: "shadow-[0_18px_42px_rgba(0,0,0,0.4)]",
+  },
+  {
     id: "editorial-black",
     name: "Editorial Black",
     bg: "bg-[#0F0F0F]",

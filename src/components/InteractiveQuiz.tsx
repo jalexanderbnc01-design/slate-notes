@@ -91,16 +91,16 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
   const currentQuestion = questions[currentStep];
 
   return (
-    <div className={`p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} space-y-4 font-sans select-none`} id="active-quiz-widget">
+    <div className={`glass-companion-card p-4 rounded-xl border border-white/[0.09] bg-[#202124]/80 backdrop-blur-xl text-[#F1F1F1] ${theme.shadow} space-y-4 font-sans select-none`} id="active-quiz-widget">
       
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-amber-500">
-          <HelpCircle className="w-4 h-4 animate-pulse" />
+      <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-[#FF8C32]">
+          <HelpCircle className="w-4 h-4" />
           <span>Active Recall Quiz</span>
         </div>
         {questions.length > 0 && !quizFinished && (
-          <span className="text-[10px] font-mono text-neutral-400">
+          <span className="text-[10px] font-mono text-[#A0A0A0] tabular-nums">
             Q: {currentStep + 1} / {questions.length}
           </span>
         )}
@@ -109,15 +109,15 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
       {/* State 1: Generation Pitch */}
       {questions.length === 0 && !isLoading && (
         <div className="text-center py-4 space-y-3">
-          <p className="text-xs opacity-70 leading-relaxed text-neutral-300">
-            Generate a personalized 3-question active recall comprehension test based on this page using AI to test your retention.
+          <p className="text-xs leading-relaxed text-[#A0A0A0]">
+            Generate a 3-question active recall comprehension test based on this page to test retention.
           </p>
           {error && (
-            <p className="text-[11px] text-red-500 bg-red-500/10 p-2 rounded border border-red-500/20">{error}</p>
+            <p className="text-[11px] text-red-400 bg-red-500/10 p-2 rounded border border-red-500/20">{error}</p>
           )}
           <button
             onClick={handleGenerateQuiz}
-            className="w-full py-2 px-3 rounded bg-amber-600 hover:bg-amber-700 text-white font-mono text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+            className="w-full py-2 px-3 rounded-lg bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
             id="btn-generate-recall-quiz"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -129,10 +129,10 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
       {/* State 2: Loading Generation */}
       {isLoading && (
         <div className="text-center py-8 space-y-3">
-          <RefreshCw className="w-6 h-6 animate-spin text-amber-500 mx-auto" />
+          <RefreshCw className="w-6 h-6 animate-spin text-[#FF8C32] mx-auto" />
           <div className="space-y-1">
-            <span className="text-xs font-mono opacity-70 animate-pulse block">Analyzing document...</span>
-            <p className="text-[10px] opacity-45">Formulating recall scenarios...</p>
+            <span className="text-xs font-mono text-[#F1F1F1] block">Analyzing document...</span>
+            <p className="text-[10px] text-[#A0A0A0]">Formulating recall scenarios...</p>
           </div>
         </div>
       )}
@@ -141,7 +141,7 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
       {questions.length > 0 && !quizFinished && currentQuestion && (
         <div className="space-y-4 animate-fade-in">
           {/* Question Title */}
-          <h4 className="text-xs font-semibold leading-relaxed text-white">
+          <h4 className="text-xs font-semibold leading-relaxed text-[#F1F1F1]">
             {currentQuestion.question}
           </h4>
 
@@ -151,7 +151,7 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
               const isSelected = selectedOption === idx;
               const isCorrect = idx === currentQuestion.correctAnswerIndex;
               
-              let optionStyle = "border-white/10 hover:bg-white/5";
+              let optionStyle = "border-white/[0.08] bg-[#18191B] hover:bg-[#292B2E] text-[#F1F1F1]";
               if (isAnswerSubmitted) {
                 if (isCorrect) {
                   optionStyle = "border-emerald-500 bg-emerald-500/10 text-emerald-200 font-semibold";
@@ -161,7 +161,7 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
                   optionStyle = "opacity-50 border-white/5";
                 }
               } else if (isSelected) {
-                optionStyle = "border-amber-500 bg-amber-500/10 text-amber-200 font-medium";
+                optionStyle = "border-[#FF8C32] bg-[rgba(255,140,50,0.12)] text-[#FF8C32] font-medium";
               }
 
               return (
@@ -172,7 +172,7 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
                   className={`w-full p-2.5 rounded-lg border text-left text-xs transition-all flex items-start gap-2 ${optionStyle} ${!isAnswerSubmitted ? "cursor-pointer" : ""}`}
                   id={`quiz-option-${idx}`}
                 >
-                  <span className="font-mono text-[10px] uppercase opacity-40 shrink-0 mt-0.5">
+                  <span className="font-mono text-[10px] uppercase opacity-50 shrink-0 mt-0.5">
                     {String.fromCharCode(65 + idx)}.
                   </span>
                   <span>{option}</span>
@@ -187,10 +187,10 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
               <button
                 onClick={handleSubmitAnswer}
                 disabled={selectedOption === null}
-                className={`w-full py-2 rounded text-xs font-mono uppercase tracking-wider font-bold transition-all ${
+                className={`w-full py-2 rounded-lg text-xs font-mono uppercase tracking-wider font-bold transition-all ${
                   selectedOption !== null
-                    ? "bg-amber-600 hover:bg-amber-700 text-white cursor-pointer"
-                    : "bg-white/5 text-neutral-400 cursor-not-allowed border border-white/5"
+                    ? "bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] cursor-pointer"
+                    : "bg-[#18191B] text-[#585A60] cursor-not-allowed border border-white/[0.07]"
                 }`}
                 id="btn-quiz-submit"
               >
@@ -223,7 +223,7 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
                 {/* Continue navigation */}
                 <button
                   onClick={handleNextQuestion}
-                  className="w-full py-2 rounded bg-white/10 hover:bg-white/20 text-white text-xs font-mono uppercase tracking-wider font-bold border border-white/10 flex items-center justify-center gap-1 cursor-pointer"
+                  className="w-full py-2 rounded-lg bg-[#292B2E] hover:bg-white/15 text-[#F1F1F1] text-xs font-mono uppercase tracking-wider font-bold border border-white/[0.09] flex items-center justify-center gap-1 cursor-pointer"
                   id="btn-quiz-next"
                 >
                   <span>{currentStep === questions.length - 1 ? "Finish Quiz" : "Next Question"}</span>
@@ -239,27 +239,27 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
       {quizFinished && (
         <div className="text-center py-4 space-y-4 animate-fade-in">
           <div className="flex justify-center">
-            <Trophy className="w-10 h-10 text-amber-500 animate-bounce" />
+            <Trophy className="w-10 h-10 text-[#FF8C32]" />
           </div>
           <div className="space-y-1">
-            <h4 className="text-sm font-bold font-mono text-amber-400">Quiz Completed!</h4>
-            <p className="text-xs text-neutral-300">
-              Your Recall Score: <span className="font-bold text-white text-sm">{score} / {questions.length}</span> ({Math.round((score / questions.length) * 100)}%)
+            <h4 className="text-sm font-bold font-mono text-[#FF8C32]">Quiz Completed!</h4>
+            <p className="text-xs text-[#A0A0A0] tabular-nums">
+              Your Recall Score: <span className="font-bold text-[#F1F1F1] text-sm">{score} / {questions.length}</span> ({Math.round((score / questions.length) * 100)}%)
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <button
               onClick={handleGenerateQuiz}
-              className="py-2 px-2.5 rounded text-xs font-mono font-medium border border-white/10 hover:bg-white/5 flex items-center justify-center gap-1 cursor-pointer"
+              className="py-2 px-2.5 rounded-lg text-xs font-mono font-medium border border-white/[0.09] bg-[#151618] hover:bg-[#292B2E] flex items-center justify-center gap-1 cursor-pointer"
               id="btn-quiz-regenerate"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-amber-500" />
+              <RefreshCw className="w-3.5 h-3.5 text-[#FF8C32]" />
               <span>New Quiz</span>
             </button>
             <button
               onClick={handleResetQuiz}
-              className="py-2 px-2.5 rounded text-xs font-mono font-medium border border-white/10 hover:bg-white/5 flex items-center justify-center gap-1 cursor-pointer"
+              className="py-2 px-2.5 rounded-lg text-xs font-mono font-medium border border-white/[0.09] bg-[#151618] hover:bg-[#292B2E] flex items-center justify-center gap-1 cursor-pointer"
               id="btn-quiz-exit"
             >
               <XCircle className="w-3.5 h-3.5" />

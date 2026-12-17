@@ -1,13 +1,67 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700;1,900&family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700;1,900&family=Outfit:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
 @import url('https://fonts.cdnfonts.com/css/opendyslexic');
 
 @theme {
-  --font-sans: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Playfair Display", "Georgia", serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-dyslexic: "OpenDyslexic", "Inter", sans-serif;
+  --font-dyslexic: "OpenDyslexic", "Outfit", sans-serif;
+}
+
+:root {
+  --bg-app: #101112;
+  --bg-sidebar: #18191B;
+  --bg-canvas: #1A1B1E;
+  --bg-surface: #202124;
+  --bg-elevated: #292B2E;
+  --bg-glass: rgba(32, 33, 36, 0.76);
+  --bg-glass-border: rgba(255, 255, 255, 0.09);
+  --ink-primary: #F1F1F1;
+  --ink-secondary: #A0A0A0;
+  --ink-faint: #585A60;
+  --accent-orange: #FF8C32;
+  --accent-soft: rgba(255, 140, 50, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+}
+
+html, body {
+  background-color: var(--bg-app);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--accent-orange);
+  color: #101112;
+}
+
+/* Liquid Glass Island & Companion Cards */
+.reading-toolbar-island {
+  display: inline-flex;
+  align-items: center;
+  background: var(--bg-glass);
+  border: 1px solid var(--bg-glass-border);
+  padding: 3px 5px;
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+
+.glass-companion-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--bg-glass-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Zen Focus spotlights */
@@ -43,11 +97,11 @@
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.25);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 9999px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 163, 175, 0.45);
+  background: rgba(255, 140, 50, 0.45);
 }
 
 /* Print Overrides for Styled PDFs */
@@ -72,7 +126,7 @@
 /* Notion custom text colors & backgrounds */
 .notion-color-gray { color: #8a8a8a; }
 .notion-color-brown { color: #b45309; }
-.notion-color-orange { color: #ea580c; }
+.notion-color-orange { color: #FF8C32; }
 .notion-color-yellow { color: #ca8a04; }
 .notion-color-green { color: #16a34a; }
 .notion-color-blue { color: #2563eb; }
@@ -82,7 +136,7 @@
 
 .notion-color-gray_background { background-color: rgba(120, 120, 120, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
 .notion-color-brown_background { background-color: rgba(151, 109, 87, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
-.notion-color-orange_background { background-color: rgba(217, 119, 6, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
+.notion-color-orange_background { background-color: rgba(255, 140, 50, 0.14); padding: 1.5px 4px; border-radius: 3px; display: inline; }
 .notion-color-yellow_background { background-color: rgba(234, 179, 8, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
 .notion-color-green_background { background-color: rgba(22, 163, 74, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
 .notion-color-blue_background { background-color: rgba(37, 99, 235, 0.12); padding: 1.5px 4px; border-radius: 3px; display: inline; }
@@ -106,7 +160,7 @@
 
 /* Heading scale reduction and viewport safety */
 .heading-scale-title {
-  font-size: clamp(1.9rem, 4vw, 3.0rem);
+  font-size: clamp(1.9rem, 4vw, 2.75rem);
 }
 .heading-scale-1 {
   font-size: clamp(1.5rem, 3vw, 2.2rem);
@@ -117,7 +171,6 @@
 .heading-scale-3 {
   font-size: clamp(1.1rem, 2vw, 1.35rem);
 }
-
 
 /* Slate Notes Phase 1: host-sized layout, preserving existing panel content. */
 #app-viewport { width: 100%; min-width: 0; }

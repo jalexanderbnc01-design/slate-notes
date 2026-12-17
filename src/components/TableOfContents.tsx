@@ -73,15 +73,15 @@ export default function TableOfContents({ markdown, activeId, onItemClick }: Tab
   return (
     <div className="flex flex-col h-full">
       <div 
-        className="flex items-center justify-between p-3 border-b border-inherit cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+        className="flex items-center justify-between p-3 border-b border-white/[0.07] cursor-pointer hover:bg-white/[0.03] transition-colors"
         onClick={() => setIsExpanded(!isExpanded)}
         id="toc-header"
       >
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold">
-          <List className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold text-[#F1F1F1]">
+          <List className="w-3.5 h-3.5 text-[#FF8C32]" />
           <span>Table of Contents</span>
         </div>
-        {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+        {isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-[#A0A0A0]" /> : <ChevronRight className="w-3.5 h-3.5 text-[#A0A0A0]" />}
       </div>
 
       {isExpanded && (
@@ -96,10 +96,10 @@ export default function TableOfContents({ markdown, activeId, onItemClick }: Tab
               <button
                 key={heading.id}
                 onClick={() => onItemClick(heading.id)}
-                className={`w-full text-left py-1.5 px-3 rounded text-xs transition-all duration-150 flex items-start gap-1.5 group ${paddingLeft} ${
+                className={`w-full text-left py-1.5 px-3 rounded text-xs transition-all duration-150 flex items-start gap-1.5 group cursor-pointer ${paddingLeft} ${
                   isActive
-                    ? "bg-black/5 dark:bg-white/10 font-medium translate-x-1"
-                    : "hover:bg-black/[0.02] dark:hover:bg-white/[0.03] opacity-60 hover:opacity-100"
+                    ? "bg-[#FF8C32]/12 text-[#FF8C32] font-medium translate-x-0.5 border-l-2 border-[#FF8C32]"
+                    : "text-[#A0A0A0] hover:text-[#F1F1F1] hover:bg-white/[0.04]"
                 }`}
                 style={{
                   textIndent: heading.level > 1 ? "-4px" : "0px"
@@ -107,7 +107,7 @@ export default function TableOfContents({ markdown, activeId, onItemClick }: Tab
                 id={`toc-item-${heading.id}`}
               >
                 <Hash className={`w-3 h-3 mt-0.5 flex-shrink-0 transition-opacity ${
-                  isActive ? "opacity-100" : "opacity-0 group-hover:opacity-40"
+                  isActive ? "opacity-100 text-[#FF8C32]" : "opacity-0 group-hover:opacity-50"
                 }`} />
                 <span className="truncate leading-relaxed">{heading.text}</span>
               </button>

@@ -43,6 +43,7 @@ const INITIAL_TASK_ENTRIES: VaultEntry[] = [];
 
 interface CyberneticSheetsProps {
   onBackToStylo: () => void;
+  embedded?: boolean;
 }
 
 const INITIAL_FACTIONS: Faction[] = [];

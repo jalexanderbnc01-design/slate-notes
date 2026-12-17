@@ -124,14 +124,14 @@ export default function CommandPalette({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[15vh] bg-black/75 backdrop-blur-sm animate-fade-in" id="cmd-palette-overlay">
+    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[15vh] bg-black/75 backdrop-blur-md animate-fade-in" id="cmd-palette-overlay">
       <div 
-        className={`w-full max-w-xl rounded-xl border border-white/10 ${theme.bg} ${theme.text} ${theme.shadow} overflow-hidden flex flex-col`}
+        className={`w-full max-w-xl rounded-2xl border border-white/[0.09] bg-[#202124] text-[#F1F1F1] ${theme.shadow} overflow-hidden flex flex-col`}
         id="cmd-palette-box"
       >
         {/* Search input field */}
-        <div className="flex items-center border-b border-white/10 p-3.5 gap-2.5">
-          <Search className="w-5 h-5 text-neutral-400 shrink-0" />
+        <div className="flex items-center border-b border-white/[0.07] p-3.5 gap-2.5 bg-[#18191B]/70">
+          <Search className="w-5 h-5 text-[#A0A0A0] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -141,16 +141,16 @@ export default function CommandPalette({
               setSelectedIndex(0);
             }}
             placeholder="Type a command or page title..."
-            className="w-full bg-transparent text-sm text-white focus:outline-none placeholder-neutral-500 font-sans"
+            className="w-full bg-transparent text-sm text-[#F1F1F1] focus:outline-none placeholder-[#585A60] font-sans"
             id="cmd-palette-input"
           />
-          <span className="text-[10px] font-mono opacity-40 bg-white/10 px-2 py-0.5 rounded shrink-0">ESC</span>
+          <span className="text-[10px] font-mono text-[#A0A0A0] bg-white/[0.08] px-2 py-0.5 rounded shrink-0">ESC</span>
         </div>
 
         {/* Action Results list */}
         <div className="max-h-[350px] overflow-y-auto p-2 space-y-1.5 scrollbar-thin">
           {filtered.length === 0 ? (
-            <div className="text-center py-8 font-mono text-xs opacity-50">
+            <div className="text-center py-8 font-mono text-xs text-[#585A60]">
               No matching commands or pages found.
             </div>
           ) : (
@@ -163,10 +163,10 @@ export default function CommandPalette({
                     cmd.action();
                     onClose();
                   }}
-                  className={`w-full p-2.5 rounded-lg text-left text-xs transition-all flex items-center justify-between gap-3 ${
+                  className={`w-full p-2.5 rounded-lg text-left text-xs transition-all flex items-center justify-between gap-3 cursor-pointer ${
                     isSelected 
-                      ? "bg-amber-600/20 border border-amber-500/30 text-white font-medium" 
-                      : "border border-transparent text-neutral-300 hover:bg-white/5 hover:text-white"
+                      ? "bg-[rgba(255,140,50,0.14)] border border-[#FF8C32]/35 text-[#F1F1F1] font-medium" 
+                      : "border border-transparent text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]"
                   }`}
                   id={`cmd-item-${cmd.id}`}
                 >
@@ -174,7 +174,7 @@ export default function CommandPalette({
                     {cmd.icon}
                     <span className="truncate">{cmd.title}</span>
                   </div>
-                  <span className="text-[9px] font-mono uppercase tracking-wider opacity-40 bg-black/20 px-1.5 py-0.5 rounded shrink-0">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-[#A0A0A0] bg-[#151618] px-1.5 py-0.5 rounded shrink-0 border border-white/[0.07]">
                     {cmd.category}
                   </span>
                 </button>
@@ -184,9 +184,9 @@ export default function CommandPalette({
         </div>
 
         {/* Palette Footer */}
-        <div className="p-3 border-t border-white/5 bg-black/10 flex justify-between items-center text-[10px] font-mono opacity-50 select-none">
+        <div className="p-3 border-t border-white/[0.07] bg-[#18191B] flex justify-between items-center text-[10px] font-mono text-[#585A60] select-none">
           <span>Use ↑↓ to navigate, ↵ to execute</span>
-          <span>Stylo Workspace OS</span>
+          <span>Slate Notes</span>
         </div>
       </div>
     </div>

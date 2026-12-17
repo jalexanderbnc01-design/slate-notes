@@ -91,22 +91,22 @@ export default function RSVPReader({ isOpen, onClose, text, theme }: RSVPReaderP
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fade-in" id="rsvp-modal-overlay">
-      <div className={`w-full max-w-2xl p-8 rounded-2xl border border-white/10 ${theme.bg} ${theme.text} ${theme.shadow} relative overflow-hidden`} id="rsvp-container">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in" id="rsvp-modal-overlay">
+      <div className={`w-full max-w-2xl p-8 rounded-2xl border border-white/[0.09] bg-[#202124] text-[#F1F1F1] ${theme.shadow} relative overflow-hidden`} id="rsvp-container">
         
-        {/* Glow decorative rings */}
-        <div className="absolute top-0 left-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+        {/* Glow decorative accents */}
+        <div className="absolute top-0 left-0 w-32 h-32 bg-[#FF8C32]/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute bottom-0 right-0 w-32 h-32 bg-[#FF8C32]/10 rounded-full blur-2xl pointer-events-none" />
 
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 mb-8 border-b border-white/10 select-none">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold text-amber-500">
-            <Zap className="w-4 h-4 animate-pulse" />
+        <div className="flex items-center justify-between pb-4 mb-8 border-b border-white/[0.07] select-none">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold text-[#FF8C32]">
+            <Zap className="w-4 h-4" />
             <span>RSVP Speed Reader</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-white transition-all cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-white/10 text-[#A0A0A0] hover:text-[#F1F1F1] transition-all cursor-pointer"
             title="Exit Speed Reader"
             id="rsvp-close-btn"
           >
@@ -115,11 +115,11 @@ export default function RSVPReader({ isOpen, onClose, text, theme }: RSVPReaderP
         </div>
 
         {/* Word Display Stage */}
-        <div className="h-48 flex items-center justify-center bg-black/30 rounded-xl border border-white/5 mb-8 relative px-4">
+        <div className="h-48 flex items-center justify-center bg-[#18191B] rounded-xl border border-white/[0.07] mb-8 relative px-4">
           {words.length === 0 ? (
-            <span className="font-mono text-sm opacity-50">Empty document or parsing error.</span>
+            <span className="font-mono text-sm text-[#585A60]">Empty document or parsing error.</span>
           ) : (
-            <div className="text-center font-sans text-4xl sm:text-5xl font-bold tracking-tight text-white select-none transition-all duration-75">
+            <div className="text-center font-sans text-4xl sm:text-5xl font-bold tracking-tight text-[#F1F1F1] select-none transition-all duration-75">
               {currentWord}
             </div>
           )}
@@ -128,7 +128,7 @@ export default function RSVPReader({ isOpen, onClose, text, theme }: RSVPReaderP
         {/* Word Progress Slider & Label */}
         {words.length > 0 && (
           <div className="space-y-2 mb-8 select-none">
-            <div className="flex justify-between items-center text-xs font-mono opacity-60">
+            <div className="flex justify-between items-center text-xs font-mono text-[#A0A0A0] tabular-nums">
               <span>Progress: Word {currentIndex + 1} of {words.length}</span>
               <span>{Math.round(progressPercent)}%</span>
             </div>
@@ -141,20 +141,20 @@ export default function RSVPReader({ isOpen, onClose, text, theme }: RSVPReaderP
                 setIsPlaying(false);
                 setCurrentIndex(Number(e.target.value));
               }}
-              className="w-full accent-amber-500 h-1 bg-white/10 rounded-lg cursor-pointer"
+              className="w-full accent-[#FF8C32] h-1 bg-[#292B2E] rounded-lg cursor-pointer"
               id="rsvp-progress-slider"
             />
           </div>
         )}
 
         {/* Playback Controls & Settings */}
-        <div className="flex flex-col sm:flex-row items-center gap-6 justify-between border-t border-white/10 pt-6">
+        <div className="flex flex-col sm:flex-row items-center gap-6 justify-between border-t border-white/[0.07] pt-6">
           
           {/* Main Navigation Controls */}
           <div className="flex items-center gap-3">
             <button
               onClick={handleReset}
-              className="p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-all border border-white/5 cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#151618] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] transition-all border border-white/[0.08] cursor-pointer"
               title="Reset to beginning"
               id="rsvp-reset-btn"
             >
@@ -162,39 +162,39 @@ export default function RSVPReader({ isOpen, onClose, text, theme }: RSVPReaderP
             </button>
             <button
               onClick={handleStepBackward}
-              className="p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-all border border-white/5 flex items-center gap-1 cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#151618] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] transition-all border border-white/[0.08] flex items-center gap-1 cursor-pointer"
               title="Rewind 10 words"
               id="rsvp-back-10-btn"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span className="text-[10px] font-mono font-bold">-10</span>
+              <span className="text-[10px] font-mono font-bold tabular-nums">-10</span>
             </button>
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className="p-4 rounded-full bg-amber-500 hover:bg-amber-600 hover:scale-105 text-black transition-all flex items-center justify-center shadow-lg shadow-amber-500/20 active:scale-95 cursor-pointer"
+              className="p-4 rounded-full bg-[#FF8C32] hover:bg-[#ff9a4a] hover:scale-105 text-[#101112] transition-all flex items-center justify-center shadow-lg shadow-[#FF8C32]/20 active:scale-95 cursor-pointer"
               title={isPlaying ? "Pause" : "Play"}
               id="rsvp-play-pause-btn"
             >
-              {isPlaying ? <Pause className="w-6 h-6 fill-black" /> : <Play className="w-6 h-6 fill-black" />}
+              {isPlaying ? <Pause className="w-6 h-6 fill-[#101112]" /> : <Play className="w-6 h-6 fill-[#101112]" />}
             </button>
             <button
               onClick={handleStepForward}
-              className="p-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-all border border-white/5 flex items-center gap-1 cursor-pointer"
+              className="p-2.5 rounded-lg bg-[#151618] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] transition-all border border-white/[0.08] flex items-center gap-1 cursor-pointer"
               title="Fast Forward 10 words"
               id="rsvp-forward-10-btn"
             >
-              <span className="text-[10px] font-mono font-bold">+10</span>
+              <span className="text-[10px] font-mono font-bold tabular-nums">+10</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
           {/* Speed settings (WPM) */}
-          <div className="flex items-center gap-3 bg-black/20 px-4 py-2.5 rounded-xl border border-white/5 w-full sm:w-auto">
-            <Sliders className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="flex items-center gap-3 bg-[#18191B] px-4 py-2.5 rounded-xl border border-white/[0.07] w-full sm:w-auto">
+            <Sliders className="w-4 h-4 text-[#FF8C32] shrink-0" />
             <div className="flex-1 sm:w-36 space-y-1">
-              <div className="flex justify-between text-[10px] font-mono opacity-70">
+              <div className="flex justify-between text-[10px] font-mono text-[#A0A0A0]">
                 <span>Speed</span>
-                <span className="font-bold text-amber-400">{wpm} WPM</span>
+                <span className="font-bold text-[#FF8C32] tabular-nums">{wpm} WPM</span>
               </div>
               <input
                 type="range"
@@ -203,7 +203,7 @@ export default function RSVPReader({ isOpen, onClose, text, theme }: RSVPReaderP
                 step="25"
                 value={wpm}
                 onChange={(e) => setWpm(Number(e.target.value))}
-                className="w-full accent-amber-500 h-1 bg-white/10 rounded-lg cursor-pointer"
+                className="w-full accent-[#FF8C32] h-1 bg-[#292B2E] rounded-lg cursor-pointer"
                 id="rsvp-wpm-slider"
               />
             </div>

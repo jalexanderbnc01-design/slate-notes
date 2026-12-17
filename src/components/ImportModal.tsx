@@ -328,20 +328,20 @@ export default function ImportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" id="import-modal-overlay">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in" id="import-modal-overlay">
       <div 
-        className={`w-full max-w-5xl rounded-xl border ${theme.borderColor} ${theme.bg} ${theme.text} ${theme.shadow} flex flex-col overflow-hidden max-h-[95vh] transition-all`}
+        className={`w-full max-w-5xl rounded-2xl border border-white/[0.09] bg-[#202124] text-[#F1F1F1] ${theme.shadow} flex flex-col overflow-hidden max-h-[95vh] transition-all`}
         id="import-modal-container"
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-inherit select-none">
+        <div className="flex items-center justify-between p-4 border-b border-white/[0.07] bg-[#18191B]/70 select-none">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-amber-500" />
-            <h3 className="font-sans font-semibold text-base tracking-tight">Import Notion Page</h3>
+            <BookOpen className="w-5 h-5 text-[#FF8C32]" />
+            <h3 className="font-sans font-semibold text-base tracking-tight text-[#F1F1F1]">Import Notion Page</h3>
           </div>
           <button 
             onClick={onClose}
-            className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-full hover:bg-white/10 text-[#A0A0A0] hover:text-[#F1F1F1] transition-colors cursor-pointer"
             id="btn-close-modal"
           >
             <X className="w-4 h-4" />
@@ -349,13 +349,13 @@ export default function ImportModal({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-inherit text-xs font-mono select-none">
+        <div className="flex border-b border-white/[0.07] bg-[#18191B]/50 text-xs font-mono select-none">
           <button
             onClick={() => setActiveTab('registry')}
-            className={`flex-1 py-3 text-center border-b-2 transition-all ${
+            className={`flex-1 py-3 text-center border-b-2 transition-all cursor-pointer ${
               activeTab === 'registry' 
-                ? 'border-amber-500 font-bold opacity-100' 
-                : 'border-transparent opacity-60 hover:opacity-100 bg-black/[0.01] dark:bg-white/[0.01]'
+                ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.06)]' 
+                : 'border-transparent text-[#A0A0A0] hover:text-[#F1F1F1]'
             }`}
             id="tab-import-registry"
           >
@@ -366,10 +366,10 @@ export default function ImportModal({
           </button>
           <button
             onClick={() => setActiveTab('url')}
-            className={`flex-1 py-3 text-center border-b-2 transition-all ${
+            className={`flex-1 py-3 text-center border-b-2 transition-all cursor-pointer ${
               activeTab === 'url' 
-                ? 'border-amber-500 font-bold opacity-100' 
-                : 'border-transparent opacity-60 hover:opacity-100 bg-black/[0.01] dark:bg-white/[0.01]'
+                ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.06)]' 
+                : 'border-transparent text-[#A0A0A0] hover:text-[#F1F1F1]'
             }`}
             id="tab-import-url"
           >
@@ -380,10 +380,10 @@ export default function ImportModal({
           </button>
           <button
             onClick={() => setActiveTab('paste')}
-            className={`flex-1 py-3 text-center border-b-2 transition-all ${
+            className={`flex-1 py-3 text-center border-b-2 transition-all cursor-pointer ${
               activeTab === 'paste' 
-                ? 'border-amber-500 font-bold opacity-100' 
-                : 'border-transparent opacity-60 hover:opacity-100 bg-black/[0.01] dark:bg-white/[0.01]'
+                ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.06)]' 
+                : 'border-transparent text-[#A0A0A0] hover:text-[#F1F1F1]'
             }`}
             id="tab-import-paste"
           >
@@ -394,10 +394,10 @@ export default function ImportModal({
           </button>
           <button
             onClick={() => setActiveTab('history')}
-            className={`flex-1 py-3 text-center border-b-2 transition-all ${
+            className={`flex-1 py-3 text-center border-b-2 transition-all cursor-pointer ${
               activeTab === 'history' 
-                ? 'border-amber-500 font-bold opacity-100' 
-                : 'border-transparent opacity-60 hover:opacity-100 bg-black/[0.01] dark:bg-white/[0.01]'
+                ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.06)]' 
+                : 'border-transparent text-[#A0A0A0] hover:text-[#F1F1F1]'
             }`}
             id="tab-import-history"
           >
@@ -408,15 +408,15 @@ export default function ImportModal({
           </button>
           <button
             onClick={() => setActiveTab('integration')}
-            className={`flex-1 py-3 text-center border-b-2 transition-all ${
+            className={`flex-1 py-3 text-center border-b-2 transition-all cursor-pointer ${
               activeTab === 'integration' 
-                ? 'border-amber-500 font-bold opacity-100' 
-                : 'border-transparent opacity-60 hover:opacity-100 bg-black/[0.01] dark:bg-white/[0.01]'
+                ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.06)]' 
+                : 'border-transparent text-[#A0A0A0] hover:text-[#F1F1F1]'
             }`}
             id="tab-import-integration"
           >
             <div className="flex items-center justify-center gap-1.5">
-              <Lock className={`w-3.5 h-3.5 ${notionToken ? 'text-emerald-400' : 'text-neutral-400'}`} />
+              <Lock className={`w-3.5 h-3.5 ${notionToken ? 'text-emerald-400' : 'text-[#A0A0A0]'}`} />
               <span>Notion API Key</span>
             </div>
           </button>
@@ -430,13 +430,13 @@ export default function ImportModal({
             <div className="space-y-4 animate-fade-in flex flex-col">
               
               {/* Top Summary & Actions Panel */}
-              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 bg-white/[0.02] border border-white/10 rounded-lg text-xs font-mono select-none">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3 bg-[#18191B] border border-white/[0.08] rounded-xl text-xs font-mono select-none">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 tabular-nums">
                   <div className="flex items-center gap-1.5">
-                    <Table className="w-4 h-4 text-amber-500" />
-                    <span>Total Links: <strong className="text-white">{PRESET_REGISTRY_LINKS.length}</strong></span>
+                    <Table className="w-4 h-4 text-[#FF8C32]" />
+                    <span>Total Links: <strong className="text-[#F1F1F1]">{PRESET_REGISTRY_LINKS.length}</strong></span>
                   </div>
-                  <div className="h-3 w-[1px] bg-white/20 hidden sm:block" />
+                  <div className="h-3 w-[1px] bg-white/15 hidden sm:block" />
                   <div className="flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>Ready: <strong className="text-emerald-400">{Object.values(linkStatuses).filter(s => s.status === 'public').length}</strong></span>
@@ -446,8 +446,8 @@ export default function ImportModal({
                     <span>Private: <strong className="text-rose-400">{Object.values(linkStatuses).filter(s => s.status === 'private').length}</strong></span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-neutral-500"></span>
-                    <span>Unchecked: <strong className="text-neutral-400">{PRESET_REGISTRY_LINKS.length - Object.keys(linkStatuses).length}</strong></span>
+                    <span className="w-2 h-2 rounded-full bg-[#585A60]"></span>
+                    <span>Unchecked: <strong className="text-[#A0A0A0]">{PRESET_REGISTRY_LINKS.length - Object.keys(linkStatuses).length}</strong></span>
                   </div>
                 </div>
 
@@ -456,7 +456,7 @@ export default function ImportModal({
                     type="button"
                     onClick={handleBulkCheck}
                     disabled={bulkCheckInProgress || sortedLinks.length === 0}
-                    className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:hover:bg-amber-600 text-white rounded font-bold flex items-center gap-1.5 transition-all active:scale-95 text-xs cursor-pointer"
+                    className="px-3 py-1.5 bg-[#FF8C32] hover:bg-[#ff9a4a] disabled:opacity-50 text-[#101112] rounded-lg font-bold flex items-center gap-1.5 transition-all active:scale-95 text-xs cursor-pointer whitespace-nowrap"
                     id="btn-bulk-check"
                   >
                     {bulkCheckInProgress ? (
@@ -468,7 +468,7 @@ export default function ImportModal({
                       {bulkCheckInProgress 
                         ? "Checking Statuses..." 
                         : selectedRowIds.length > 0 
-                          ? `Check Status of Selected (${selectedRowIds.length})` 
+                          ? `Check Selected (${selectedRowIds.length})` 
                           : "Check All Statuses"
                       }
                     </span>
@@ -477,7 +477,7 @@ export default function ImportModal({
                     <button
                       type="button"
                       onClick={() => { setLinkStatuses({}); setSelectedRowIds([]); }}
-                      className="px-2.5 py-1.5 bg-white/5 hover:bg-white/10 text-neutral-300 rounded hover:text-white transition-all text-xs"
+                      className="px-2.5 py-1.5 bg-white/5 hover:bg-white/10 text-[#A0A0A0] rounded-lg hover:text-[#F1F1F1] transition-all text-xs cursor-pointer"
                       id="btn-reset-statuses"
                     >
                       Clear Checks
@@ -490,20 +490,20 @@ export default function ImportModal({
               <div className="flex flex-col sm:flex-row gap-3">
                 {/* Search input */}
                 <div className="relative flex-1">
-                  <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-neutral-400" />
+                  <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-[#585A60]" />
                   <input
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search documents by title or part of URL..."
-                    className="w-full text-xs pl-9 pr-3 py-2 rounded border bg-[#121212] border-white/15 text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full text-xs pl-9 pr-3 py-2 rounded-lg border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                     id="search-registry-input"
                   />
                   {searchTerm && (
                     <button 
                       type="button"
                       onClick={() => setSearchTerm("")}
-                      className="absolute right-2.5 top-2.5 text-neutral-400 hover:text-white text-xs font-bold"
+                      className="absolute right-2.5 top-2.5 text-[#A0A0A0] hover:text-[#F1F1F1] text-xs font-bold"
                     >
                       Clear
                     </button>
@@ -512,64 +512,64 @@ export default function ImportModal({
 
                 {/* Category selector */}
                 <div className="flex items-center gap-2">
-                  <Filter className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                  <Filter className="w-3.5 h-3.5 text-[#FF8C32] flex-shrink-0" />
                   <select
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
-                    className="text-xs py-2 px-3 rounded border bg-[#121212] border-white/15 text-white focus:outline-none focus:ring-1 focus:ring-amber-500 max-w-[180px] sm:max-w-xs"
+                    className="text-xs py-2 px-3 rounded-lg border bg-[#151618] border-white/[0.09] text-[#F1F1F1] focus:outline-none focus:ring-1 focus:ring-[#FF8C32] max-w-[180px] sm:max-w-xs"
                     id="select-registry-category"
                   >
                     {categories.map(cat => (
-                      <option key={cat} value={cat} className="bg-[#121212] text-white">{cat}</option>
+                      <option key={cat} value={cat} className="bg-[#151618] text-[#F1F1F1]">{cat}</option>
                     ))}
                   </select>
                 </div>
               </div>
 
               {/* Interactive Spreadsheet Table Viewport */}
-              <div className="overflow-x-auto border border-white/10 rounded-lg bg-[#0E0E0E] min-h-[300px] max-h-[420px] relative select-none scrollbar-thin">
+              <div className="overflow-x-auto border border-white/[0.08] rounded-xl bg-[#18191B] min-h-[300px] max-h-[420px] relative select-none scrollbar-thin">
                 <table className="w-full text-left border-collapse text-xs min-w-[700px]">
                   <thead>
-                    <tr className="sticky top-0 z-10 bg-[#161616] border-b border-white/15 text-neutral-400 font-mono text-[10px] uppercase tracking-wider select-none h-9">
-                      <th className="p-2 w-12 text-center border-r border-white/10">
+                    <tr className="sticky top-0 z-10 bg-[#202124] border-b border-white/[0.09] text-[#A0A0A0] font-mono text-[10px] uppercase tracking-wider select-none h-9">
+                      <th className="p-2 w-12 text-center border-r border-white/[0.07]">
                         <button 
                           type="button"
                           onClick={toggleSelectAll} 
-                          className="hover:text-white inline-flex items-center justify-center"
+                          className="hover:text-[#F1F1F1] inline-flex items-center justify-center"
                         >
                           {selectedRowIds.length === sortedLinks.length && sortedLinks.length > 0 ? (
-                            <CheckSquare className="w-4 h-4 text-amber-500" />
+                            <CheckSquare className="w-4 h-4 text-[#FF8C32]" />
                           ) : (
                             <Square className="w-4 h-4" />
                           )}
                         </button>
                       </th>
-                      <th className="p-2 w-1/3 border-r border-white/10 cursor-pointer hover:bg-white/5 hover:text-white transition-all" onClick={() => { setSortField("title"); setSortOrder(sortOrder === "asc" ? "desc" : "asc"); }}>
+                      <th className="p-2 w-1/3 border-r border-white/[0.07] cursor-pointer hover:bg-white/5 hover:text-[#F1F1F1] transition-all" onClick={() => { setSortField("title"); setSortOrder(sortOrder === "asc" ? "desc" : "asc"); }}>
                         <div className="flex items-center gap-1">
                           <span>Document Name</span>
                           <ArrowUpDown className="w-3 h-3 opacity-60" />
                         </div>
                       </th>
-                      <th className="p-2 w-1/5 border-r border-white/10 cursor-pointer hover:bg-white/5 hover:text-white transition-all" onClick={() => { setSortField("category"); setSortOrder(sortOrder === "asc" ? "desc" : "asc"); }}>
+                      <th className="p-2 w-1/5 border-r border-white/[0.07] cursor-pointer hover:bg-white/5 hover:text-[#F1F1F1] transition-all" onClick={() => { setSortField("category"); setSortOrder(sortOrder === "asc" ? "desc" : "asc"); }}>
                         <div className="flex items-center gap-1">
                           <span>Category</span>
                           <ArrowUpDown className="w-3 h-3 opacity-60" />
                         </div>
                       </th>
-                      <th className="p-2 w-28 border-r border-white/10 cursor-pointer hover:bg-white/5 hover:text-white transition-all" onClick={() => { setSortField("type"); setSortOrder(sortOrder === "asc" ? "desc" : "asc"); }}>
+                      <th className="p-2 w-28 border-r border-white/[0.07] cursor-pointer hover:bg-white/5 hover:text-[#F1F1F1] transition-all" onClick={() => { setSortField("type"); setSortOrder(sortOrder === "asc" ? "desc" : "asc"); }}>
                         <div className="flex items-center gap-1">
                           <span>Type</span>
                           <ArrowUpDown className="w-3 h-3 opacity-60" />
                         </div>
                       </th>
-                      <th className="p-2 w-36 border-r border-white/10 text-center">Publish Status</th>
+                      <th className="p-2 w-36 border-r border-white/[0.07] text-center">Publish Status</th>
                       <th className="p-2 w-44 text-center">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 font-sans">
+                  <tbody className="divide-y divide-white/[0.05] font-sans">
                     {sortedLinks.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="p-10 text-center text-neutral-500 italic">
+                        <td colSpan={6} className="p-10 text-center text-[#585A60] italic">
                           No preloaded links found matching your filters.
                         </td>
                       </tr>
@@ -584,18 +584,18 @@ export default function ImportModal({
                           <tr 
                             key={link.id}
                             className={`hover:bg-white/[0.02] border-b border-white/[0.05] h-10 transition-colors ${
-                              isSelected ? 'bg-amber-500/[0.03] hover:bg-amber-500/[0.05]' : ''
+                              isSelected ? 'bg-[rgba(255,140,50,0.06)] hover:bg-[rgba(255,140,50,0.09)]' : ''
                             }`}
                           >
                             {/* Checkbox */}
-                            <td className="p-2 text-center border-r border-white/5">
+                            <td className="p-2 text-center border-r border-white/[0.05]">
                               <button 
                                 type="button"
                                 onClick={() => toggleSelectRow(link.id)}
-                                className="inline-flex items-center justify-center text-neutral-400 hover:text-amber-500"
+                                className="inline-flex items-center justify-center text-[#A0A0A0] hover:text-[#FF8C32]"
                               >
                                 {isSelected ? (
-                                  <CheckSquare className="w-4 h-4 text-amber-500" />
+                                  <CheckSquare className="w-4 h-4 text-[#FF8C32]" />
                                 ) : (
                                   <Square className="w-4 h-4 opacity-55 hover:opacity-100" />
                                 )}
@@ -603,31 +603,31 @@ export default function ImportModal({
                             </td>
 
                             {/* Title / Name */}
-                            <td className="p-2 font-medium border-r border-white/5 pr-4 max-w-[280px]" title={link.title}>
+                            <td className="p-2 font-medium border-r border-white/[0.05] pr-4 max-w-[280px]" title={link.title}>
                               <div className="flex flex-col">
-                                <span className="text-white font-semibold truncate leading-tight">{link.title}</span>
-                                <span className="text-[10px] text-neutral-500 font-mono truncate select-all">{link.url}</span>
+                                <span className="text-[#F1F1F1] font-semibold truncate leading-tight">{link.title}</span>
+                                <span className="text-[10px] text-[#585A60] font-mono truncate select-all">{link.url}</span>
                               </div>
                             </td>
 
                             {/* Category Tag */}
-                            <td className="p-2 border-r border-white/5 max-w-[150px]">
-                              <span className="inline-block px-1.5 py-0.5 rounded-sm bg-white/5 border border-white/10 text-[10px] font-mono text-amber-400 truncate max-w-full">
+                            <td className="p-2 border-r border-white/[0.05] max-w-[150px]">
+                              <span className="inline-block px-1.5 py-0.5 rounded-sm bg-white/5 border border-white/[0.08] text-[10px] font-mono text-[#FF8C32] truncate max-w-full">
                                 {link.category}
                               </span>
                             </td>
 
                             {/* Type */}
-                            <td className="p-2 border-r border-white/5 font-mono text-[10px]">
-                              <div className="flex items-center gap-1.5 text-neutral-400">
+                            <td className="p-2 border-r border-white/[0.05] font-mono text-[10px]">
+                              <div className="flex items-center gap-1.5 text-[#A0A0A0]">
                                 {link.type === 'database' ? (
                                   <>
-                                    <Database className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
+                                    <Database className="w-3.5 h-3.5 text-[#FF8C32] flex-shrink-0" />
                                     <span>Database</span>
                                   </>
                                 ) : (
                                   <>
-                                    <FileText className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                                    <FileText className="w-3.5 h-3.5 text-[#FF8C32] flex-shrink-0" />
                                     <span>Document</span>
                                   </>
                                 )}
@@ -635,18 +635,18 @@ export default function ImportModal({
                             </td>
 
                             {/* Status */}
-                            <td className="p-2 border-r border-white/5 text-center">
+                            <td className="p-2 border-r border-white/[0.05] text-center">
                               <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full select-none max-w-full">
                                 {status === 'idle' && (
                                   <>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-neutral-500 animate-pulse"></span>
-                                    <span className="text-[10px] font-mono text-neutral-500">Unchecked</span>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#585A60]"></span>
+                                    <span className="text-[10px] font-mono text-[#A0A0A0]">Unchecked</span>
                                   </>
                                 )}
                                 {status === 'checking' && (
                                   <>
-                                    <Loader2 className="w-3 h-3 text-amber-500 animate-spin" />
-                                    <span className="text-[10px] font-mono text-amber-400">Verifying...</span>
+                                    <Loader2 className="w-3 h-3 text-[#FF8C32] animate-spin" />
+                                    <span className="text-[10px] font-mono text-[#FF8C32]">Verifying...</span>
                                   </>
                                 )}
                                 {status === 'public' && (
@@ -761,16 +761,16 @@ export default function ImportModal({
                     onChange={(e) => setNotionUrl(e.target.value)}
                     placeholder="e.g. https://notion.so/my-workspace/My-Page-ID"
                     disabled={isLoadingUrl}
-                    className="flex-1 text-xs px-3 py-2.5 rounded border focus:outline-none focus:ring-1 focus:ring-amber-500 bg-[#121212] border-white/15 text-white"
+                    className="flex-1 text-xs px-3 py-2.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-[#FF8C32] bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60]"
                     id="input-notion-url"
                   />
                   <button
                     type="submit"
                     disabled={isLoadingUrl || !notionUrl.trim()}
-                    className={`px-4 rounded text-xs font-mono font-medium flex items-center gap-1.5 transition-all ${
+                    className={`px-4 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                       isLoadingUrl || !notionUrl.trim()
-                        ? 'bg-black/10 dark:bg-white/10 opacity-50 cursor-not-allowed'
-                        : 'bg-amber-600 hover:bg-amber-700 text-white shadow-md hover:scale-[1.02] active:scale-95'
+                        ? 'bg-[#292B2E] text-[#A0A0A0] opacity-50 cursor-not-allowed'
+                        : 'bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] shadow-md hover:scale-[1.02] active:scale-95'
                     }`}
                     id="btn-submit-url"
                   >
@@ -781,22 +781,22 @@ export default function ImportModal({
               </div>
 
               {urlError && (
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-500 flex items-start gap-2 animate-fade-in">
+                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-400 flex items-start gap-2 animate-fade-in">
                   <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <span>{urlError}</span>
                 </div>
               )}
 
               {/* Steps Guide */}
-              <div className={`p-4 rounded-lg border ${theme.borderColor} bg-black/[0.01] dark:bg-white/[0.01] space-y-2.5`}>
-                <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold text-amber-600">📖 How to publish a Notion Page to the Web</h4>
-                <ol className="text-xs space-y-2 list-decimal list-inside opacity-80 leading-relaxed">
+              <div className="p-4 rounded-xl border border-white/[0.08] bg-[#18191B] space-y-2.5">
+                <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#FF8C32]">How to publish a Notion Page to the Web</h4>
+                <ol className="text-xs space-y-2 list-decimal list-inside text-[#A0A0A0] leading-relaxed">
                   <li>Open your document inside your **Notion** application.</li>
                   <li>Click the **Share** button in the top right corner.</li>
                   <li>Select the **Publish** tab and click **Publish to Web**.</li>
                   <li>Copy the resulting **Public Link** and paste it here!</li>
                 </ol>
-                <div className="text-[10px] italic opacity-60 mt-1 border-t border-inherit pt-2">
+                <div className="text-[10px] italic text-[#585A60] mt-1 border-t border-white/[0.07] pt-2">
                   Tip: Rest assured, our server only reads published static text. No personal workspace credentials or private tokens are accessed.
                 </div>
               </div>
@@ -808,21 +808,21 @@ export default function ImportModal({
             <form onSubmit={handleImportPaste} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5 sm:col-span-2">
-                  <label className="block text-xs font-mono uppercase opacity-70">Document Title (Optional)</label>
+                  <label className="block text-xs font-mono uppercase text-[#A0A0A0]">Document Title (Optional)</label>
                   <input
                     type="text"
                     value={pastedTitle}
                     onChange={(e) => setPastedTitle(e.target.value)}
                     placeholder="e.g. Project Plan, Book Summary"
                     disabled={isLoadingPaste}
-                    className="w-full text-xs px-3 py-2 rounded border focus:outline-none focus:ring-1 focus:ring-amber-500 bg-[#121212] border-white/15 text-white"
+                    className="w-full text-xs px-3 py-2 rounded-lg border focus:outline-none focus:ring-1 focus:ring-[#FF8C32] bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60]"
                     id="input-pasted-title"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-mono uppercase opacity-70">Raw Content / Copied Text</label>
+                <label className="block text-xs font-mono uppercase text-[#A0A0A0]">Raw Content / Copied Text</label>
                 <textarea
                   required
                   rows={8}
@@ -830,7 +830,7 @@ export default function ImportModal({
                   onChange={(e) => setPastedText(e.target.value)}
                   placeholder="Paste text copied from Notion here..."
                   disabled={isLoadingPaste}
-                  className="w-full text-xs px-3 py-2.5 rounded border focus:outline-none focus:ring-1 focus:ring-amber-500 font-sans leading-relaxed bg-[#121212] border-white/15 text-white"
+                  className="w-full text-xs px-3 py-2.5 rounded-lg border focus:outline-none focus:ring-1 focus:ring-[#FF8C32] font-sans leading-relaxed bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60]"
                   id="textarea-pasted-content"
                 />
               </div>
@@ -842,19 +842,19 @@ export default function ImportModal({
                     checked={enhanceWithAI}
                     onChange={(e) => setEnhanceWithAI(e.target.checked)}
                     disabled={isLoadingPaste}
-                    className="accent-amber-500 rounded cursor-pointer"
+                    className="accent-[#FF8C32] rounded cursor-pointer"
                     id="checkbox-enhance"
                   />
-                  <span className="text-xs opacity-80">Enhance Structure & Typo-check with Gemini AI</span>
+                  <span className="text-xs text-[#A0A0A0]">Enhance Structure & Typo-check with AI</span>
                 </label>
 
                 <button
                   type="submit"
                   disabled={isLoadingPaste || !pastedText.trim()}
-                  className={`px-4 py-2 rounded text-xs font-mono font-medium flex items-center gap-1.5 transition-all ${
+                  className={`px-4 py-2 rounded-lg text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     isLoadingPaste || !pastedText.trim()
-                      ? 'bg-black/10 dark:bg-white/10 opacity-50 cursor-not-allowed'
-                      : 'bg-amber-600 hover:bg-amber-700 text-white shadow-md hover:scale-[1.02] active:scale-95'
+                      ? 'bg-[#292B2E] text-[#A0A0A0] opacity-50 cursor-not-allowed'
+                      : 'bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] shadow-md hover:scale-[1.02] active:scale-95'
                   }`}
                   id="btn-submit-paste"
                 >
@@ -883,14 +883,14 @@ export default function ImportModal({
                     <div 
                       key={doc.id}
                       onClick={() => loadPreset(doc)}
-                      className={`p-3.5 rounded-lg border ${theme.borderColor} ${theme.cardBg} hover:border-amber-500 cursor-pointer transition-all hover:shadow-md flex flex-col justify-between h-28`}
+                      className={`p-3.5 rounded-xl border border-white/[0.08] bg-[#18191B] hover:border-[#FF8C32] cursor-pointer transition-all hover:shadow-md flex flex-col justify-between h-28`}
                       id={`preset-card-${doc.id}`}
                     >
                       <div>
-                        <h5 className="font-sans font-semibold text-xs leading-snug line-clamp-2">{doc.title}</h5>
-                        <p className="text-[10px] opacity-50 mt-1 truncate">{doc.url}</p>
+                        <h5 className="font-sans font-semibold text-xs leading-snug line-clamp-2 text-[#F1F1F1]">{doc.title}</h5>
+                        <p className="text-[10px] text-[#585A60] mt-1 truncate">{doc.url}</p>
                       </div>
-                      <span className="text-[10px] font-mono text-amber-600 font-semibold mt-2 self-end flex items-center gap-1">
+                      <span className="text-[10px] font-mono text-[#FF8C32] font-semibold mt-2 self-end flex items-center gap-1">
                         Read Preset <ChevronRight className="w-3 h-3" />
                       </span>
                     </div>
@@ -899,10 +899,10 @@ export default function ImportModal({
               </div>
 
               {/* Saved Document Library */}
-              <div className="space-y-2 pt-2 border-t border-inherit">
-                <h4 className="font-mono text-xs uppercase tracking-wider font-semibold opacity-70">📚 Your Saved Pages</h4>
+              <div className="space-y-2 pt-2 border-t border-white/[0.07]">
+                <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#A0A0A0]">Your Saved Pages</h4>
                 {savedDocuments.length === 0 ? (
-                  <div className="p-6 text-center border border-dashed rounded-lg opacity-40 text-xs italic font-mono">
+                  <div className="p-6 text-center border border-dashed border-white/[0.08] rounded-xl text-[#585A60] text-xs italic font-mono">
                     Your reading history is empty. Re-skin pages to populate your local library!
                   </div>
                 ) : (
@@ -910,21 +910,21 @@ export default function ImportModal({
                     {savedDocuments.map((doc) => (
                       <div 
                         key={doc.id}
-                        className={`flex items-center justify-between p-2.5 rounded border ${theme.borderColor} ${theme.cardBg} hover:border-amber-500 transition-all`}
+                        className="flex items-center justify-between p-2.5 rounded-xl border border-white/[0.08] bg-[#18191B] hover:border-[#FF8C32] transition-all"
                         id={`saved-card-${doc.id}`}
                       >
                         <div 
                           onClick={() => { onImport(doc.title, doc.markdown, doc.url); onClose(); }}
                           className="flex-1 cursor-pointer"
                         >
-                          <h5 className="font-sans font-semibold text-xs truncate">{doc.title}</h5>
-                          <span className="text-[10px] font-mono opacity-40">
+                          <h5 className="font-sans font-semibold text-xs truncate text-[#F1F1F1]">{doc.title}</h5>
+                          <span className="text-[10px] font-mono text-[#585A60]">
                             Saved on {new Date(doc.savedAt).toLocaleDateString()}
                           </span>
                         </div>
                         <button
                           onClick={() => onDeleteSaved(doc.id)}
-                          className="p-1 rounded text-red-500 hover:bg-red-500/10 transition-colors ml-2"
+                          className="p-1 rounded text-red-500 hover:bg-red-500/10 transition-colors ml-2 cursor-pointer"
                           title="Delete Saved Page"
                           id={`btn-delete-saved-${doc.id}`}
                         >
@@ -941,18 +941,18 @@ export default function ImportModal({
           {/* TAB 5: NOTION API INTEGRATION SETTINGS */}
           {activeTab === 'integration' && (
             <div className="space-y-6 animate-fade-in text-sm p-2" id="integration-panel">
-              <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20 flex gap-3 text-neutral-300">
-                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-500" />
+              <div className="p-4 rounded-xl bg-[rgba(255,140,50,0.08)] border border-[#FF8C32]/25 flex gap-3 text-[#F1F1F1]">
+                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-[#FF8C32]" />
                 <div className="space-y-1">
-                  <h4 className="font-bold text-amber-400">Official Notion API Workspace Integration</h4>
-                  <p className="text-xs opacity-90 leading-relaxed">
+                  <h4 className="font-bold text-[#FF8C32]">Official Notion API Workspace Integration</h4>
+                  <p className="text-xs text-[#A0A0A0] leading-relaxed">
                     By default, Stylo reads public "Publish to Web" Notion links. To import <strong>private</strong> pages directly from your workspace without publishing them publicly, you can hook up an official Notion Integration Token.
                   </p>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <label className="block text-xs font-mono uppercase tracking-wider text-neutral-400">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#A0A0A0]">
                   Internal Integration Token / Access Token
                 </label>
                 <div className="flex gap-2">
@@ -961,7 +961,7 @@ export default function ImportModal({
                     value={notionToken}
                     onChange={(e) => handleSaveToken(e.target.value)}
                     placeholder="secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                    className="flex-1 font-mono text-xs p-3 rounded border bg-black/40 border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="flex-1 font-mono text-xs p-3 rounded-lg border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                     id="integration-token-input"
                   />
                   {notionToken && (

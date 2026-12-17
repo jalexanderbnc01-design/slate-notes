@@ -97,87 +97,87 @@ export default function ReadingAnalyticsWidget({ theme, wordCount }: ReadingAnal
   const progressPercent = Math.min(100, Math.round((minutesRead / dailyTargetMinutes) * 100));
 
   return (
-    <div className={`p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} space-y-4 font-sans select-none`} id="reading-analytics-panel">
+    <div className={`glass-companion-card p-4 rounded-xl border border-white/[0.09] bg-[#202124]/80 text-[#F1F1F1] ${theme.shadow} space-y-4 font-sans select-none`} id="reading-analytics-panel">
       
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
-        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-amber-500">
+      <div className="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-[#FF8C32]">
           <BarChart2 className="w-4 h-4" />
           <span>Cognitive Analytics</span>
         </div>
-        <div className="flex items-center gap-1 text-[10px] font-mono text-neutral-400">
+        <div className="flex items-center gap-1 text-[10px] font-mono text-[#A0A0A0]">
           <Clock className="w-3 h-3" />
           <span>Daily Stats</span>
         </div>
       </div>
 
       {/* Grid of Key Stats */}
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
         {/* Streak */}
-        <div className="bg-black/15 p-2 rounded-lg border border-white/5 space-y-1">
+        <div className="bg-[#18191B] p-2 rounded-lg border border-white/[0.07] space-y-1">
           <div className="flex justify-center">
-            <Flame className={`w-4 h-4 ${stats.streakDays > 0 ? "text-orange-500 animate-pulse" : "text-neutral-500"}`} />
+            <Flame className={`w-4 h-4 ${stats.streakDays > 0 ? "text-[#FF8C32]" : "text-[#585A60]"}`} />
           </div>
-          <div className="text-sm font-bold font-mono text-orange-400">{stats.streakDays}</div>
-          <div className="text-[9px] font-semibold text-neutral-400 uppercase tracking-tight">Day Streak</div>
+          <div className="text-sm font-bold font-mono text-[#FF8C32]">{stats.streakDays}</div>
+          <div className="text-[9px] font-semibold text-[#A0A0A0] uppercase tracking-tight">Day Streak</div>
         </div>
 
         {/* Time Spent */}
-        <div className="bg-black/15 p-2 rounded-lg border border-white/5 space-y-1">
+        <div className="bg-[#18191B] p-2 rounded-lg border border-white/[0.07] space-y-1">
           <div className="flex justify-center">
             <Clock className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-sm font-bold font-mono text-emerald-300">{formatTime(stats.focusSeconds)}</div>
-          <div className="text-[9px] font-semibold text-neutral-400 uppercase tracking-tight">Time Read</div>
+          <div className="text-[9px] font-semibold text-[#A0A0A0] uppercase tracking-tight">Time Read</div>
         </div>
 
         {/* Words Read */}
-        <div className="bg-black/15 p-2 rounded-lg border border-white/5 space-y-1">
+        <div className="bg-[#18191B] p-2 rounded-lg border border-white/[0.07] space-y-1">
           <div className="flex justify-center">
-            <BookOpen className="w-4 h-4 text-blue-400" />
+            <BookOpen className="w-4 h-4 text-[#F1F1F1]" />
           </div>
-          <div className="text-sm font-bold font-mono text-blue-300">{wordsEstimated.toLocaleString()}</div>
-          <div className="text-[9px] font-semibold text-neutral-400 uppercase tracking-tight">Words read</div>
+          <div className="text-sm font-bold font-mono text-[#F1F1F1]">{wordsEstimated.toLocaleString()}</div>
+          <div className="text-[9px] font-semibold text-[#A0A0A0] uppercase tracking-tight">Words read</div>
         </div>
       </div>
 
       {/* Daily Progress Goal Ring/Bar */}
-      <div className="space-y-2 p-3 bg-white/[0.02] border border-white/5 rounded-lg">
+      <div className="space-y-2 p-3 bg-[#18191B] border border-white/[0.07] rounded-lg tabular-nums">
         <div className="flex justify-between items-center text-[10px] font-mono">
-          <span className="opacity-75 flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 text-amber-500" />
+          <span className="text-[#A0A0A0] flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 text-[#FF8C32]" />
             Daily Goal ({dailyTargetMinutes} mins)
           </span>
-          <span className="font-semibold text-amber-500">{progressPercent}%</span>
+          <span className="font-semibold text-[#FF8C32]">{progressPercent}%</span>
         </div>
-        <div className="w-full bg-white/10 h-1.5 rounded-full overflow-hidden">
+        <div className="w-full bg-white/[0.08] h-1.5 rounded-full overflow-hidden">
           <div 
-            className="bg-gradient-to-r from-amber-500 to-amber-600 h-full rounded-full transition-all duration-500"
+            className="bg-[#FF8C32] h-full rounded-full transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
-        <p className="text-[9px] opacity-50 leading-relaxed italic">
+        <p className="text-[9px] text-[#A0A0A0] leading-relaxed italic">
           {progressPercent >= 100 
-            ? "🏆 Daily focus target achieved! Fantastic reading habits." 
+            ? "Daily focus target achieved! Fantastic reading habits." 
             : `Keep reading for ${Math.max(1, dailyTargetMinutes - minutesRead)} more minutes to complete your goal.`}
         </p>
       </div>
 
       {/* achievements list */}
       <div className="space-y-1.5">
-        <div className="text-[10px] font-mono uppercase tracking-wider opacity-60 flex items-center gap-1 font-semibold">
+        <div className="text-[10px] font-mono uppercase tracking-wider text-[#A0A0A0] flex items-center gap-1 font-semibold">
           <Award className="w-3 h-3" />
           <span>Active Badges</span>
         </div>
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-xs p-1.5 bg-black/10 border border-white/5 rounded">
-            <span className="opacity-75 flex items-center gap-1">🎖️ Deep Reader</span>
-            <span className="text-[9px] font-mono text-neutral-400">Read 5,000+ words</span>
+          <div className="flex items-center justify-between text-xs p-1.5 bg-[#18191B] border border-white/[0.07] rounded">
+            <span className="text-[#F1F1F1] flex items-center gap-1.5"><Trophy className="w-3 h-3 text-[#FF8C32]" /> Deep Reader</span>
+            <span className="text-[9px] font-mono text-[#A0A0A0]">Read 5,000+ words</span>
           </div>
           {stats.streakDays >= 3 && (
-            <div className="flex items-center justify-between text-xs p-1.5 bg-black/10 border border-white/5 rounded">
-              <span className="opacity-75 flex items-center gap-1">🔥 Hyper Focus</span>
-              <span className="text-[9px] font-mono text-neutral-400">3-Day reading streak</span>
+            <div className="flex items-center justify-between text-xs p-1.5 bg-[#18191B] border border-white/[0.07] rounded">
+              <span className="text-[#F1F1F1] flex items-center gap-1.5"><Flame className="w-3 h-3 text-[#FF8C32]" /> Hyper Focus</span>
+              <span className="text-[9px] font-mono text-[#A0A0A0]">3-Day reading streak</span>
             </div>
           )}
         </div>

@@ -39,16 +39,16 @@ function ControlSection({ title, icon: Icon, children, defaultOpen = false }: Co
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-white/5 last:border-b-0">
+    <div className="border-b border-white/[0.07] last:border-b-0">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between py-3 px-1 text-[11px] font-mono font-bold uppercase tracking-wider text-neutral-300 hover:text-white transition-colors cursor-pointer group"
+        className="w-full flex items-center justify-between py-3 px-1 text-[11px] font-mono font-bold uppercase tracking-wider text-[#A0A0A0] hover:text-[#F1F1F1] transition-colors cursor-pointer group"
       >
         <div className="flex items-center gap-2">
-          <Icon className="w-4 h-4 text-amber-500 group-hover:scale-110 transition-all duration-200" />
+          <Icon className="w-4 h-4 text-[#FF8C32] group-hover:scale-110 transition-all duration-200" />
           <span>{title}</span>
         </div>
-        <ChevronDown size={14} className={`text-neutral-500 transition-transform duration-200 ${isOpen ? 'rotate-180 text-amber-500' : ''}`} />
+        <ChevronDown size={14} className={`text-[#585A60] transition-transform duration-200 ${isOpen ? 'rotate-180 text-[#FF8C32]' : ''}`} />
       </button>
       
       <AnimatePresence initial={false}>
@@ -194,18 +194,18 @@ export default function ReaderControls({
   };
 
   return (
-    <div className={`p-4 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-white ${theme.shadow} space-y-4 font-sans select-none`} id="reader-controls-board">
+    <div className={`glass-companion-card p-4 rounded-xl border border-white/[0.09] bg-[#202124]/80 backdrop-blur-xl text-[#F1F1F1] ${theme.shadow} space-y-4 font-sans select-none`} id="reader-controls-board">
       
       {/* Top section: Page operations */}
-      <div className="flex items-center justify-between border-b border-inherit pb-3">
-        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold">
-          <Sliders className="w-3.5 h-3.5" />
+      <div className="flex items-center justify-between border-b border-white/[0.07] pb-3">
+        <div className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider font-semibold text-[#F1F1F1]">
+          <Sliders className="w-3.5 h-3.5 text-[#FF8C32]" />
           <span>Control Panel</span>
         </div>
         <div className="flex gap-1.5">
           <button
             onClick={onOpenImport}
-            className="p-2 rounded bg-amber-600 hover:bg-amber-700 text-white font-mono text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm hover:scale-105 active:scale-95"
+            className="px-2.5 py-1.5 rounded-lg bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 transition-all shadow-sm hover:scale-[1.02] active:scale-95 whitespace-nowrap cursor-pointer"
             title="Import or Load Notion Document"
             id="control-btn-import"
           >
@@ -219,7 +219,7 @@ export default function ReaderControls({
       <ControlSection title="Appearance" icon={Palette} defaultOpen={true}>
         {/* Themes Customization Selection */}
         <div className="space-y-2">
-          <span className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">🎨 Selection Theme Skin</span>
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">Theme Skin</span>
           <div className="grid grid-cols-3 gap-1.5">
             {READING_THEMES.map((t) => {
               const isSelected = t.id === theme.id;
@@ -227,16 +227,16 @@ export default function ReaderControls({
                 <button
                   key={t.id}
                   onClick={() => setTheme(t)}
-                  className={`py-2 px-2.5 rounded-lg text-center text-[10px] font-medium border transition-all duration-150 flex items-center justify-center gap-1 ${
+                  className={`py-2 px-2 rounded-lg text-center text-[10px] font-medium border transition-all duration-150 flex items-center justify-center gap-1 cursor-pointer ${
                     t.bg
                   } ${t.text} ${
                     isSelected 
-                      ? `border-amber-500 scale-[1.03] ring-1 ring-amber-500/50 shadow-md font-semibold` 
-                      : `opacity-75 hover:opacity-100 ${theme.borderColor}`
+                      ? `border-[#FF8C32] scale-[1.02] ring-1 ring-[#FF8C32]/50 shadow-md font-semibold` 
+                      : `opacity-80 hover:opacity-100 border-white/[0.08]`
                   }`}
                   id={`theme-btn-${t.id}`}
                 >
-                  {isSelected && <Check className="w-3 h-3 text-amber-500 flex-shrink-0" />}
+                  {isSelected && <Check className="w-3 h-3 text-[#FF8C32] flex-shrink-0" />}
                   <span className="truncate">{t.name}</span>
                 </button>
               );
@@ -246,7 +246,7 @@ export default function ReaderControls({
 
         {/* View Density Preset */}
         <div className="space-y-1.5">
-          <span className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">⚡ View Density Preset</span>
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">View Density</span>
           <div className="grid grid-cols-3 gap-1">
             {[
               { id: "comfortable", label: "Comfortable" },
@@ -258,10 +258,10 @@ export default function ReaderControls({
                 <button
                   key={preset.id}
                   onClick={() => handleUpdateDensity(preset.id as any)}
-                  className={`py-1.5 px-1 rounded border text-[10px] text-center transition-all truncate font-semibold cursor-pointer ${
+                  className={`py-1.5 px-1 rounded-md border text-[10px] text-center transition-all truncate font-semibold cursor-pointer ${
                     isSelected 
-                      ? 'border-amber-500 bg-amber-500/10 text-amber-500 font-bold' 
-                      : `opacity-60 hover:opacity-100 ${theme.borderColor}`
+                      ? 'border-[#FF8C32] bg-[rgba(255,140,50,0.12)] text-[#FF8C32] font-bold' 
+                      : `text-[#A0A0A0] hover:text-[#F1F1F1] border-white/[0.07] bg-[#151618]/60`
                   }`}
                   id={`density-btn-${preset.id}`}
                 >
@@ -274,7 +274,7 @@ export default function ReaderControls({
 
         {/* Content Max Width */}
         <div className="space-y-1.5">
-          <span className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">↔️ Reading Margin Width</span>
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">Reading Width</span>
           <div className="grid grid-cols-3 gap-1">
             {MAX_WIDTHS.map((mw) => {
               const isSelected = typography.maxWidth === mw.id;
@@ -282,10 +282,10 @@ export default function ReaderControls({
                 <button
                   key={mw.id}
                   onClick={() => handleUpdateTypography("maxWidth", mw.id)}
-                  className={`py-1.5 px-1.5 rounded border text-[10px] text-center transition-all truncate ${
+                  className={`py-1.5 px-1.5 rounded-md border text-[10px] text-center transition-all truncate cursor-pointer ${
                     isSelected 
-                      ? 'border-amber-500 font-bold bg-black/5 dark:bg-white/10' 
-                      : `opacity-60 hover:opacity-100 ${theme.borderColor}`
+                      ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.12)]' 
+                      : `text-[#A0A0A0] hover:text-[#F1F1F1] border-white/[0.07] bg-[#151618]/60`
                   }`}
                   id={`width-btn-${mw.id}`}
                 >
@@ -301,7 +301,7 @@ export default function ReaderControls({
       <ControlSection title="Typography" icon={Type}>
         {/* Font Pairings */}
         <div className="space-y-1.5">
-          <span className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">✒️ Typeface Rendering</span>
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">Typeface</span>
           <div className="grid grid-cols-3 gap-1">
             {FONT_PAIRINGS.map((fp) => {
               const isSelected = typography.fontFamily === fp.id;
@@ -309,10 +309,10 @@ export default function ReaderControls({
                 <button
                   key={fp.id}
                   onClick={() => handleUpdateTypography("fontFamily", fp.id)}
-                  className={`py-1.5 px-2 rounded border text-[10px] text-center transition-all ${fp.style} ${
+                  className={`py-1.5 px-2 rounded-md border text-[10px] text-center transition-all cursor-pointer ${fp.style} ${
                     isSelected 
-                      ? 'border-amber-500 font-bold bg-black/5 dark:bg-white/10' 
-                      : `opacity-60 hover:opacity-100 ${theme.borderColor}`
+                      ? 'border-[#FF8C32] text-[#FF8C32] font-bold bg-[rgba(255,140,50,0.12)]' 
+                      : `text-[#A0A0A0] hover:text-[#F1F1F1] border-white/[0.07] bg-[#151618]/60`
                   }`}
                   id={`font-btn-${fp.id}`}
                 >
@@ -327,30 +327,30 @@ export default function ReaderControls({
         <div className="grid grid-cols-2 gap-3">
           {/* Sizes */}
           <div className="space-y-1.5">
-            <span className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">📏 Text Size</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">Text Size</span>
             <select
               value={typography.fontSize}
               onChange={(e) => handleUpdateTypography("fontSize", e.target.value)}
-              className="w-full text-xs py-1 px-1.5 rounded border bg-[#121212] border-white/10 text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+              className="w-full text-xs py-1.5 px-2 rounded-md border bg-[#151618] border-white/[0.09] text-[#F1F1F1] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
               id="select-font-size"
             >
               {FONT_SIZES.map(fs => (
-                <option key={fs.id} value={fs.id} className="bg-[#121212] text-white">{fs.label}</option>
+                <option key={fs.id} value={fs.id} className="bg-[#151618] text-[#F1F1F1]">{fs.label}</option>
               ))}
             </select>
           </div>
 
           {/* Line Heights */}
           <div className="space-y-1.5">
-            <span className="block font-mono text-[10px] uppercase tracking-wider opacity-60 font-semibold">↕️ Line Spacing</span>
+            <span className="block font-mono text-[10px] uppercase tracking-wider text-[#A0A0A0] font-semibold">Line Spacing</span>
             <select
               value={typography.lineHeight}
               onChange={(e) => handleUpdateTypography("lineHeight", e.target.value)}
-              className="w-full text-xs py-1 px-1.5 rounded border bg-[#121212] border-white/10 text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+              className="w-full text-xs py-1.5 px-2 rounded-md border bg-[#151618] border-white/[0.09] text-[#F1F1F1] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
               id="select-line-height"
             >
               {LINE_HEIGHTS.map(lh => (
-                <option key={lh.id} value={lh.id} className="bg-[#121212] text-white">{lh.label}</option>
+                <option key={lh.id} value={lh.id} className="bg-[#151618] text-[#F1F1F1]">{lh.label}</option>
               ))}
             </select>
           </div>
@@ -362,13 +362,13 @@ export default function ReaderControls({
         {/* Focus Mode Toggle */}
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
-            <span className="text-xs font-semibold block">Zen Block Highlighting</span>
-            <p className="text-[10px] opacity-60 leading-normal">Dim active reading surrounding lines</p>
+            <span className="text-xs font-semibold block text-[#F1F1F1]">Zen Block Highlighting</span>
+            <p className="text-[10px] text-[#A0A0A0] leading-normal">Dim surrounding reading lines</p>
           </div>
           <button
             onClick={() => setFocusMode(!focusMode)}
-            className={`w-10 h-5 rounded-full p-0.5 transition-all duration-200 ${
-              focusMode ? 'bg-amber-600' : 'bg-gray-300 dark:bg-gray-700'
+            className={`w-10 h-5 rounded-full p-0.5 transition-all duration-200 cursor-pointer ${
+              focusMode ? 'bg-[#FF8C32]' : 'bg-[#292B2E]'
             }`}
             id="toggle-zen-mode"
           >
@@ -380,15 +380,15 @@ export default function ReaderControls({
 
         {/* Bionic Mode Toggle */}
         {setBionicMode !== undefined && (
-          <div className="flex items-center justify-between border-t border-inherit/10 pt-2.5">
+          <div className="flex items-center justify-between border-t border-white/[0.07] pt-2.5">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold block">Bionic Eye Guidance</span>
-              <p className="text-[10px] opacity-60 leading-normal">Bold first characters of words</p>
+              <span className="text-xs font-semibold block text-[#F1F1F1]">Bionic Eye Guidance</span>
+              <p className="text-[10px] text-[#A0A0A0] leading-normal">Bold first characters of words</p>
             </div>
             <button
               onClick={() => setBionicMode(!bionicMode)}
-              className={`w-10 h-5 rounded-full p-0.5 transition-all duration-200 ${
-                bionicMode ? 'bg-amber-600' : 'bg-gray-300 dark:bg-gray-700'
+              className={`w-10 h-5 rounded-full p-0.5 transition-all duration-200 cursor-pointer ${
+                bionicMode ? 'bg-[#FF8C32]' : 'bg-[#292B2E]'
               }`}
               id="toggle-bionic-mode"
             >
@@ -400,18 +400,18 @@ export default function ReaderControls({
         )}
 
         {/* Auto-Scroll Controller */}
-        <div className="space-y-2 border-t border-inherit/10 pt-2.5">
+        <div className="space-y-2 border-t border-white/[0.07] pt-2.5">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold block">Hands-free Auto Scroll</span>
-              <p className="text-[10px] opacity-60">Slowly glides document upwards</p>
+              <span className="text-xs font-semibold block text-[#F1F1F1]">Hands-free Auto Scroll</span>
+              <p className="text-[10px] text-[#A0A0A0]">Slowly glides document upwards</p>
             </div>
             <button
               onClick={() => setAutoScroll(!autoScroll)}
-              className={`p-1.5 rounded-full flex items-center justify-center transition-all ${
+              className={`p-1.5 rounded-full flex items-center justify-center transition-all cursor-pointer ${
                 autoScroll 
-                  ? 'bg-amber-600/20 text-amber-500 border border-amber-500/40 animate-pulse' 
-                  : `bg-black/5 dark:bg-white/5 border ${theme.borderColor} opacity-60 hover:opacity-100`
+                  ? 'bg-[rgba(255,140,50,0.16)] text-[#FF8C32] border border-[#FF8C32]/40' 
+                  : `bg-[#151618] border border-white/[0.09] text-[#A0A0A0] hover:text-[#F1F1F1]`
               }`}
               id="btn-toggle-autoscroll"
             >
@@ -420,10 +420,10 @@ export default function ReaderControls({
           </div>
 
           {autoScroll && (
-            <div className="space-y-1.5 p-2 rounded bg-black/5 dark:bg-white/5 animate-fade-in">
+            <div className="space-y-1.5 p-2.5 rounded-lg bg-[#151618] border border-white/[0.07] animate-fade-in">
               <div className="flex justify-between text-[10px] font-mono">
-                <span>Reading Pace WPM</span>
-                <span className="font-semibold text-amber-600">{autoScrollWpm} WPM</span>
+                <span className="text-[#A0A0A0]">Reading Pace WPM</span>
+                <span className="font-semibold text-[#FF8C32] tabular-nums">{autoScrollWpm} WPM</span>
               </div>
               <input
                 type="range"
@@ -432,7 +432,7 @@ export default function ReaderControls({
                 step="25"
                 value={autoScrollWpm}
                 onChange={(e) => setAutoScrollWpm(Number(e.target.value))}
-                className="w-full accent-amber-500 h-1 bg-gray-200 dark:bg-gray-700 rounded-lg cursor-pointer"
+                className="w-full accent-[#FF8C32] h-1 bg-[#292B2E] rounded-lg cursor-pointer"
                 id="autoscroll-wpm-slider"
               />
             </div>
@@ -441,31 +441,31 @@ export default function ReaderControls({
       </ControlSection>
 
       {/* Page Actions: Export / Print */}
-      <div className="space-y-2 pt-3 border-t border-inherit">
+      <div className="space-y-2 pt-3 border-t border-white/[0.07]">
         <button
           onClick={onOpenEditor}
-          className="w-full py-2.5 px-3 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-white/5 hover:bg-white/10 text-neutral-200 border border-white/10 flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+          className="w-full py-2.5 px-3 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-[#151618] hover:bg-[#292B2E] text-[#F1F1F1] border border-white/[0.09] flex items-center justify-center gap-2 transition-all cursor-pointer"
           id="btn-workspace-editor"
           title="Open official Notion API workspace editing panel"
         >
-          <Layers className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+          <Layers className="w-3.5 h-3.5 text-[#FF8C32]" />
           <span>Notion Editor</span>
         </button>
 
         <button
           onClick={onSummarize}
-          className="w-full py-2.5 px-3 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-md border border-amber-400/20 cursor-pointer"
+          className="w-full py-2.5 px-3 rounded-lg text-xs font-mono font-bold uppercase tracking-wider bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
           id="btn-summarize-gemini"
           title="Summarize document into 3 key bullet points with Gemini"
         >
-          <Sparkles className="w-3.5 h-3.5 text-white animate-pulse" />
+          <Sparkles className="w-3.5 h-3.5 text-[#101112]" />
           <span>Summarize Page (AI)</span>
         </button>
 
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={onCopyMarkdown}
-            className={`py-2 px-2.5 rounded text-xs font-mono font-medium border ${theme.borderColor} bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01]`}
+            className="py-2 px-2.5 rounded-lg text-xs font-mono font-medium border border-white/[0.09] bg-[#151618] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             title="Copy clean formatted markdown output"
             id="btn-copy-markdown"
           >
@@ -475,7 +475,7 @@ export default function ReaderControls({
 
           <button
             onClick={onPrint}
-            className={`py-2 px-2.5 rounded text-xs font-mono font-medium border ${theme.borderColor} bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center gap-1.5 transition-all hover:scale-[1.01]`}
+            className="py-2 px-2.5 rounded-lg text-xs font-mono font-medium border border-white/[0.09] bg-[#151618] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             title="Print page styled perfectly to PDF"
             id="btn-print-pdf"
           >
@@ -486,10 +486,10 @@ export default function ReaderControls({
       </div>
 
       {/* Document statistics footer */}
-      <div className="pt-2 border-t border-inherit/40 flex items-center justify-between text-[10px] font-mono opacity-60">
+      <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[10px] font-mono text-[#A0A0A0] tabular-nums">
         <div className="flex items-center gap-1">
-          <Info className="w-3 h-3" />
-          <span>{wordCount} words</span>
+          <Info className="w-3 h-3 text-[#585A60]" />
+          <span>{wordCount.toLocaleString()} words</span>
         </div>
         <span>~{readingTime} min read</span>
       </div>

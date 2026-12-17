@@ -363,21 +363,21 @@ export default function NotionWorkspaceEditorModal({
 
       {/* Editor Main Card */}
       <div 
-        className={`relative w-full max-w-4xl h-[85vh] rounded-2xl border border-white/10 ${theme.bg} ${theme.text} ${theme.shadow} flex flex-col overflow-hidden z-10 animate-fade-in`}
+        className={`relative w-full max-w-4xl h-[85vh] rounded-2xl border border-white/[0.09] bg-[#202124] text-[#F1F1F1] ${theme.shadow} flex flex-col overflow-hidden z-10 animate-fade-in`}
         id="notion-editor-modal-content"
       >
         {/* Header Block */}
-        <div className="p-5 md:p-6 border-b border-white/10 flex items-center justify-between bg-white/[0.01]">
+        <div className="p-5 md:p-6 border-b border-white/[0.07] flex items-center justify-between bg-[#18191B]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/20">
-              <Layers className="w-5 h-5 animate-pulse text-amber-400" />
+            <div className="p-2 rounded-xl bg-[#FF8C32]/12 text-[#FF8C32] border border-[#FF8C32]/25">
+              <Layers className="w-5 h-5 text-[#FF8C32]" />
             </div>
             <div>
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">
+              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#FF8C32] font-bold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Notion Workspace Client</span>
               </div>
-              <h3 className="text-lg font-extrabold tracking-tight text-white font-sans mt-0.5">
+              <h3 className="text-lg font-extrabold tracking-tight text-[#F1F1F1] font-sans mt-0.5">
                 Notion API Workspace Editor
               </h3>
             </div>
@@ -386,13 +386,13 @@ export default function NotionWorkspaceEditorModal({
           <div className="flex items-center gap-4">
             {/* Tiny token verification banner */}
             <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-xs font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               <span>Token Configured</span>
             </div>
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 rounded-full hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1] transition-colors cursor-pointer"
               id="close-editor-btn"
             >
               <X className="w-5 h-5" />
@@ -401,7 +401,7 @@ export default function NotionWorkspaceEditorModal({
         </div>
 
         {/* Tab Controls Bar */}
-        <div className="px-6 border-b border-white/5 bg-black/20 flex gap-2 overflow-x-auto no-scrollbar py-2">
+        <div className="px-6 border-b border-white/[0.07] bg-[#18191B] flex gap-2 overflow-x-auto no-scrollbar py-2">
           {[
             { id: "search", label: "Search & View", icon: Search },
             { id: "edit", label: "Edit Page Content", icon: Edit3 },
@@ -417,8 +417,8 @@ export default function NotionWorkspaceEditorModal({
                 onClick={() => setActiveTab(tab.id as TabType)}
                 className={`py-2 px-3.5 rounded-lg text-xs font-mono font-medium flex items-center gap-2 transition-all flex-shrink-0 cursor-pointer ${
                   isActive 
-                    ? "bg-amber-500 text-black font-bold shadow-md shadow-amber-500/10" 
-                    : "text-neutral-400 hover:text-white hover:bg-white/5"
+                    ? "bg-[#FF8C32] text-[#101112] font-bold shadow-md shadow-[#FF8C32]/15" 
+                    : "text-[#A0A0A0] hover:text-[#F1F1F1] hover:bg-[#292B2E]"
                 }`}
                 id={`tab-btn-${tab.id}`}
               >
@@ -452,14 +452,14 @@ export default function NotionWorkspaceEditorModal({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                     placeholder="Enter keywords to search Pages, Documents, or Databases..."
-                    className="w-full text-xs pl-10 pr-4 py-3 rounded-xl border bg-black/40 border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full text-xs pl-10 pr-4 py-3 rounded-xl border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                     id="search-input-field"
                   />
                 </div>
                 <button
                   onClick={handleSearch}
                   disabled={isSearching}
-                  className="px-6 py-3 bg-amber-500 hover:bg-amber-600 disabled:bg-neutral-800 disabled:text-neutral-500 text-black font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2"
+                  className="px-6 py-3 bg-[#FF8C32] hover:bg-[#FF8C32]/90 disabled:bg-[#292B2E] disabled:text-[#585A60] text-[#101112] font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2"
                   id="search-submit-btn"
                 >
                   {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : "Search"}
@@ -584,14 +584,14 @@ export default function NotionWorkspaceEditorModal({
                     value={editorPageId}
                     onChange={(e) => setEditorPageId(e.target.value)}
                     placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-                    className="w-full text-xs p-3 rounded-xl border bg-black/40 border-white/10 text-white font-mono placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full text-xs p-3 rounded-xl border bg-[#151618] border-white/[0.09] text-[#F1F1F1] font-mono placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                     id="edit-page-id-input"
                   />
                 </div>
 
                 {/* Grid for Block Type Selector */}
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                  <label className="block text-[10px] font-mono uppercase tracking-wider text-[#A0A0A0]">
                     Block Type to Add
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -615,8 +615,8 @@ export default function NotionWorkspaceEditorModal({
                           onClick={() => setBlockType(type.id)}
                           className={`p-3 rounded-xl border text-xs font-mono font-medium flex items-center gap-2.5 transition-all text-left cursor-pointer ${
                             isSelected 
-                              ? "bg-amber-500/15 border-amber-500 text-amber-400 font-bold" 
-                              : "bg-white/[0.01] border-white/5 hover:bg-white/5 text-neutral-400 hover:text-white"
+                              ? "bg-[#FF8C32]/15 border-[#FF8C32] text-[#FF8C32] font-bold" 
+                              : "bg-[#18191B] border-white/[0.07] hover:bg-[#292B2E] text-[#A0A0A0] hover:text-[#F1F1F1]"
                           }`}
                         >
                           <Icon className="w-4 h-4 flex-shrink-0" />
@@ -629,7 +629,7 @@ export default function NotionWorkspaceEditorModal({
 
                 {/* Content Textarea */}
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-mono uppercase tracking-wider text-neutral-400">
+                  <label className="block text-[10px] font-mono uppercase tracking-wider text-[#A0A0A0]">
                     Text Content
                   </label>
                   <textarea
@@ -637,7 +637,7 @@ export default function NotionWorkspaceEditorModal({
                     value={blockText}
                     onChange={(e) => setBlockText(e.target.value)}
                     placeholder="Type the content to insert into your Notion page here..."
-                    className="w-full text-xs p-3.5 rounded-xl border bg-black/40 border-white/10 text-white font-sans placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full text-xs p-3.5 rounded-xl border bg-[#151618] border-white/[0.09] text-[#F1F1F1] font-sans placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                     id="edit-page-content-input"
                   />
                 </div>
@@ -660,7 +660,7 @@ export default function NotionWorkspaceEditorModal({
                 <button
                   type="submit"
                   disabled={isAppending}
-                  className="w-full py-3 bg-amber-500 hover:bg-amber-600 disabled:bg-neutral-800 disabled:text-neutral-500 text-black font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-amber-500/10"
+                  className="w-full py-3 bg-[#FF8C32] hover:bg-[#FF8C32]/90 disabled:bg-[#292B2E] disabled:text-[#585A60] text-[#101112] font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-[#FF8C32]/15"
                   id="add-block-submit-btn"
                 >
                   {isAppending ? (
@@ -701,16 +701,16 @@ export default function NotionWorkspaceEditorModal({
                       value={dbId}
                       onChange={(e) => setDbId(e.target.value)}
                       placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                      className="flex-1 text-xs p-3 rounded-xl border bg-black/40 border-white/10 text-white font-mono placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="flex-1 text-xs p-3 rounded-xl border bg-[#151618] border-white/[0.09] text-[#F1F1F1] font-mono placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                       id="db-id-input"
                     />
                     <button
                       onClick={handleQueryDatabase}
                       disabled={isQueryingDb}
-                      className="px-5 py-3 bg-cyan-500 hover:bg-cyan-600 disabled:bg-neutral-800 text-black font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2"
+                      className="px-5 py-3 bg-[#FF8C32] hover:bg-[#FF8C32]/90 disabled:bg-[#292B2E] disabled:text-[#585A60] text-[#101112] font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer flex items-center gap-2"
                       id="query-db-btn"
                     >
-                      {isQueryingDb ? <Loader2 className="w-4 h-4 animate-spin" /> : "📋 Query rows"}
+                      {isQueryingDb ? <Loader2 className="w-4 h-4 animate-spin" /> : "Query rows"}
                     </button>
                   </div>
                 </div>
@@ -723,9 +723,9 @@ export default function NotionWorkspaceEditorModal({
                 )}
 
                 {/* Sub-form: Add Row */}
-                <div className="p-5 rounded-xl border border-white/5 bg-white/[0.01] space-y-3">
-                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-300">
-                    ➕ Add a New Row (Entry)
+                <div className="p-5 rounded-xl border border-white/[0.07] bg-[#18191B] space-y-3">
+                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-[#F1F1F1]">
+                    Add a New Row (Entry)
                   </h5>
 
                   <form onSubmit={handleAddDatabaseRow} className="flex gap-2">
@@ -734,13 +734,13 @@ export default function NotionWorkspaceEditorModal({
                       value={newRowTitle}
                       onChange={(e) => setNewRowTitle(e.target.value)}
                       placeholder="Enter new row title (e.g. Task name, item)..."
-                      className="flex-1 text-xs px-3 py-2 rounded-lg border bg-black/40 border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="flex-1 text-xs px-3 py-2 rounded-lg border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                       id="db-new-row-title-input"
                     />
                     <button
                       type="submit"
                       disabled={isAddingRow}
-                      className="px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-neutral-800 text-black font-bold font-mono text-xs uppercase rounded-lg transition-all cursor-pointer flex items-center gap-1.5"
+                      className="px-4 py-2 bg-[#FF8C32] hover:bg-[#FF8C32]/90 disabled:bg-[#292B2E] text-[#101112] font-bold font-mono text-xs uppercase rounded-lg transition-all cursor-pointer flex items-center gap-1.5"
                       id="db-add-row-submit"
                     >
                       {isAddingRow ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Add Row"}
@@ -835,16 +835,16 @@ export default function NotionWorkspaceEditorModal({
                       value={commentsPageId}
                       onChange={(e) => setCommentsPageId(e.target.value)}
                       placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                      className="flex-1 text-xs p-3 rounded-xl border bg-black/40 border-white/10 text-white font-mono placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="flex-1 text-xs p-3 rounded-xl border bg-[#151618] border-white/[0.09] text-[#F1F1F1] font-mono placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                       id="comments-page-id-input"
                     />
                     <button
                       onClick={handleGetComments}
                       disabled={isFetchingComments}
-                      className="px-5 py-3 bg-neutral-800 hover:bg-neutral-700 text-white font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer border border-white/10 flex items-center gap-1.5"
+                      className="px-5 py-3 bg-[#292B2E] hover:bg-[#FF8C32] hover:text-[#101112] text-[#F1F1F1] font-bold font-mono text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer border border-white/[0.09] flex items-center gap-1.5"
                       id="get-comments-btn"
                     >
-                      {isFetchingComments ? <Loader2 className="w-4 h-4 animate-spin" /> : "👀 View comments"}
+                      {isFetchingComments ? <Loader2 className="w-4 h-4 animate-spin" /> : "View comments"}
                     </button>
                   </div>
                 </div>
@@ -857,9 +857,9 @@ export default function NotionWorkspaceEditorModal({
                 )}
 
                 {/* Sub-form: Add Comment */}
-                <div className="p-5 rounded-xl border border-white/5 bg-white/[0.01] space-y-3">
-                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-neutral-300">
-                    💬 Post a New Comment
+                <div className="p-5 rounded-xl border border-white/[0.07] bg-[#18191B] space-y-3">
+                  <h5 className="text-xs font-mono font-bold uppercase tracking-wider text-[#F1F1F1]">
+                    Post a New Comment
                   </h5>
 
                   <form onSubmit={handleAddComment} className="space-y-2.5">
@@ -868,7 +868,7 @@ export default function NotionWorkspaceEditorModal({
                       value={newCommentText}
                       onChange={(e) => setNewCommentText(e.target.value)}
                       placeholder="Write your comment text to post..."
-                      className="w-full text-xs p-3 rounded-lg border bg-black/40 border-white/10 text-white placeholder-neutral-600 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-full text-xs p-3 rounded-lg border bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
                       id="new-comment-textarea"
                     />
                     <div className="flex justify-between items-center">
@@ -883,10 +883,10 @@ export default function NotionWorkspaceEditorModal({
                       <button
                         type="submit"
                         disabled={isPostingComment}
-                        className="px-4 py-2 bg-amber-500 hover:bg-amber-600 disabled:bg-neutral-800 text-black font-bold font-mono text-xs uppercase rounded-lg transition-all cursor-pointer flex items-center gap-1.5"
+                        className="px-4 py-2 bg-[#FF8C32] hover:bg-[#FF8C32]/90 disabled:bg-[#292B2E] text-[#101112] font-bold font-mono text-xs uppercase rounded-lg transition-all cursor-pointer flex items-center gap-1.5"
                         id="post-comment-btn"
                       >
-                        {isPostingComment ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "💬 Post Comment"}
+                        {isPostingComment ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Post Comment"}
                       </button>
                     </div>
                   </form>
@@ -931,27 +931,27 @@ export default function NotionWorkspaceEditorModal({
 
           {/* TAB 5: INTEGRATION BLUEPRINT */}
           {activeTab === "blueprint" && (
-            <div className="space-y-6 animate-fade-in text-slate-300" id="panel-blueprint">
-              <div className="space-y-2 border-b border-white/5 pb-4">
-                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-amber-400 font-bold">
-                  <Cpu className="w-3.5 h-3.5 animate-spin" />
-                  <span>STYLOS ARCHITECTURAL BLUEPRINT</span>
+            <div className="space-y-6 animate-fade-in text-[#F1F1F1]/90" id="panel-blueprint">
+              <div className="space-y-2 border-b border-white/[0.07] pb-4">
+                <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#FF8C32] font-bold">
+                  <Cpu className="w-3.5 h-3.5" />
+                  <span>SLATE ARCHITECTURAL BLUEPRINT</span>
                 </div>
-                <h4 className="font-sans font-black text-2xl text-white tracking-tight">
+                <h4 className="font-sans font-black text-2xl text-[#F1F1F1] tracking-tight">
                   Notion API Integration Engine
                 </h4>
-                <p className="text-sm text-neutral-400 leading-relaxed max-w-3xl">
-                  This is Stylo's technical roadmap to turn your Notion database into a high-octane cognitive reader. By keeping your integration secrets on the backend daemon, you gain massive, secure server-side advantages.
+                <p className="text-sm text-[#A0A0A0] leading-relaxed max-w-3xl">
+                  This is Slate Notes' technical roadmap to turn your Notion database into a focused cognitive reader. By keeping your integration secrets on the backend, you gain secure server-side capabilities.
                 </p>
               </div>
 
               {/* Overview intro banner */}
-              <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-xs leading-relaxed space-y-2">
-                <p className="font-semibold text-amber-300">
-                  ⚡ Architectural Masterpiece & Notion Backend
+              <div className="p-4 rounded-xl bg-[#FF8C32]/10 border border-[#FF8C32]/25 text-xs leading-relaxed space-y-2">
+                <p className="font-semibold text-[#FF8C32]">
+                  Architectural Overview & Notion Backend
                 </p>
-                <p className="text-neutral-400">
-                  Since you are building <strong className="text-white">Stylo</strong> from scratch using a <strong className="text-white">React + Vite frontend</strong> and an <strong className="text-white">Express/Node.js backend</strong>, you can keep your Notion API Secret Key completely secure on the server while the React frontend safely proxies requests.
+                <p className="text-[#A0A0A0]">
+                  Built with a <strong className="text-[#F1F1F1]">React + Vite frontend</strong> and an <strong className="text-[#F1F1F1]">Express/Node.js backend</strong>, Slate Notes keeps your Notion API Secret Key secure on the server while proxying requests cleanly.
                 </p>
               </div>
 

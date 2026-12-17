@@ -158,13 +158,14 @@ export class NotionDataOrganizer {
     let rawText = "";
     let title = "Notion Resource";
 
-    if (notionToken) {
+    const token = (notionToken && notionToken.trim()) || process.env.NOTION_API_KEY || "";
+    if (token) {
       const pageId = extractNotionPageId(url);
       if (pageId) {
         try {
           console.log(`[NotionOrganizer] Fetching page title and blocks for ID: ${pageId}`);
-          title = await fetchNotionPageTitle(pageId, notionToken);
-          const blocks = await fetchAllNotionBlocks(pageId, notionToken);
+          title = await fetchNotionPageTitle(pageId, token);
+          const blocks = await fetchAllNotionBlocks(pageId, token);
           rawText = `Page Title: ${title}\n\nBlocks data:\n${JSON.stringify(blocks, null, 2)}`;
           return { title, text: rawText };
         } catch (fetchErr: any) {
@@ -180,6 +181,7 @@ export class NotionDataOrganizer {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
         },
+        signal: AbortSignal.timeout(6000)
       });
       if (response.ok) {
         const rawHtml = await response.text();

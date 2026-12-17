@@ -16,8 +16,8 @@ export function BionicWrapper({ children }: { children: React.ReactNode }): Reac
           const lightPart = word.substring(mid);
           return (
             <span key={idx} className="inline-block md:inline">
-              <strong className="font-extrabold text-amber-500/90 dark:text-amber-400 font-sans tracking-wide">{boldPart}</strong>
-              <span className="opacity-95 font-medium">{lightPart}</span>
+              <strong className="font-semibold text-[#F1F1F1] tracking-tight">{boldPart}</strong>
+              <span className="opacity-85 font-normal">{lightPart}</span>
               <span>{rest}</span>
             </span>
           );

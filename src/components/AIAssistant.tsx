@@ -123,17 +123,17 @@ export default function AIAssistant({
   };
 
   return (
-    <div className="flex flex-col h-full border-t border-inherit lg:border-t-0" id="ai-assistant">
+    <div className="glass-companion-card flex flex-col h-full rounded-xl border border-white/[0.09] bg-[#202124]/80 backdrop-blur-xl overflow-hidden" id="ai-assistant">
       {/* Header */}
-      <div className="flex items-center justify-between p-3 border-b border-inherit select-none">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 animate-pulse" />
+      <div className="flex items-center justify-between p-3 border-b border-white/[0.07] select-none bg-white/[0.02]">
+        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider font-semibold text-[#F1F1F1]">
+          <Sparkles className="w-3.5 h-3.5 text-[#FF8C32]" />
           <span>AI Companion</span>
         </div>
         {messages.length > 1 && (
           <button 
             onClick={clearChat}
-            className="p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 opacity-60 hover:opacity-100 transition-all"
+            className="p-1 rounded hover:bg-white/10 text-[#A0A0A0] hover:text-[#F1F1F1] transition-all cursor-pointer"
             title="Clear Chat History"
             id="btn-clear-chat"
           >
@@ -150,15 +150,15 @@ export default function AIAssistant({
             className={`flex flex-col max-w-[85%] ${msg.role === 'user' ? 'ml-auto items-end' : 'mr-auto items-start'}`}
           >
             <div 
-              className={`p-3 rounded-lg text-xs leading-relaxed whitespace-pre-wrap ${
+              className={`p-3 rounded-xl text-xs leading-relaxed whitespace-pre-wrap ${
                 msg.role === 'user'
-                  ? `bg-black/5 dark:bg-white/10 rounded-br-none border ${theme.borderColor}`
-                  : `${theme.cardBg} rounded-bl-none border ${theme.borderColor} ${theme.text}`
+                  ? `bg-[rgba(255,140,50,0.14)] text-[#F1F1F1] rounded-br-none border border-[#FF8C32]/30`
+                  : `bg-[#151618] rounded-bl-none border border-white/[0.08] text-[#F1F1F1]`
               }`}
             >
               {msg.content}
             </div>
-            <span className="text-[10px] opacity-40 mt-1 px-1">
+            <span className="text-[10px] text-[#585A60] mt-1 px-1">
               {msg.role === 'user' ? 'You' : 'Companion'}
             </span>
           </div>
@@ -166,9 +166,9 @@ export default function AIAssistant({
 
         {isLoading && (
           <div className="flex flex-col items-start max-w-[85%]">
-            <div className={`p-3 rounded-lg text-xs flex items-center gap-2 ${theme.cardBg} rounded-bl-none border ${theme.borderColor}`}>
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500" />
-              <span className="font-mono tracking-wider opacity-60 animate-pulse">companion is reading...</span>
+            <div className="p-3 rounded-xl text-xs flex items-center gap-2 bg-[#151618] rounded-bl-none border border-white/[0.08]">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#FF8C32]" />
+              <span className="font-mono tracking-wider text-[#A0A0A0]">companion is reading...</span>
             </div>
           </div>
         )}
@@ -192,25 +192,23 @@ export default function AIAssistant({
       </div>
 
       {/* Quick Prompts */}
-      <div className="p-2 border-t border-inherit bg-black/[0.01] dark:bg-white/[0.01]">
+      <div className="p-2 border-t border-white/[0.07] bg-white/[0.01]">
         <div className="grid grid-cols-2 gap-1.5">
           {QUICK_PROMPTS.map((qp, idx) => (
             <button
               key={idx}
               onClick={() => handleSendMessage(qp.text)}
               disabled={isLoading}
-              className={`py-1.5 px-2 rounded border border-dashed text-[10px] text-left transition-all ${
-                theme.borderColor
-              } ${
+              className={`py-1.5 px-2 rounded-lg border border-white/[0.08] bg-[#151618]/60 text-[10px] text-left transition-all text-[#A0A0A0] ${
                 isLoading 
                   ? 'opacity-40 cursor-not-allowed' 
-                  : 'hover:bg-black/5 dark:hover:bg-white/5 opacity-85 hover:opacity-100 hover:scale-[1.01]'
+                  : 'hover:bg-[#292B2E] hover:text-[#F1F1F1] hover:border-[#FF8C32]/30 cursor-pointer'
               }`}
               id={`quick-prompt-${idx}`}
             >
               <div className="font-semibold flex items-center gap-1">
-                <HelpCircle className="w-2.5 h-2.5" />
-                {qp.label}
+                <HelpCircle className="w-2.5 h-2.5 text-[#FF8C32]" />
+                <span>{qp.label}</span>
               </div>
             </button>
           ))}
@@ -220,7 +218,7 @@ export default function AIAssistant({
       {/* Input */}
       <form 
         onSubmit={(e) => { e.preventDefault(); handleSendMessage(input); }}
-        className="p-3 border-t border-inherit flex gap-2"
+        className="p-3 border-t border-white/[0.07] flex gap-2 bg-[#18191B]/60"
       >
         <input
           type="text"
@@ -228,18 +226,16 @@ export default function AIAssistant({
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask a question about this page..."
           disabled={isLoading}
-          className={`flex-1 text-xs px-3 py-2 rounded border focus:outline-none focus:ring-1 focus:ring-amber-500 ${
-            theme.cardBg
-          } ${theme.borderColor} ${theme.text}`}
+          className="flex-1 text-xs px-3 py-2 rounded-lg border focus:outline-none focus:ring-1 focus:ring-[#FF8C32] bg-[#151618] border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60]"
           id="ai-input"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
-          className={`p-2 rounded flex items-center justify-center transition-all ${
+          className={`p-2 rounded-lg flex items-center justify-center transition-all ${
             isLoading || !input.trim()
-              ? 'opacity-40 cursor-not-allowed bg-black/10 dark:bg-white/10'
-              : 'bg-black/10 dark:bg-white/20 hover:bg-black/20 dark:hover:bg-white/30 hover:scale-105 active:scale-95'
+              ? 'opacity-40 cursor-not-allowed bg-[#292B2E] text-[#A0A0A0]'
+              : 'bg-[#FF8C32] hover:bg-[#ff9a4a] text-[#101112] hover:scale-105 active:scale-95 cursor-pointer'
           }`}
           id="btn-send-ai"
         >
