@@ -7,10 +7,9 @@ The canonical public data model is `stylo_local.json`, created only on first loc
 | Capability | Standalone status |
 | --- | --- |
 | Stylo reader, editor, local save/reopen | available |
-| Document navigation and Notion workspace UI | available |
+| Document navigation, Story Vault, Context Manager, Knowledge Graph, and split-pane sessions | available through the extracted standalone bridge |
 | AI Companion | local heuristic fallback; Gemini is optional |
 | Notion | optional token, truthful unavailable state without one |
-| Single/split sessions, Story Vault, Context Manager, Knowledge Graph | Slate-host editor bridge dependency; not included in this public baseline |
-| Obsidian and Google Drive | Slate-host adapters; unavailable in this standalone release |
+| Obsidian and Google Drive | adapters report unavailable until a standalone connector is configured |
 
-The extracted source precisely matches the production reader bundle. Slate-specific iframe/window lifecycle code was intentionally not copied because it depends on Slate window authority and could expose host-coupled storage paths.
+The extracted source retains the production reader plus the production editor bridge. A small standalone shell provides the bridge's same-origin iframe boundary without importing Slate's window manager or personal state.
