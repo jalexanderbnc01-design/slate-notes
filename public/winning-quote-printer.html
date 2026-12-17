@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Winning Quote Printer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@500;600&display=swap">
+<style>
+:root{--page:#e9ecf2;--ink:#161b2c;--mute:#667086;--device:#1b2540;--device2:#2a3a63;--gold:#f5b700;--goldink:#2a2000;--paper:#fcfcfa;--paperink:#1a1c24;--line:#ccd0da;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0b0f1a;--ink:#e8ebf3;--mute:#8b94aa;--device:#18213a;--device2:#26345a;--line:#2a3350}}
+:root[data-theme="dark"]{--page:#0b0f1a;--ink:#e8ebf3;--mute:#8b94aa;--device:#18213a;--device2:#26345a;--line:#2a3350}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--page);color:var(--ink);font:500 14px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;padding:28px 16px 60px}
+main{width:100%;max-width:420px}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.device{position:relative;z-index:2;background:var(--device);border-radius:22px 22px 14px 14px;padding:20px 20px 0;color:#eef1f8;box-shadow:0 14px 30px rgba(10,16,40,.28)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.top h1{margin:0;font-size:16px;font-weight:600}
+.led{display:flex;align-items:center;gap:8px;color:#9fb0d8;font-size:12px}
+.led i{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.led.busy i{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.go{width:100%;padding:18px;border-radius:14px;background:var(--gold);color:var(--goldink);font-size:18px;font-weight:600;box-shadow:0 5px 0 #b88a00;transition:transform .08s,box-shadow .08s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #b88a00}
+.go[disabled]{opacity:.8;cursor:progress}
+.tools{display:flex;gap:8px;margin:12px 0 22px}
+.tools button{flex:1;padding:9px 6px;border-radius:10px;background:var(--device2);color:#d9e0f2;font-size:13px}
+.tools button:hover{background:#34487a}
+.slot{height:14px;margin:0 -8px;background:#0b1224;border-radius:8px 8px 0 0;box-shadow:inset 0 4px 6px rgba(0,0,0,.6)}
+.out{position:relative;z-index:1;width:84%;margin:-4px auto 0;display:flex;flex-direction:column}
+.slip{position:relative;background:var(--paper);color:var(--paperink);padding:20px 20px 24px;font-family:"Courier Prime","Courier New",monospace;animation:feed 1s steps(16) both;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.slip+.slip{margin-top:2px}
+.slip::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(135deg,var(--paper) 50%,transparent 0) 0 0/12px 8px,linear-gradient(225deg,var(--paper) 50%,transparent 0) 0 0/12px 8px}
+.slip:not(:first-child){opacity:.92}
+.meta{display:flex;justify-content:space-between;font-size:12px;color:#6b6f7c;border-bottom:1px dashed #b9bcc6;padding-bottom:8px;margin-bottom:14px}
+.q{margin:0 0 14px;font-size:clamp(18px,5vw,21px);line-height:1.35;font-weight:700;text-wrap:balance}
+.by{margin:0;font-size:14px;color:#4a4e5c}
+.bars{height:22px;margin-top:16px;opacity:.85;background:repeating-linear-gradient(90deg,#1a1c24 0 2px,transparent 2px 4px,#1a1c24 4px 5px,transparent 5px 9px,#1a1c24 9px 12px,transparent 12px 14px)}
+@keyframes feed{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.hint{margin:26px 0 0;text-align:center;color:var(--mute)}
+.count{margin:20px 0 0;text-align:center;color:var(--mute);font-size:12px}
+@media (prefers-reduced-motion:reduce){.slip{animation:none}.go{transition:none}}
+@media print{
+  body{background:#fff;padding:0;display:block}
+  .device,.hint,.count,.slip:not(:first-child),.slip::after{display:none!important}
+  .out{width:100%;margin:0}.slip{box-shadow:none;animation:none;padding:48px 32px;max-width:520px;margin:0 auto;border:2px solid #000}
+  .q{font-size:26px}.by{font-size:17px}
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="device" aria-label="Quote printer">
+    <div class="top"><h1>Winning Quote Printer</h1><span class="led" id="led"><i></i><span id="st">Ready</span></span></div>
+    <button class="go" id="go">Print a quote</button>
+    <div class="tools">
+      <button id="copy">Copy</button>
+      <button id="paper">Print on paper</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="slot"></div>
+  </section>
+  <div class="out" id="out" aria-live="polite"></div>
+  <p class="hint" id="hint">Press the button to print your first quote.</p>
+  <p class="count" id="count"></p>
+</main>
+
+<script>
+const Q=[
+["It always seems impossible until it's done.","Nelson Mandela"],
+["I never lose. I either win or learn.","Nelson Mandela"],
+["You miss 100% of the shots you don't take.","Wayne Gretzky"],
+["Champions keep playing until they get it right.","Billie Jean King"],
+["I've failed over and over and over again in my life. And that is why I succeed.","Michael Jordan"],
+["The more difficult the victory, the greater the happiness in winning.","Pelé"],
+["Winning takes talent. To repeat takes character.","John Wooden"],
+["Don't count the days, make the days count.","Muhammad Ali"],
+["Fall seven times, stand up eight.","Japanese proverb"],
+["Whether you think you can, or you think you can't, you're right.","Henry Ford"],
+["Perseverance is not a long race; it is many short races one after the other.","Walter Elliot"],
+["The harder the battle, the sweeter the victory.","Les Brown"],
+["A champion is defined not by their wins but by how they can recover when they fall.","Serena Williams"],
+["The difference between the impossible and the possible lies in a person's determination.","Tommy Lasorda"],
+["Winning isn't everything, but wanting to win is.","Vince Lombardi"],
+["It's not whether you get knocked down, it's whether you get up.","Vince Lombardi"],
+["Success is no accident. It is hard work, perseverance, learning, studying and sacrifice.","Pelé"],
+["The race is won in the hours nobody is watching.",null],
+["Show up on the days you don't feel like it. That is where wins are built.",null],
+["You don't have to be perfect to win. You have to keep going.",null],
+["Small wins stack up into big ones. Take today's.",null],
+["Losing teaches the lesson. Winning proves you learned it.",null],
+["Your next win starts with the next rep.",null],
+["Be the person your future trophy shelf is counting on.",null],
+["Confidence is built by keeping promises to yourself.",null],
+["Done beats perfect. Finished beats flawless. Go win.",null]
+];
+const $=s=>document.querySelector(s);
+let bag=[],last=-1,n=0,busy=false,pile=[];
+function next(){
+  if(!bag.length){bag=Q.map((_,i)=>i);for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  let i=bag.pop();if(i===last&&bag.length)i=bag.splice(0,1,i)[0];
+  last=i;return Q[i];
+}
+function slip(q,no){
+  const s=document.createElement('article');s.className='slip';
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  s.innerHTML='<div class="meta"><span></span><span>'+t+'</span></div><p class="q"></p><p class="by"></p><div class="bars" aria-hidden="true"></div>';
+  s.querySelector('.meta span').textContent='No. '+String(no).padStart(3,'0');
+  s.querySelector('.q').textContent='\u201C'+q[0]+'\u201D';
+  s.querySelector('.by').textContent=q[1]?'\u2014 '+q[1]:'\u2014 Print Shop Original';
+  return s;
+}
+function printOne(){
+  if(busy)return;busy=true;
+  $('#go').disabled=true;$('#led').classList.add('busy');$('#st').textContent='Printing';
+  const q=next();n++;pile.unshift(q);
+  const s=slip(q,n),out=$('#out');
+  out.prepend(s);
+  while(out.children.length>5)out.lastChild.remove();
+  $('#hint').hidden=true;$('#count').textContent=n+(n===1?' quote':' quotes')+' printed';
+  setTimeout(()=>{busy=false;$('#go').disabled=false;$('#led').classList.remove('busy');$('#st').textContent='Ready'},matchMedia('(prefers-reduced-motion:reduce)').matches?0:1000);
+}
+$('#go').onclick=printOne;
+$('#copy').onclick=async()=>{
+  if(!pile.length)return;const q=pile[0],txt='\u201C'+q[0]+'\u201D'+(q[1]?' \u2014 '+q[1]:'');
+  const b=$('#copy');
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}
+  setTimeout(()=>b.textContent='Copy',1400);
+};
+$('#paper').onclick=()=>{if(pile.length)window.print()};
+$('#clear').onclick=()=>{$('#out').innerHTML='';pile=[];n=0;$('#hint').hidden=false;$('#count').textContent=''};
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&document.activeElement===document.body){e.preventDefault();printOne()}});
+</script>
+</body>
+</html>
