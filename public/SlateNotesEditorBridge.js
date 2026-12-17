@@ -2477,6 +2477,21 @@
             #left-sidebar > :not(.slate-notes-navigator):not(.slate-sidebar-toggle-btn):not(.cursor-col-resize) {
                 display: none !important;
             }
+            #right-sidebar {
+                display: flex !important;
+                flex-direction: column !important;
+                padding: 0 !important;
+                height: 100% !important;
+                overflow: hidden !important;
+            }
+            #right-sidebar > :not(.slate-notes-inspector):not(.slate-sidebar-toggle-btn):not(.cursor-col-resize) {
+                display: none !important;
+            }
+            #right-sidebar > .slate-notes-inspector {
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                height: 100% !important;
+            }
             .slate-nav-search-input {
                 color: #edf3f8 !important;
                 font-size: 12px !important;
@@ -6835,7 +6850,7 @@
             const layoutStyle = doc.createElement('style'); layoutStyle.id = 'slate-phase9-layout-style'; layoutStyle.textContent = `main.slate-phase9-main{display:flex!important;flex:1 1 0%!important;align-self:stretch!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}main.slate-phase9-main>.slate-phase9-tabs{flex:0 0 auto;width:100%;box-sizing:border-box}main.slate-phase9-main>#reading-article-canvas{flex:1 1 auto;min-width:0;min-height:0;width:100%!important;max-width:none!important;height:auto!important;margin:0!important;padding:26px 28px!important;box-sizing:border-box!important;overflow:auto!important;border-radius:8px!important;background:var(--sn-surface,#0f172a)!important;color:var(--sn-text,#e2e8f0)!important;box-shadow:none!important}main.slate-phase9-main:not(.slate-phase9-split)>#reading-article-canvas{height:100%!important;max-width:min(100%,920px)!important;align-self:center!important}main.slate-phase9-main.slate-phase9-split{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:8px!important}main.slate-phase9-main.slate-phase9-split>.slate-phase9-tabs{grid-column:1/-1;grid-row:1}main.slate-phase9-main.slate-phase9-split>#reading-article-canvas{grid-column:1;grid-row:2;height:100%!important}main.slate-phase9-main.slate-phase9-split>.slate-phase9-pane{grid-column:2;grid-row:2;height:100%!important;max-height:none!important;min-height:0!important;margin:0!important;padding:26px 28px!important;box-sizing:border-box!important;overflow:auto!important;border-radius:8px!important;background:var(--sn-surface,#0f172a)!important;color:var(--sn-text,#e2e8f0)!important;box-shadow:none!important}`; doc.head.appendChild(layoutStyle);
         }
         if (!doc.getElementById('slate-phase9-shell-style')) {
-            const shellStyle = doc.createElement('style'); shellStyle.id = 'slate-phase9-shell-style'; shellStyle.textContent = '#app-viewport .slate-phase9-shell{height:100%!important;min-height:0!important;flex:1 1 0%!important;overflow:hidden!important}main.slate-phase9-main{height:auto!important}'; doc.head.appendChild(shellStyle);
+            const shellStyle = doc.createElement('style'); shellStyle.id = 'slate-phase9-shell-style'; shellStyle.textContent = '#app-viewport{height:100vh!important;max-height:100vh!important;overflow:hidden!important}#app-viewport .slate-phase9-shell{height:100%!important;min-height:0!important;flex:1 1 0%!important;overflow:hidden!important}main.slate-phase9-main{height:auto!important}main.slate-phase9-main>div:not(.slate-phase9-tabs):not(.slate-notes-resize-handle):not(.slate-phase9-pane){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}'; doc.head.appendChild(shellStyle);
         }
         main.classList.add('slate-phase9-main');
         main.parentElement?.classList.add('slate-phase9-shell');
@@ -6973,14 +6988,19 @@
             target.innerHTML = normalizedContentFor(tab, session) || `<h1>${escapeHtml(tab.title)}</h1><p></p>`;
         };
         const ensureEditorSurfaceForPane = (paneId = 'A', identity = activeTabId) => {
+            if (!identity) return null;
             let target = paneId === 'B' ? doc.getElementById('slate-phase9-right-pane') : canvas();
             if (paneId === 'A' && !target && main) {
+                const existingHero = doc.getElementById('dashboard-hero-header');
+                const dashHost = existingHero?.closest('main > div');
+                if (dashHost) dashHost.style.display = 'none';
+                if (existingHero) existingHero.style.display = 'none';
                 target = doc.createElement('article');
                 target.id = 'reading-article-canvas';
                 target.className = 'w-full max-w-[600px] print-container transition-all duration-300 bg-white text-[#121212] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.65)] rounded-sm overflow-hidden border border-black/5 dark:border-white/5';
                 main.appendChild(target);
             }
-            if (!target || !target.isConnected || !identity) return null;
+            if (!target || !target.isConnected) return null;
             const tab = tabs.find(t => t.identity === identity);
             if (!tab) return null;
             const session = getOrCreateSession(paneId, identity, tab);
@@ -7200,7 +7220,20 @@
             const tab = tabs.find(t => t.identity === identity); if (!tab) return;
             if (tab.dirty && !doc.defaultView.confirm(`Save changes to ${tab.title} before closing?`)) return;
             tabs = tabs.filter(t => t.identity !== identity); sessions.delete(sessionKeyFor('A', identity)); sessions.delete(sessionKeyFor('B', identity)); if (rightTabId === identity) rightTabId = null;
-            if (activeTabId === identity) { activeTabId = tabs[0]?.identity || null; if (activeTabId) activateTab(activeTabId); }
+            if (activeTabId === identity) {
+                activeTabId = tabs[0]?.identity || null;
+                if (activeTabId) {
+                    activateTab(activeTabId);
+                } else {
+                    const staleCanvas = canvas();
+                    if (staleCanvas && staleCanvas.dataset.slateEditorSurface === 'true') staleCanvas.remove();
+                    const hero = doc.getElementById('dashboard-hero-header');
+                    const dashHost = hero?.closest('main > div');
+                    if (dashHost) dashHost.style.display = '';
+                    if (hero) hero.style.display = '';
+                    doc.__slateNotesInspector?.refresh?.();
+                }
+            }
             saveState(); renderTabs(); renderSplit();
         };
         const openIdentity = (identity, pane = activePane) => {
@@ -7716,7 +7749,7 @@
         }
 
         const rootEl = doc.getElementById('root');
-        if (!rootEl) return false;
+        if (!rootEl || !doc.getElementById('left-sidebar') || !doc.querySelector('main') || !doc.getElementById('right-sidebar')) return false;
 
         setupLayoutControls(doc);
 
@@ -7747,13 +7780,18 @@
         const phase9Ctrl = setupPhase9Workspace(doc, bridgeApi, navigatorCtrl);
         doc.__slateNotesPhase9 = phase9Ctrl;
         setupSlatePageViewer(doc, phase9Ctrl);
+
+        let inspectorCtrl = setupInspector(doc, bridgeApi, navigatorCtrl);
+        doc.__slateNotesInspector = inspectorCtrl;
+
         // The bundled React reader can replace its main subtree immediately
-        // after the bridge first mounts. Reattach the Phase 9 workspace once
-        // after that initial render if React removed the host tabs.
+        // after the bridge first mounts. Reattach the Phase 9 workspace and
+        // sidebars once after that initial render if React removed the host mounts.
         if (!doc.__slateNotesPhase9RemountBound) {
             doc.__slateNotesPhase9RemountBound = true;
             let remountTimer = null;
             let navigatorRemountTimer = null;
+            let inspectorRemountTimer = null;
             const remountIfReplaced = () => {
                 remountTimer = null;
                 if (doc.__slateNotesEditorBridgeMounted && doc.querySelector('main') && !doc.getElementById('slate-phase9-tabs')) {
@@ -7770,12 +7808,24 @@
                     doc.__slateNotesNavigator = navigatorCtrl;
                 }
             };
+            const remountInspectorIfReplaced = () => {
+                inspectorRemountTimer = null;
+                const rightSidebar = doc.getElementById('right-sidebar');
+                if (doc.__slateNotesEditorBridgeMounted && rightSidebar && !rightSidebar.querySelector('.slate-notes-inspector')) {
+                    inspectorCtrl = setupInspector(doc, bridgeApi, navigatorCtrl) || inspectorCtrl;
+                    doc.__slateNotesInspector = inspectorCtrl;
+                }
+            };
             const ObserverCtor = doc.defaultView?.MutationObserver || (typeof MutationObserver === 'function' ? MutationObserver : null);
             const remountObserver = typeof ObserverCtor === 'function' ? new ObserverCtor(() => {
                 if (!doc.getElementById('slate-phase9-tabs') && !remountTimer) remountTimer = setTimeout(remountIfReplaced, 0);
                 const leftSidebar = doc.getElementById('left-sidebar');
                 if (leftSidebar && !leftSidebar.querySelector('.slate-notes-navigator') && !navigatorRemountTimer) {
                     navigatorRemountTimer = setTimeout(remountNavigatorIfReplaced, 0);
+                }
+                const rightSidebar = doc.getElementById('right-sidebar');
+                if (rightSidebar && !rightSidebar.querySelector('.slate-notes-inspector') && !inspectorRemountTimer) {
+                    inspectorRemountTimer = setTimeout(remountInspectorIfReplaced, 0);
                 }
             }) : null;
             const remountObserverNode = rootEl?.ownerDocument?.defaultView?.Node;
@@ -7788,11 +7838,8 @@
             setTimeout(remountIfReplaced, 2500);
         }
 
-        const inspectorCtrl = setupInspector(doc, bridgeApi, navigatorCtrl);
-        doc.__slateNotesInspector = inspectorCtrl;
-
         doc.addEventListener('selectionchange', () => {
-            inspectorCtrl?.refresh?.();
+            doc.__slateNotesInspector?.refresh?.();
         });
 
         let autosaveTimer = null;

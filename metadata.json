@@ -1,0 +1,7 @@
+{
+  "name": "Slate Notes",
+  "description": "Minimalist reading sanctuary and Notion workspace reader with AI companions, typography customization, RSVP reading, and bionic text.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

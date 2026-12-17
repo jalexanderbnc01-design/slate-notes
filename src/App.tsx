@@ -1041,7 +1041,7 @@ export default function App() {
   }
 
   return (
-    <div className={`min-h-screen flex flex-col transition-all duration-300 bg-[#0A0A0A] ${theme.text}`} id="app-viewport">
+    <div className={`h-screen overflow-hidden flex flex-col transition-all duration-300 bg-[#0A0A0A] ${theme.text}`} id="app-viewport">
       
       {/* 🚀 STICKY READER TOP BAR */}
       <header className="sticky top-0 z-40 w-full border-b backdrop-blur-md bg-[#0F0F0F]/80 border-white/10 select-none text-white no-print">
@@ -1144,7 +1144,7 @@ export default function App() {
       </header>
 
       {/* 🔮 THREE-COLUMN GRID READING CANVAS */}
-      <div className="notes-workspace flex-1 w-full flex relative" data-focus-mode={workspaceFocus}>
+      <div className="notes-workspace flex-1 min-h-0 overflow-hidden w-full flex relative" data-focus-mode={workspaceFocus}>
         
         {/* COLUMN 1: LEFT OUTLINE / HISTORY SIDEBAR */}
         {( 

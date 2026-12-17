@@ -547,7 +547,7 @@ const notionQueue = new NotionRateLimiter();
 
 async function startServer() {
   const app = express();
-  const PORT = Number(process.env.PORT) || 3001;
+  const PORT = Number(process.env.PORT) || 3000;
 
   // Setup parsers for larger payloads
   app.use(express.json({ limit: "10mb" }));
@@ -2809,6 +2809,10 @@ Current Slate Tasks: ${JSON.stringify(currentTasks || [])}
     } catch (err: any) {
       res.status(500).json({ error: err.message || "Failed to retrieve workspace state" });
     }
+  });
+
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API route not found" });
   });
 
   // Vite integration as middleware or static host
