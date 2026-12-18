@@ -1,0 +1,71 @@
+/* Slate Notes — Layout layer (Phase R0.4)
+ * Shell grid: navigator | main | inspector, split panes, pane resize handles.
+ * STATUS: authored in R0, not yet imported by any build entry.
+ *
+ * R0 NOTE: the live layout rules currently live in the bridge-injected
+ * slate-notes-layout-styles, slate-phase9-layout-style and
+ * slate-phase9-shell-style sheets (see SLATE_NOTES_CSS_INVENTORY.md).
+ * This file is their consolidation target for R1 — do not attach it to the
+ * build until those sheets' dependencies are migrated.
+ */
+
+/* App shell: fixed-height viewport, three columns */
+.sn-shell {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  display: flex;
+}
+
+.sn-shell > .sn-navigator {
+  flex: 0 0 var(--slate-left-width, var(--sn-navigator-width));
+  min-width: var(--sn-pane-min-width);
+  max-width: var(--sn-pane-max-width);
+}
+
+.sn-shell > .sn-main {
+  display: flex;
+  flex: 1 1 0%;
+  align-self: stretch;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sn-shell > .sn-inspector {
+  flex: 0 0 var(--slate-right-width, var(--sn-inspector-width));
+  min-width: var(--sn-pane-min-width);
+  max-width: var(--sn-pane-max-width);
+}
+
+/* Split reading panes */
+.sn-main.sn-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sn-space-2);
+}
+
+/* Pane resize handle */
+.sn-resize-handle {
+  position: relative;
+  z-index: 8;
+  flex: 0 0 5px;
+  width: 5px;
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+}
+.sn-resize-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 1px;
+  background: rgba(148, 163, 184, 0.08);
+  transition: background var(--sn-dur-fast) var(--sn-ease);
+}
+.sn-resize-handle:hover::after,
+.sn-resize-handle:focus-visible::after { background: rgba(148, 163, 184, 0.3); }
+.sn-resize-handle.is-dragging::after { background: var(--sn-accent); }

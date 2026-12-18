@@ -1,0 +1,7 @@
+/* Slate Notes - Graphite Glass theme.
+ * The default (and only) theme. Its palette and every other --sn-* token are
+ * defined once, in ../tokens.css. This file is not imported by the build; it
+ * holds no copy of the palette, so there is nothing here to keep in sync.
+ * A future second theme would override the --sn-* tokens in a scoped block
+ * here and be imported after tokens.css.
+ */

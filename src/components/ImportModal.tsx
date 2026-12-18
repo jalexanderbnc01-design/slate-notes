@@ -33,6 +33,7 @@ import {
 import { ReadingTheme, SavedDocument } from "../types";
 import { STARTER_NOTION_DOCS } from "../themes";
 import { PRESET_REGISTRY_LINKS, RegistryLink } from "../data/notionRegistry";
+import { appDialog } from "../lib/appDialog";
 
 interface ImportModalProps {
   isOpen: boolean;
@@ -210,7 +211,10 @@ export default function ImportModal({
       onImport(title, data.markdown, link.url);
       onClose();
     } catch (err: any) {
-      alert(`Error loading page: ${err.message}. Ensure this page has been published to the web inside Notion.`);
+      void appDialog.alert({
+        title: "Couldn't load this page",
+        message: `${err.message}\n\nMake sure the page is published to the web in Notion.`,
+      });
     } finally {
       setLoadingSpecificId(null);
     }

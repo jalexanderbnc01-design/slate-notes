@@ -1,0 +1,60 @@
+/* Slate Notes — Utilities (Phase R0.4)
+ * Small, token-driven helpers to replace ad-hoc inline styles.
+ * STATUS: authored in R0, not yet imported by any build entry.
+ */
+
+.sn-row { display: flex; align-items: center; }
+.sn-row-between { display: flex; align-items: center; justify-content: space-between; }
+.sn-col { display: flex; flex-direction: column; }
+.sn-grow { flex: 1 1 auto; min-width: 0; min-height: 0; }
+.sn-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sn-text-secondary { color: var(--sn-text-secondary); }
+.sn-text-muted { color: var(--sn-text-muted); }
+.sn-text-accent { color: var(--sn-accent); }
+
+.sn-panel {
+  background: var(--sn-surface);
+  color: var(--sn-text);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius-md);
+}
+
+.sn-glass {
+  background: var(--sn-glass-bg);
+  border: 1px solid var(--sn-glass-border);
+  backdrop-filter: blur(var(--sn-glass-blur));
+  -webkit-backdrop-filter: blur(var(--sn-glass-blur));
+}
+
+.sn-btn {
+  border: 1px solid var(--sn-border);
+  background: var(--sn-surface-elevated);
+  color: var(--sn-text-secondary);
+  border-radius: var(--sn-radius-sm);
+  padding: 4px 7px;
+  font-size: var(--sn-text-xs);
+  cursor: pointer;
+  transition: background var(--sn-dur-fast) var(--sn-ease),
+              color var(--sn-dur-fast) var(--sn-ease),
+              border-color var(--sn-dur-fast) var(--sn-ease);
+}
+.sn-btn:hover { background: var(--sn-surface-hover); color: var(--sn-text); }
+.sn-btn.is-active {
+  background: var(--sn-surface-selected);
+  border-color: var(--sn-border-strong);
+  color: var(--sn-text);
+}
+.sn-btn-accent {
+  background: var(--sn-accent-soft);
+  color: var(--sn-accent);
+  border-color: var(--sn-accent-strong);
+}
+
+/* Loading shimmer shared by pane placeholders */
+.sn-loading-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--sn-accent);
+  animation: sn-pulse 1.2s ease-out infinite;
+}
+@keyframes sn-pulse { 70% { box-shadow: 0 0 0 7px rgba(255, 140, 50, 0); } }

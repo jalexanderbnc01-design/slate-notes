@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Sparkles, Minimize2, Maximize2, Copy, Check, Loader2, AlertTriangle, RefreshCw } from "lucide-react";
 import { ReadingTheme } from "../types";
+import { aiGate } from "../lib/aiGate";
 import Markdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
@@ -43,7 +44,19 @@ export default function AISummaryWidget({
       setError(null);
       setLoading(false);
     } else {
-      generateSummary();
+      aiGate.request({
+        operation: "Document Summary",
+        operationKey: "summarize",
+        reason: "Document opened",
+        provider: "Local AI (Ollama)",
+        model: "llama",
+        documentsUsed: [documentTitle || documentId],
+        estimatedTokens: 800,
+        estimatedCost: "Free (local)",
+        isLocal: true,
+      }).then((allowed) => {
+        if (allowed) generateSummary();
+      });
     }
   }, [documentId, documentContent]);
 

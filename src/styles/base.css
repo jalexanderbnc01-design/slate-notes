@@ -1,0 +1,43 @@
+/* Slate Notes — Base layer (Phase R0.4)
+ * Resets, root element defaults, scrollbars, selection.
+ * STATUS: authored in R0, not yet imported by any build entry (see tokens.css header).
+ */
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--sn-canvas, #111214);
+  color: var(--sn-text, #F1F1F1);
+  font-family: var(--sn-font-ui);
+  font-size: var(--sn-text-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--sn-accent-soft, rgba(255, 140, 50, 0.12));
+  color: var(--sn-text, #F1F1F1);
+}
+
+/* Canonical scrollbar treatment (replaces per-component scrollbar rules) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sn-scrollbar-thumb) transparent;
+}
+*::-webkit-scrollbar { width: var(--sn-scrollbar-width); height: var(--sn-scrollbar-width); }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--sn-scrollbar-thumb);
+  border-radius: var(--sn-radius-pill);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--sn-scrollbar-thumb-hover); }
+
+/* Canonical focus treatment */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--sn-focus-ring);
+  outline-offset: var(--sn-focus-ring-offset);
+}
+
+button, input, select, textarea { font-family: inherit; }
+
+[disabled], [aria-disabled="true"] { opacity: var(--sn-disabled-opacity); pointer-events: none; }

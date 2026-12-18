@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles, CheckCircle2, XCircle, ChevronRight, HelpCircle, Trophy, RefreshCw } from "lucide-react";
 import { QuizQuestion, ReadingTheme } from "../types";
+import { aiGate } from "../lib/aiGate";
 
 interface InteractiveQuizProps {
   documentContent: string;
@@ -20,6 +21,18 @@ export default function InteractiveQuiz({ documentContent, theme }: InteractiveQ
 
   const handleGenerateQuiz = async () => {
     if (isLoading) return;
+    const allowed = await aiGate.request({
+      operation: "Quiz Generation",
+      operationKey: "quiz",
+      reason: "User requested quiz",
+      provider: "Local AI (Ollama)",
+      model: "llama",
+      documentsUsed: [],
+      estimatedTokens: 1200,
+      estimatedCost: "Free (local)",
+      isLocal: true,
+    });
+    if (!allowed) return;
     setIsLoading(true);
     setError(null);
     setQuestions([]);

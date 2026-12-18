@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X, Sparkles, Copy, Check, Loader2, AlertTriangle } from "lucide-react";
 import { ReadingTheme } from "../types";
+import { aiGate } from "../lib/aiGate";
 import Markdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
@@ -25,11 +26,22 @@ export default function SummaryModal({
   const [summary, setSummary] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Generate summary when modal is opened
+  // Generate summary when modal is opened — gated
   useEffect(() => {
-    if (isOpen && documentContent) {
-      generateSummary();
-    }
+    if (!isOpen || !documentContent) return;
+    aiGate.request({
+      operation: "Document Summary",
+      operationKey: "summarize",
+      reason: "User opened Summary",
+      provider: "Local AI (Ollama)",
+      model: "llama",
+      documentsUsed: [documentTitle],
+      estimatedTokens: 800,
+      estimatedCost: "Free (local)",
+      isLocal: true,
+    }).then((allowed) => {
+      if (allowed) generateSummary();
+    });
   }, [isOpen, documentContent]);
 
   const generateSummary = async () => {

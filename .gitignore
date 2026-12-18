@@ -8,3 +8,6 @@ coverage/
 !.env.example
 stylo_local.json
 .slate-notes-data/
+.tmp/
+nul
+node-compile-cache/

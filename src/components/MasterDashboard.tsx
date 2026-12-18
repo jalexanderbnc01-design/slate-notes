@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
+import { aiGate } from "../lib/aiGate";
 import { motion, AnimatePresence } from "motion/react";
+import SyncCountdown from "./SyncCountdown";
 import { 
   Zap, 
   Plus, 
@@ -30,7 +32,8 @@ interface MasterDashboardProps {
   onOpenCommandPalette: () => void;
   theme: ReadingTheme;
   isAutoChecking: boolean;
-  secondsUntilNextCheck: number;
+  /** R7.7: bumped after each background check; the countdown display ticks locally. */
+  checkEpoch: number;
   autoCheckProgress: number;
 }
 
@@ -41,7 +44,7 @@ export default function MasterDashboard({
   onOpenCommandPalette,
   theme,
   isAutoChecking,
-  secondsUntilNextCheck,
+  checkEpoch,
   autoCheckProgress
 }: MasterDashboardProps) {
   // 1. Live Editable Hero Header States
@@ -183,7 +186,19 @@ export default function MasterDashboard({
   };
 
   useEffect(() => {
-    generateBriefing(false);
+    aiGate.request({
+      operation: "Daily Workspace Briefing",
+      operationKey: "daily-briefing",
+      reason: "Workspace loaded",
+      provider: "Local AI (Ollama)",
+      model: "llama",
+      documentsUsed: [],
+      estimatedTokens: 1500,
+      estimatedCost: "Free (local)",
+      isLocal: true,
+    }).then((allowed) => {
+      if (allowed) generateBriefing(false);
+    });
   }, [allPages.length]);
 
   // 4. Pinned Pages States
@@ -702,7 +717,7 @@ export default function MasterDashboard({
             <div className="border-t border-white/[0.07] pt-3.5 mt-6 space-y-1 text-[#A0A0A0] font-mono text-[10px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate">Next check</span>
-                <span className="text-[#F1F1F1] font-bold shrink-0 whitespace-nowrap tabular-nums">{secondsUntilNextCheck}s</span>
+                <span className="text-[#F1F1F1] font-bold shrink-0 whitespace-nowrap tabular-nums"><SyncCountdown isAutoChecking={isAutoChecking} checkEpoch={checkEpoch} /></span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate">Storage</span>

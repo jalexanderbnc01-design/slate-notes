@@ -13,7 +13,7 @@ function get(path) {
 
 (async () => {
   const [page, articles] = await Promise.all([get('/'), get('/api/slate-notes/local/articles')]);
-  if (page.status !== 200 || !page.body.includes('root')) throw new Error('Client did not render the Slate Notes shell.');
+  if (page.status !== 200 || !page.body.includes('slate-notes-reader')) throw new Error('Client did not render the Slate Notes shell.');
   if (articles.status !== 200 || !Array.isArray(JSON.parse(articles.body).articles)) throw new Error('Local notes API is unavailable.');
   console.log('Slate Notes smoke test passed.');
 })().catch((error) => { console.error(error); process.exit(1); });

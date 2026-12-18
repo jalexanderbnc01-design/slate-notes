@@ -1,0 +1,9 @@
+/* Slate Notes — document component styles (Phase R0.4)
+ * STATUS: placeholder created in R0. The live rules for this component are
+ * currently owned by the bridge-injected sheets listed in
+ * SLATE_NOTES_CSS_INVENTORY.md. Migration into this file happens in R1+
+ * only after each source sheet's dependencies are mapped.
+ * All values MUST come from ../tokens.css — no literal colors, radii,
+ * shadows, or timings in this file.
+ */
+

@@ -38,12 +38,34 @@ import {
   AlertTriangle,
   Play,
   Filter,
-  ArrowUpDown
+  ArrowUpDown,
+  ChevronDown,
+  ListTree,
+  LayoutTemplate
 } from "lucide-react";
 import { ReadingTheme, SavedDocument } from "../types";
 import { READING_THEMES } from "../themes";
 import { PRESET_REGISTRY_LINKS, RegistryLink } from "../data/notionRegistry";
 import CyberneticSheets from "./CyberneticSheets";
+import { appDialog } from "../lib/appDialog";
+import { clearNotesStorage } from "../lib/notesStorage";
+import { aiGate, AIUsageMode, AIHistoryEntry } from "../lib/aiGate";
+
+/* R7.3: single connection-state vocabulary. In Slate the state comes from the
+ * Slate OS authority (/api/notion/health, relayed by notion-sync-guard.js);
+ * the Navigator reads the same endpoint, so both surfaces agree. Legacy
+ * standalone states (invalid/missing credentials) are kept for that build. */
+const NOTION_STATE_PILL: Record<string, { label: string; cls: string }> = {
+  connected: { label: "Connected", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30" },
+  cached: { label: "Cached", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  testing: { label: "Checking…", cls: "bg-sky-500/15 text-sky-300 border-sky-500/30" },
+  disconnected: { label: "Disconnected", cls: "bg-white/[0.06] text-[#A0A0A0] border-white/10" },
+  unauthorized: { label: "Unauthorized", cls: "bg-red-500/15 text-red-300 border-red-500/30" },
+  service_unavailable: { label: "Service unavailable", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  network_error: { label: "Service unavailable", cls: "bg-amber-500/15 text-amber-300 border-amber-500/30" },
+  invalid_credentials: { label: "Unauthorized", cls: "bg-red-500/15 text-red-300 border-red-500/30" },
+  missing_credentials: { label: "Disconnected", cls: "bg-white/[0.06] text-[#A0A0A0] border-white/10" },
+};
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -58,7 +80,7 @@ interface SettingsModalProps {
   setLinkStatuses: React.Dispatch<React.SetStateAction<Record<string, { status: 'idle' | 'checking' | 'public' | 'private' | 'error'; details?: string }>>>;
 }
 
-export type SettingsCategory = 
+export type SettingsCategory =
   | "general"
   | "appearance"
   | "editor"
@@ -67,6 +89,7 @@ export type SettingsCategory =
   | "connections"
   | "slate-os"
   | "ai-companion"
+  | "ai-usage-control"
   | "story-vault"
   | "knowledge-graph"
   | "data-storage"
@@ -88,6 +111,18 @@ export default function SettingsModal({
 }: SettingsModalProps) {
   const [activeCategory, setActiveCategory] = useState<SettingsCategory>(initialCategory || "connections");
   const [searchQuery, setSearchQuery] = useState("");
+  /* R6.2: collapsed-group state, persisted so the nav remembers itself. */
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("stylo_settings_groups_v1") || "");
+      return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : { "general-group": true, "appearance-group": true, "pageview-group": true, "navigator-group": true };
+    } catch {
+      return { "general-group": true, "appearance-group": true, "pageview-group": true, "navigator-group": true };
+    }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("stylo_settings_groups_v1", JSON.stringify(expandedGroups)); } catch { /* storage unavailable */ }
+  }, [expandedGroups]);
 
   useEffect(() => {
     if (initialCategory) {
@@ -152,6 +187,42 @@ export default function SettingsModal({
   });
 
   const [botInfo, setBotInfo] = useState<any>(null);
+  /* R6.4: embedded connection status for the non-Notion sources. Obsidian and
+   * Google Drive are configured server-side in Slate OS (credentials never
+   * enter the reader); this card surfaces live status and a re-check action. */
+  const [providerStatus, setProviderStatus] = useState<Record<string, string>>({});
+  const [providerChecking, setProviderChecking] = useState(false);
+  const refreshProviderStatus = async () => {
+    setProviderChecking(true);
+    const out: Record<string, string> = {};
+    try {
+      const r = await fetch("/api/obsidian/status");
+      const j = await r.json().catch(() => null);
+      out.obsidian = j && (j.connected === true || j.status === "ok" || j.available === true) ? "connected" : r.ok ? "ready" : "unavailable";
+    } catch { out.obsidian = "unavailable"; }
+    try {
+      const r = await fetch("/api/workspace/providers");
+      const j = await r.json().catch(() => null);
+      const provs: any[] = Array.isArray(j?.providers) ? j.providers : Array.isArray(j) ? j : [];
+      const drive = provs.find((p) => /drive|google/i.test(String(p?.id || p?.name || "")));
+      out.drive = drive ? (drive.connected === true || drive.status === "connected" ? "connected" : "disconnected") : "not-configured";
+    } catch { out.drive = "unavailable"; }
+    setProviderStatus(out);
+    setProviderChecking(false);
+  };
+  useEffect(() => {
+    if (isOpen && activeCategory === "connections") refreshProviderStatus();
+  }, [isOpen, activeCategory]);
+  /* R6.1: this control previously rendered defaultChecked with no state and
+   * no persistence — a dead toggle. Now backed by stylo_ai_context_menu. */
+  const [aiContextMenuEnabled, setAiContextMenuEnabled] = useState<boolean>(() => localStorage.getItem("stylo_ai_context_menu") !== "false");
+  const [aiUsageMode, setAiUsageModeState] = useState<AIUsageMode>(() => aiGate.getMode());
+  const [aiHistory, setAiHistory] = useState<AIHistoryEntry[]>(() => aiGate.getHistory());
+
+  const handleSetAiMode = (mode: AIUsageMode) => {
+    aiGate.setMode(mode);
+    setAiUsageModeState(mode);
+  };
   const [hasServerKey, setHasServerKey] = useState<boolean>(false);
 
   const handleTestConnection = async () => {
@@ -299,26 +370,28 @@ export default function SettingsModal({
     handleTestConnection();
   };
 
-  const categories = [
-    { id: "general", label: "General", icon: Sliders },
-    { id: "appearance", label: "Appearance", icon: Palette },
-    { id: "editor", label: "Editor", icon: Type },
-    { id: "reading", label: "Reading", icon: BookOpen },
-    { id: "import-sources", label: "Import & Sources", icon: Download },
-    { id: "connections", label: "Connections", icon: Link2 },
-    { id: "slate-os", label: "Slate OS", icon: Cpu },
-    { id: "ai-companion", label: "AI Companion", icon: Sparkles },
-    { id: "story-vault", label: "Story Vault", icon: Bookmark },
-    { id: "knowledge-graph", label: "Knowledge Graph", icon: Share2 },
-    { id: "data-storage", label: "Data & Storage", icon: Database },
-    { id: "keyboard-shortcuts", label: "Keyboard Shortcuts", icon: Keyboard },
-    { id: "advanced", label: "Advanced", icon: Shield },
-    { id: "about", label: "About", icon: Info },
+  /* R6.2: nine collapsible groups. Sub ids map 1:1 onto the existing
+   * content branches (activeCategory), so no branch logic changed.
+   * "pageview" and "navigator" are rendered by the Slate bridge
+   * (setupPhase5Settings) into the matching [data-settings-subs] slot. */
+  const settingsGroups: { id: string; label: string; icon: typeof Sliders; subs: { id: string; label: string; bridge?: boolean }[] }[] = [
+    { id: "general-group", label: "General", icon: Sliders, subs: [{ id: "general", label: "Preferences" }] },
+    { id: "appearance-group", label: "Appearance", icon: Palette, subs: [{ id: "appearance", label: "Themes & Typography" }] },
+    { id: "editor-reading", label: "Editor & Reading", icon: Type, subs: [{ id: "editor", label: "Editor" }, { id: "reading", label: "Reading Modes" }] },
+    { id: "pageview-group", label: "Page View", icon: LayoutTemplate, subs: [{ id: "pageview", label: "Page View", bridge: true }] },
+    { id: "navigator-group", label: "Navigator", icon: ListTree, subs: [{ id: "navigator", label: "Navigator", bridge: true }] },
+    { id: "connections-group", label: "Connections & Import", icon: Download, subs: [{ id: "import-sources", label: "Import & Sources" }, { id: "connections", label: "Notion & Connections" }] },
+    { id: "ai-context", label: "AI & Context", icon: Sparkles, subs: [{ id: "ai-companion", label: "AI Companion" }, { id: "ai-usage-control", label: "AI Usage Control" }, { id: "knowledge-graph", label: "Knowledge Graph" }] },
+    { id: "workspaces", label: "Workspaces", icon: Bookmark, subs: [{ id: "story-vault", label: "Story Vault" }, { id: "slate-os", label: "Slate OS Management" }] },
+    { id: "advanced-group", label: "Advanced", icon: Shield, subs: [{ id: "data-storage", label: "Data & Storage" }, { id: "keyboard-shortcuts", label: "Keyboard Shortcuts" }, { id: "advanced", label: "Advanced" }, { id: "about", label: "About" }] },
   ];
 
-  const filteredCategories = categories.filter(c => 
-    c.label.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredGroups = settingsGroups
+    .map((g) => ({
+      ...g,
+      subs: g.subs.filter((s) => s.label.toLowerCase().includes(searchQuery.toLowerCase())),
+    }))
+    .filter((g) => g.subs.length > 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 select-none" id="unified-settings-overlay">
@@ -332,11 +405,12 @@ export default function SettingsModal({
       <div 
         className="relative w-[92vw] h-[92vh] max-w-[1700px] max-h-[1100px] rounded-2xl border border-white/[0.09] bg-[#202124] text-[#F1F1F1] shadow-[0_30px_70px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden z-10"
         id="unified-settings-window"
+        data-slate-settings-hub="true"
       >
         {/* Top Header Bar */}
         <div className="px-6 py-4 bg-[#18191B] border-b border-white/[0.07] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-[#FF8C32]/15 text-[#FF8C32] border border-[#FF8C32]/30">
+            <div className="p-2 rounded-xl bg-[#FF9038]/15 text-[#FF9038] border border-[#FF9038]/30">
               <Settings className="w-5 h-5" />
             </div>
             <div>
@@ -354,7 +428,7 @@ export default function SettingsModal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search settings..."
-                className="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-[#151618] border border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
+                className="w-full text-xs pl-9 pr-3 py-2 rounded-lg bg-[#151618] border border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF9038]"
               />
             </div>
 
@@ -371,31 +445,68 @@ export default function SettingsModal({
 
         {/* Main Split Layout: Left Sidebar + Right Content Area */}
         <div className="flex-1 flex overflow-hidden">
-          {/* Left-side Category Navigation (Fixed) */}
-          <div className="w-72 bg-[#18191B] border-r border-white/[0.07] flex flex-col overflow-y-auto p-3 space-y-1 shrink-0 scrollbar-thin">
-            {filteredCategories.map((cat) => {
-              const Icon = cat.icon;
-              const isActive = activeCategory === cat.id;
+          {/* Left-side Category Navigation (Fixed) — R6.2 collapsible groups */}
+          <div className="w-60 bg-[#18191B] border-r border-white/[0.07] flex flex-col overflow-y-auto px-2.5 py-3 space-y-1 shrink-0 scrollbar-thin" data-settings-nav="">
+            {filteredGroups.map((group) => {
+              const GIcon = group.icon;
+              const searching = searchQuery.trim().length > 0;
+              const expanded = searching ? true : !!expandedGroups[group.id];
+              const groupActive = group.subs.some((s) => s.id === activeCategory);
+              const toggle = () => setExpandedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }));
               return (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id as SettingsCategory)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-mono font-medium transition-all text-left cursor-pointer ${
-                    isActive
-                      ? "bg-[#FF8C32] text-[#101112] font-bold shadow-lg shadow-[#FF8C32]/15"
-                      : "text-[#A0A0A0] hover:text-[#F1F1F1] hover:bg-[#292B2E]"
-                  }`}
-                  id={`settings-cat-${cat.id}`}
-                >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
-                  <span className="truncate">{cat.label}</span>
-                </button>
+                <div key={group.id} data-settings-group={group.id} className="space-y-0.5">
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() => {
+                      if (group.subs.length === 1 && !searching) { setExpandedGroups((prev) => ({ ...prev, [group.id]: true })); setActiveCategory(group.subs[0].id as SettingsCategory); return; }
+                      toggle();
+                    }}
+                    className={`w-full h-9 flex items-center gap-2.5 px-3 rounded-lg text-[13px] font-sans font-medium transition-colors text-left cursor-pointer ${
+                      groupActive
+                        ? "text-[#FF9038]"
+                        : "text-[#A0A0A0] hover:text-[#F1F1F1] hover:bg-[#292B2E]"
+                    }`}
+                  >
+                    <GIcon className="w-4 h-4 flex-shrink-0" />
+                    <span className="truncate flex-1">{group.label}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 flex-shrink-0 transition-transform ${expanded ? "" : "-rotate-90"}`} />
+                  </button>
+                  {expanded && (
+                    <div className="pl-2.5 ml-[19px] my-0.5 space-y-0.5 border-l border-white/[0.07]" data-settings-subs={group.id}>
+                      {group.subs.map((sub) => {
+                        const isActive = activeCategory === sub.id;
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            /* R6.2: Page View / Navigator content is rendered by
+                             * the Slate bridge. Rendering these entries here
+                             * (with data-p5-cat) keeps them stable across React
+                             * re-renders; the bridge's delegated nav listener
+                             * picks up the click and shows its panel. */
+                            data-p5-cat={sub.bridge ? sub.id : undefined}
+                            onClick={() => setActiveCategory(sub.id as SettingsCategory)}
+                            className={`w-full h-8 flex items-center gap-2 px-3 rounded-lg text-[12.5px] font-sans transition-colors text-left cursor-pointer ${
+                              isActive
+                                ? "bg-[#FF9038]/15 text-[#FFB47A] font-semibold"
+                                : "text-[#A0A0A0] hover:text-[#F1F1F1] hover:bg-[#292B2E]"
+                            }`}
+                            id={`settings-cat-${sub.id}`}
+                          >
+                            <span className="truncate">{sub.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
 
           {/* Right Scrollable Content Area (Uses entire right area with independent scrolling) */}
-          <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#1A1B1E] scrollbar-thin" id="settings-content-area">
+          <div className="flex-1 overflow-y-auto p-6 bg-[#1A1B1E] scrollbar-thin" id="settings-content-area">
             
             {/* 1. GENERAL */}
             {activeCategory === "general" && (
@@ -415,7 +526,7 @@ export default function SettingsModal({
                       type="checkbox"
                       checked={autosaveEnabled}
                       onChange={(e) => setAutosaveEnabled(e.target.checked)}
-                      className="w-4 h-4 accent-[#FF8C32] rounded cursor-pointer"
+                      className="w-4 h-4 accent-[#FF9038] rounded cursor-pointer"
                     />
                   </div>
                 </div>
@@ -441,7 +552,7 @@ export default function SettingsModal({
                           onClick={() => setTheme(t)}
                           className={`p-4 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between ${
                             isSelected
-                              ? "bg-[#FF8C32]/12 border-[#FF8C32] shadow-md shadow-[#FF8C32]/10"
+                              ? "bg-[#FF9038]/12 border-[#FF9038] shadow-md shadow-[#FF9038]/10"
                               : "bg-[#202124] border-white/[0.07] hover:bg-[#292B2E]"
                           }`}
                         >
@@ -449,7 +560,7 @@ export default function SettingsModal({
                             <div className="text-sm font-bold text-[#F1F1F1]">{t.name}</div>
                             <div className="text-[11px] text-[#A0A0A0] font-mono mt-0.5">Graphite glass & ambient warmth</div>
                           </div>
-                          {isSelected && <Check className="w-4 h-4 text-[#FF8C32]" />}
+                          {isSelected && <Check className="w-4 h-4 text-[#FF9038]" />}
                         </button>
                       );
                     })}
@@ -470,7 +581,7 @@ export default function SettingsModal({
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-mono">
                       <span className="text-[#A0A0A0]">Font Size</span>
-                      <span className="text-[#FF8C32] font-bold">{fontSize}px</span>
+                      <span className="text-[#FF9038] font-bold">{fontSize}px</span>
                     </div>
                     <input
                       type="range"
@@ -478,14 +589,14 @@ export default function SettingsModal({
                       max="28"
                       value={fontSize}
                       onChange={(e) => setFontSize(Number(e.target.value))}
-                      className="w-full accent-[#FF8C32] h-1 bg-white/[0.09] rounded cursor-pointer"
+                      className="w-full accent-[#FF9038] h-1 bg-white/[0.09] rounded cursor-pointer"
                     />
                   </div>
 
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-mono">
                       <span className="text-[#A0A0A0]">Line Height</span>
-                      <span className="text-[#FF8C32] font-bold">{lineHeight}</span>
+                      <span className="text-[#FF9038] font-bold">{lineHeight}</span>
                     </div>
                     <input
                       type="range"
@@ -494,7 +605,7 @@ export default function SettingsModal({
                       step="0.1"
                       value={lineHeight}
                       onChange={(e) => setLineHeight(Number(e.target.value))}
-                      className="w-full accent-[#FF8C32] h-1 bg-white/[0.09] rounded cursor-pointer"
+                      className="w-full accent-[#FF9038] h-1 bg-white/[0.09] rounded cursor-pointer"
                     />
                   </div>
                 </div>
@@ -513,7 +624,7 @@ export default function SettingsModal({
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs font-mono">
                       <span className="text-[#A0A0A0]">RSVP Default WPM</span>
-                      <span className="text-[#FF8C32] font-bold">{rsvpDefaultWpm} WPM</span>
+                      <span className="text-[#FF9038] font-bold">{rsvpDefaultWpm} WPM</span>
                     </div>
                     <input
                       type="range"
@@ -522,7 +633,7 @@ export default function SettingsModal({
                       step="25"
                       value={rsvpDefaultWpm}
                       onChange={(e) => setRsvpDefaultWpm(Number(e.target.value))}
-                      className="w-full accent-[#FF8C32] h-1 bg-white/[0.09] rounded cursor-pointer"
+                      className="w-full accent-[#FF9038] h-1 bg-white/[0.09] rounded cursor-pointer"
                     />
                   </div>
                 </div>
@@ -549,7 +660,7 @@ export default function SettingsModal({
                       onClick={() => setImportTab(tab.id as any)}
                       className={`px-4 py-2 rounded-lg text-xs font-mono transition-all cursor-pointer ${
                         importTab === tab.id
-                          ? "bg-[#FF8C32] text-[#101112] font-bold"
+                          ? "bg-[#FF9038] text-[#101012] font-bold"
                           : "bg-[#202124] text-[#A0A0A0] hover:text-[#F1F1F1]"
                       }`}
                     >
@@ -568,13 +679,13 @@ export default function SettingsModal({
                           value={registrySearch}
                           onChange={(e) => setRegistrySearch(e.target.value)}
                           placeholder="Search documents by title or URL..."
-                          className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-[#202124] border border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
+                          className="w-full text-xs pl-10 pr-4 py-2.5 rounded-xl bg-[#202124] border border-white/[0.09] text-[#F1F1F1] placeholder-[#585A60] focus:outline-none focus:ring-1 focus:ring-[#FF9038]"
                         />
                       </div>
                       <select
                         value={selectedCategory}
                         onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="text-xs bg-[#202124] border border-white/[0.09] text-[#F1F1F1] px-3 py-2.5 rounded-xl focus:ring-1 focus:ring-[#FF8C32]"
+                        className="text-xs bg-[#202124] border border-white/[0.09] text-[#F1F1F1] px-3 py-2.5 rounded-xl focus:ring-1 focus:ring-[#FF9038]"
                       >
                         {categoriesList.map(cat => (
                           <option key={cat} value={cat}>{cat}</option>
@@ -599,12 +710,12 @@ export default function SettingsModal({
                             <div className="col-span-3">
                               <span className="px-2 py-0.5 rounded bg-white/[0.05] text-[#A0A0A0] text-[10px] font-mono">{link.category}</span>
                             </div>
-                            <div className="col-span-2 text-[10px] font-mono text-[#FF8C32]">{link.type}</div>
+                            <div className="col-span-2 text-[10px] font-mono text-[#FF9038]">{link.type}</div>
                             <div className="col-span-1 text-right">
                               <button
                                 onClick={() => handleLoadRegistryLink(link)}
                                 disabled={loadingSpecificId === link.id}
-                                className="px-3 py-1.5 bg-[#FF8C32] hover:bg-[#FF8C32]/90 text-[#101112] font-bold rounded-lg text-xs transition-all cursor-pointer inline-flex items-center gap-1"
+                                className="px-3 py-1.5 bg-[#FF9038] hover:bg-[#FF9038]/90 text-[#101012] font-bold rounded-lg text-xs transition-all cursor-pointer inline-flex items-center gap-1"
                               >
                                 {loadingSpecificId === link.id ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
                                 <span>Load</span>
@@ -643,12 +754,12 @@ export default function SettingsModal({
                           onImport("Custom Page", data.markdown, notionUrl);
                           onClose();
                         } catch (err: any) {
-                          alert(`Error: ${err.message}`);
+                          void appDialog.alert({ title: "Couldn't import this page", message: err.message });
                         } finally {
                           setIsLoadingUrl(false);
                         }
                       }}
-                      className="px-5 py-2.5 bg-[#FF8C32] text-[#101112] font-bold font-mono text-xs rounded-xl cursor-pointer flex items-center gap-2"
+                      className="px-5 py-2.5 bg-[#FF9038] text-[#101012] font-bold font-mono text-xs rounded-xl cursor-pointer flex items-center gap-2"
                     >
                       {isLoadingUrl && <RefreshCw className="w-4 h-4 animate-spin" />}
                       <span>Fetch & Open Notion Page</span>
@@ -685,7 +796,7 @@ export default function SettingsModal({
                           onClose();
                         }
                       }}
-                      className="px-5 py-2.5 bg-[#FF8C32] text-[#101112] font-bold font-mono text-xs rounded-xl cursor-pointer"
+                      className="px-5 py-2.5 bg-[#FF9038] text-[#101012] font-bold font-mono text-xs rounded-xl cursor-pointer"
                     >
                       Import Pasted Text
                     </button>
@@ -708,7 +819,7 @@ export default function SettingsModal({
                                 onImport(doc.title, doc.markdown, doc.url);
                                 onClose();
                               }}
-                              className="px-3 py-1.5 bg-[#292B2E] text-[#F1F1F1] font-bold rounded-lg hover:bg-[#FF8C32] hover:text-[#101112] transition-all cursor-pointer"
+                              className="px-3 py-1.5 bg-[#292B2E] text-[#F1F1F1] font-bold rounded-lg hover:bg-[#FF9038] hover:text-[#101012] transition-all cursor-pointer"
                             >
                               Open
                             </button>
@@ -735,33 +846,57 @@ export default function SettingsModal({
                   <p className="text-xs text-[#A0A0A0] mt-0.5">Manage your official Notion integration secret key, test connection status, and explore accessible workspace pages.</p>
                 </div>
 
+                {/* Other Connections: live status, embedded (R6.4) */}
+                <div className="p-6 rounded-xl bg-[#202124] border border-white/[0.07] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#FF9038] font-bold">
+                      <Link2 className="w-4 h-4" />
+                      <span>Other Connections</span>
+                    </div>
+                    <button type="button" onClick={refreshProviderStatus} disabled={providerChecking} className="px-3 py-1.5 bg-[#292B2E] text-[#F1F1F1] font-bold rounded-lg text-xs hover:bg-[#35383C] transition-all disabled:opacity-50 cursor-pointer">
+                      {providerChecking ? "Checking…" : "Recheck"}
+                    </button>
+                  </div>
+                  {[
+                    { id: "obsidian", label: "Obsidian", note: "Vault access is read through the Slate OS host." },
+                    { id: "drive", label: "Google Drive", note: "Drive authorization is managed server-side in Slate OS." },
+                    { id: "local", label: "Slate Local Documents", note: "Stored locally in this browser profile.", fixed: "connected" },
+                  ].map((row) => {
+                    const state = row.fixed || providerStatus[row.id] || "checking";
+                    const pill = state === "connected"
+                      ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                      : state === "ready"
+                        ? "bg-blue-500/15 text-blue-400 border-blue-500/30"
+                        : state === "checking"
+                          ? "bg-white/5 text-[#A0A0A0] border-white/10"
+                          : "bg-white/5 text-[#A0A0A0] border-white/10";
+                    return (
+                      <div key={row.id} className="flex items-center justify-between gap-3 py-1.5">
+                        <div>
+                          <div className="text-xs font-semibold text-[#F1F1F1]">{row.label}</div>
+                          <div className="text-[10px] text-[#A0A0A0]">{row.note}</div>
+                        </div>
+                        <span className={`px-2.5 py-1 rounded-full border text-[10px] font-mono font-bold capitalize whitespace-nowrap ${pill}`}>{state}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
                 {/* Token Configuration Card */}
                 <div className="p-6 rounded-xl bg-[#202124] border border-white/[0.07] space-y-4">
                   <form onSubmit={handleSaveNotionToken} className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#FF8C32] font-bold">
+                      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#FF9038] font-bold">
                         <Database className="w-4 h-4" />
                         <span>Notion Internal Integration Secret Token</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        {connectionStatus === "connected" && (
-                          <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[10px] font-mono font-bold flex items-center gap-1">
-                            <Check className="w-3 h-3" /> Connected
-                          </span>
-                        )}
-                        {connectionStatus === "testing" && (
-                          <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-400 border border-blue-500/30 text-[10px] font-mono font-bold flex items-center gap-1">
-                            <RefreshCw className="w-3 h-3 animate-spin" /> Verifying...
-                          </span>
-                        )}
-                        {connectionStatus === "invalid_credentials" && (
-                          <span className="px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 text-[10px] font-mono font-bold">
-                            Invalid Token
-                          </span>
-                        )}
-                        {connectionStatus === "missing_credentials" && (
-                          <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-mono font-bold">
-                            Token Required
+                      <div className="flex items-center gap-2" data-notion-connection-state={connectionStatus}>
+                        {/* R7.3: one pill for every authoritative state (see NOTION_STATE_PILL). */}
+                        {NOTION_STATE_PILL[connectionStatus] && (
+                          <span className={`px-2.5 py-1 rounded-full border text-[10px] font-semibold flex items-center gap-1 ${NOTION_STATE_PILL[connectionStatus].cls}`}>
+                            {connectionStatus === "testing" && <RefreshCw className="w-3 h-3 animate-spin" />}
+                            {connectionStatus === "connected" && <Check className="w-3 h-3" />}
+                            {NOTION_STATE_PILL[connectionStatus].label}
                           </span>
                         )}
                       </div>
@@ -777,12 +912,12 @@ export default function SettingsModal({
                         value={notionToken}
                         onChange={(e) => setNotionToken(e.target.value)}
                         placeholder="secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                        className="flex-1 text-xs p-3 rounded-xl bg-[#151618] border border-white/[0.09] text-[#F1F1F1] font-mono focus:outline-none focus:ring-1 focus:ring-[#FF8C32]"
+                        className="flex-1 text-xs p-3 rounded-xl bg-[#151618] border border-white/[0.09] text-[#F1F1F1] font-mono focus:outline-none focus:ring-1 focus:ring-[#FF9038]"
                       />
                       <button
                         type="submit"
                         disabled={isTestingConnection}
-                        className="px-5 py-3 bg-[#FF8C32] hover:bg-[#FF8C32]/90 text-[#101112] font-bold font-mono text-xs rounded-xl cursor-pointer transition-all flex items-center gap-2 disabled:opacity-50"
+                        className="px-5 py-3 bg-[#FF9038] hover:bg-[#FF9038]/90 text-[#101012] font-bold font-mono text-xs rounded-xl cursor-pointer transition-all flex items-center gap-2 disabled:opacity-50"
                       >
                         {isTestingConnection ? <RefreshCw className="w-4 h-4 animate-spin" /> : "Save & Test"}
                       </button>
@@ -817,12 +952,14 @@ export default function SettingsModal({
                   {/* Diagnostic Details */}
                   {connectionDetails && (
                     <div className={`p-4 rounded-xl border text-xs font-mono space-y-1.5 ${
-                      connectionStatus === "connected" ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300" : "bg-amber-500/10 border-amber-500/25 text-amber-300"
+                      connectionStatus === "connected" ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
+                        : connectionStatus === "cached" || connectionStatus === "testing" ? "bg-sky-500/10 border-sky-500/25 text-sky-200"
+                        : "bg-amber-500/10 border-amber-500/25 text-amber-300"
                     }`}>
                       <div className="font-bold uppercase tracking-wider text-[10px] flex items-center justify-between">
                         <span>Diagnostics Summary</span>
                         <span className="text-[9px] uppercase px-2 py-0.5 rounded bg-black/40 border border-white/10">
-                          {connectionStatus}
+                          {NOTION_STATE_PILL[connectionStatus]?.label || connectionStatus}
                         </span>
                       </div>
                       <div className="leading-relaxed">{connectionDetails}</div>
@@ -859,7 +996,7 @@ export default function SettingsModal({
                           <div key={db.id} className="p-3.5 flex items-center justify-between text-xs hover:bg-[#292B2E]/50 transition-colors">
                             <div>
                               <div className="font-bold text-[#F1F1F1] flex items-center gap-1.5">
-                                <Database className="w-3.5 h-3.5 text-[#FF8C32]" />
+                                <Database className="w-3.5 h-3.5 text-[#FF9038]" />
                                 <span>{db.title}</span>
                               </div>
                               <div className="text-[10px] font-mono text-[#A0A0A0]">ID: {db.id} • Last edited: {new Date(db.lastEdited).toLocaleDateString()}</div>
@@ -888,7 +1025,7 @@ export default function SettingsModal({
                         type="button"
                         onClick={handleTestConnection}
                         disabled={isTestingConnection}
-                        className="text-[10px] font-mono text-[#FF8C32] hover:underline flex items-center gap-1 cursor-pointer"
+                        className="text-[10px] font-mono text-[#FF9038] hover:underline flex items-center gap-1 cursor-pointer"
                       >
                         <RefreshCw className={`w-3 h-3 ${isTestingConnection ? "animate-spin" : ""}`} />
                         <span>Refresh List</span>
@@ -905,7 +1042,7 @@ export default function SettingsModal({
                             <button
                               onClick={() => handleLoadApiPage(page)}
                               disabled={loadingSpecificId === page.id}
-                              className="px-3 py-1.5 bg-[#FF8C32] text-[#101112] font-bold rounded-lg text-xs hover:bg-[#FF8C32]/90 transition-all cursor-pointer inline-flex items-center gap-1"
+                              className="px-3 py-1.5 bg-[#FF9038] text-[#101012] font-bold rounded-lg text-xs hover:bg-[#FF9038]/90 transition-all cursor-pointer inline-flex items-center gap-1"
                             >
                               {loadingSpecificId === page.id ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
                               <span>Open Page</span>
@@ -939,8 +1076,119 @@ export default function SettingsModal({
                       <h4 className="text-sm font-semibold text-[#F1F1F1]">AI Context Menu Explanations</h4>
                       <p className="text-xs text-[#A0A0A0]">Enable floating AI menu when selecting text inside reading canvas.</p>
                     </div>
-                    <input type="checkbox" defaultChecked className="accent-[#FF8C32] w-4 h-4 cursor-pointer" />
+                    <input
+                      type="checkbox"
+                      checked={aiContextMenuEnabled}
+                      onChange={(e) => {
+                        setAiContextMenuEnabled(e.target.checked);
+                        try { localStorage.setItem("stylo_ai_context_menu", e.target.checked ? "true" : "false"); } catch { /* storage unavailable */ }
+                      }}
+                      className="accent-[#FF9038] w-4 h-4 cursor-pointer"
+                    />
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* 8b. AI USAGE CONTROL */}
+            {activeCategory === "ai-usage-control" && (
+              <div className="space-y-6 max-w-4xl animate-fade-in">
+                <div>
+                  <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">AI Usage Control</h3>
+                  <p className="text-xs text-[#A0A0A0] mt-0.5">
+                    Control when AI is allowed to run. Prevents automatic token usage on startup, document opens, and background operations.
+                  </p>
+                </div>
+
+                {/* Mode selector */}
+                <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] space-y-3">
+                  <h4 className="text-sm font-semibold text-[#F1F1F1]">AI Usage Mode</h4>
+                  {(
+                    [
+                      { id: "manual_only",       label: "Manual Only",       desc: "Block all automatic AI usage. AI is never invoked in the background." },
+                      { id: "ask_before_using",  label: "Ask Before Using",  desc: "Show an approval dialog before each AI operation. Use Allow Session to auto-approve for the rest of the session. (Default)" },
+                      { id: "automatic",         label: "Automatic",         desc: "Use AI without asking — original behavior." },
+                    ] as { id: AIUsageMode; label: string; desc: string }[]
+                  ).map(({ id, label, desc }) => (
+                    <label
+                      key={id}
+                      className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                        aiUsageMode === id
+                          ? "border-indigo-500/50 bg-indigo-500/10"
+                          : "border-white/[0.06] hover:bg-white/[0.03]"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="ai-usage-mode"
+                        value={id}
+                        checked={aiUsageMode === id}
+                        onChange={() => handleSetAiMode(id)}
+                        className="mt-0.5 accent-indigo-500 flex-shrink-0"
+                      />
+                      <div>
+                        <p className="text-sm font-medium text-[#F1F1F1]">{label}</p>
+                        <p className="text-xs text-[#A0A0A0] mt-0.5">{desc}</p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+
+                {/* Session approvals */}
+                <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] flex items-center justify-between">
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#F1F1F1]">Session Approvals</h4>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">
+                      Operations approved with "Allow Session" are remembered until the page is reloaded.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => { aiGate.clearSessionApprovals(); }}
+                    className="px-3 py-1.5 text-xs font-medium bg-zinc-700 hover:bg-zinc-600 text-zinc-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Clear Session
+                  </button>
+                </div>
+
+                {/* AI Usage History */}
+                <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-sm font-semibold text-[#F1F1F1]">AI Usage History</h4>
+                      <p className="text-xs text-[#A0A0A0] mt-0.5">Last {aiHistory.length} AI request decisions.</p>
+                    </div>
+                    <button
+                      onClick={() => { aiGate.clearHistory(); setAiHistory([]); }}
+                      className="px-3 py-1.5 text-xs font-medium bg-zinc-700 hover:bg-red-700/60 text-zinc-200 rounded-lg transition-colors cursor-pointer"
+                    >
+                      Clear History
+                    </button>
+                  </div>
+                  {aiHistory.length === 0 ? (
+                    <p className="text-xs text-[#A0A0A0] text-center py-4">No AI usage recorded yet.</p>
+                  ) : (
+                    <div className="space-y-1 max-h-72 overflow-y-auto scrollbar-thin pr-1">
+                      {aiHistory.map((entry) => (
+                        <div
+                          key={entry.id}
+                          className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50 text-xs"
+                        >
+                          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                            entry.decision === "allow_session" || entry.decision === "allow_once" || entry.decision === "auto_allowed"
+                              ? "bg-emerald-500"
+                              : "bg-red-500"
+                          }`} />
+                          <span className="text-zinc-300 flex-1 truncate">{entry.operation}</span>
+                          <span className="text-zinc-500 flex-shrink-0 capitalize">
+                            {entry.decision.replace(/_/g, " ")}
+                          </span>
+                          <span className="text-zinc-600 flex-shrink-0 text-[10px]">
+                            {new Date(entry.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -993,7 +1241,7 @@ export default function SettingsModal({
                       a.download = "slate-notes-backup.json";
                       a.click();
                     }}
-                    className="px-4 py-2 bg-[#FF8C32] text-[#101112] font-bold font-mono text-xs rounded-xl cursor-pointer"
+                    className="px-4 py-2 bg-[#FF9038] text-[#101012] font-bold font-mono text-xs rounded-xl cursor-pointer"
                   >
                     Export JSON
                   </button>
@@ -1017,7 +1265,7 @@ export default function SettingsModal({
                   ].map((sc, i) => (
                     <div key={i} className="p-4 rounded-xl bg-[#202124] border border-white/[0.07] flex items-center justify-between text-xs font-mono">
                       <span className="text-[#A0A0A0]">{sc.desc}</span>
-                      <kbd className="px-2 py-1 bg-[#151618] border border-white/[0.09] text-[#FF8C32] rounded">{sc.keys}</kbd>
+                      <kbd className="px-2 py-1 bg-[#151618] border border-white/[0.09] text-[#FF9038] rounded">{sc.keys}</kbd>
                     </div>
                   ))}
                 </div>
@@ -1033,19 +1281,29 @@ export default function SettingsModal({
                 </div>
                 <div className="p-6 rounded-xl bg-[#202124] border border-white/[0.07] flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-semibold text-red-400">Reset All Local Storage Data</h4>
-                    <p className="text-xs text-[#A0A0A0]">Clear all saved notes, tokens, and preferences.</p>
+                    <h4 className="text-sm font-semibold text-red-400">Reset Slate Notes Data</h4>
+                    <p className="text-xs text-[#A0A0A0]">Delete notes, groups, tabs and preferences saved by Slate Notes in this browser. Other Slate apps are not affected.</p>
                   </div>
                   <button
-                    onClick={() => {
-                      if (confirm("Are you sure you want to reset all data?")) {
-                        localStorage.clear();
+                    onClick={async () => {
+                      const ok = await appDialog.confirm({
+                        title: "Reset all Slate Notes data?",
+                        message:
+                          "This deletes Slate Notes data stored in this browser: local notes, custom groups, open tabs, highlights, AI chats, layout and reading preferences, and the Notion token saved in Notes. Other Slate apps and Slate OS settings are not affected. Pages in Notion are not changed. Notes then reloads. This can't be undone.",
+                        confirmLabel: "Reset Notes data",
+                        tone: "danger",
+                      });
+                      if (ok) {
+                        /* R7.6: Notes-owned keys only; the bridge skips its
+                         * unload save so nothing is written back. */
+                        (document as Document & { __slateNotesResetting?: boolean }).__slateNotesResetting = true;
+                        clearNotesStorage();
                         window.location.reload();
                       }
                     }}
                     className="px-4 py-2 bg-red-500/10 text-red-400 border border-red-500/20 font-bold font-mono text-xs rounded-xl cursor-pointer hover:bg-red-500/20"
                   >
-                    Purge Data
+                    Reset Notes Data
                   </button>
                 </div>
               </div>

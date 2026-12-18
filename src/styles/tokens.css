@@ -1,0 +1,133 @@
+/**
+ * Slate Notes — Canonical Design Tokens (Phase R0.4)
+ * ==================================================
+ * Single source of truth for the Slate Notes visual language.
+ * Canonical palette: black / graphite gray / orange.
+ *
+ * Derivation: merged from the two pre-R0 token owners, reconciled to the
+ * bridge's Graphite Glass table (SlateNotesEditorBridge.js "PHASE 6",
+ * SLATE_NOTES_GRAPHITE_GLASS_TOKENS) and the compiled reader palette
+ * (reader-Byuli2Ul.css :root --bg-* / --ink-* / --accent-*).
+ *
+ * STATUS (R7.4): the only definition of the --sn-* tokens. The bridge token
+ * table was removed in R7.4; its two differing values (canvas #111214,
+ * rule-bg 24,25,27) were the ones users saw, so they were adopted here.
+ *
+ * Naming convention: --sn-<role>[-<variant>]
+ */
+
+:root {
+  /* ---- Color: surfaces (dark graphite ramp, lightest -> darkest) ---- */
+  --sn-bg: #101012;                 /* app background (R2.2) */
+  --sn-canvas: #111214;             /* document canvas (R7.4: live value, was bridge-only) */
+  --sn-surface: #18181A;            /* navigator, panels */
+  --sn-surface-elevated: #262628;   /* toolbars, modals, popovers */
+  --sn-surface-hover: #303033;      /* hover state on list rows/buttons */
+  --sn-surface-selected: rgba(255, 144, 56, 0.14); /* selected row wash */
+
+  /* ---- Color: text ---- */
+  --sn-text: #F2F2F3;               /* primary */
+  --sn-text-secondary: #A1A1A6;     /* labels, meta */
+  --sn-text-muted: #8A8D94;         /* disabled, hints */
+
+  /* ---- Color: accent (canonical orange) ---- */
+  --sn-accent: #FF9038;             /* primary action, focus, active tab */
+  --sn-accent-text: #FFB47A;        /* accent-tinted text on dark */
+  --sn-accent-strong: rgba(255, 144, 56, 0.42); /* accent borders */
+  --sn-accent-soft: rgba(255, 144, 56, 0.12);   /* accent wash */
+
+  /* ---- Color: status ---- */
+  --sn-warning: #F5B942;            /* distinct semantic warning amber */
+  --sn-error: #f48b8b;
+  --sn-success: #83d6a6;
+
+  /* ---- Color: borders and lines ---- */
+  --sn-border: rgba(255, 255, 255, 0.07);        /* subtle separators */
+  --sn-border-strong: rgba(255, 144, 56, 0.45);  /* emphasized/accent border */
+  --sn-line: rgba(255, 255, 255, 0.12);          /* hard rules */
+  --sn-line-faint: rgba(255, 255, 255, 0.045);   /* ghost rules */
+
+  /* ---- Glass material ---- */
+  --sn-glass-bg: rgba(38, 38, 40, 0.88);
+  --sn-glass-border: rgba(255, 255, 255, 0.10);
+  --sn-glass-blur: 20px;            /* backdrop-filter: blur(var(--sn-glass-blur)) */
+
+  /* ---- Reader rule / measure furniture (Page View) ---- */
+  --sn-rule-bg: rgba(24, 25, 27, 0.94);
+  --sn-rule-tick: rgba(255, 255, 255, 0.2);
+  --sn-guide: #58c9df;              /* vertical guide lines */
+  --sn-measure: #65d89b;            /* measure markers */
+  --sn-paper-mini: #E3E3E7;         /* mini page preview */
+
+  /* ---- Typography ---- */
+  --sn-font-ui: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sn-font-serif: 'Playfair Display', Georgia, serif;      /* reading/display */
+  --sn-font-mono: 'JetBrains Mono', Consolas, monospace;
+  --sn-font-dyslexic: 'OpenDyslexic', var(--sn-font-ui);     /* accessibility */
+
+  --sn-text-xs: 10px;
+  --sn-text-sm: 11px;
+  --sn-text-base: 12px;             /* bridge default control size */
+  --sn-text-md: 14px;
+  --sn-text-lg: 16px;
+
+  --sn-weight-regular: 400;
+  --sn-weight-medium: 500;
+  --sn-weight-semibold: 600;
+  --sn-weight-bold: 700;
+
+  /* ---- Spacing scale ---- */
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-5: 20px;
+  --sn-space-6: 24px;
+  --sn-space-7: 32px;
+
+  /* ---- Component dimensions ---- */
+  --sn-navigator-width: 280px;      /* left sidebar default */
+  --sn-inspector-width: 320px;      /* right sidebar default */
+  --sn-pane-min-width: 220px;
+  --sn-pane-max-width: 480px;
+  --sn-toolbar-height: 34px;
+  --sn-tab-height: 26px;
+  --sn-article-width-narrow: 600px;
+  --sn-article-width-medium: 800px;
+  --sn-article-width-full: 1200px;
+
+  /* ---- Border radii ---- */
+  --sn-radius-sm: 6px;
+  --sn-radius-md: 8px;
+  --sn-radius-lg: 12px;
+  --sn-radius-pill: 999px;
+
+  /* ---- Shadows ---- */
+  --sn-shadow-1: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --sn-shadow-2: 0 4px 14px rgba(0, 0, 0, 0.45);
+  --sn-shadow-3: 0 25px 50px -12px rgba(0, 0, 0, 0.45);   /* modals */
+  --sn-shadow-pop: 0 25px 80px rgba(0, 0, 0, 0.65);       /* search overlays */
+
+  /* ---- Interaction states ---- */
+  --sn-focus-ring: 0 0 0 1px rgba(255, 140, 50, 0.7);
+  --sn-focus-ring-offset: -1px;
+  --sn-disabled-opacity: 0.45;
+
+  /* ---- Animation timing ---- */
+  --sn-dur-fast: 120ms;             /* hover / press */
+  --sn-dur-base: 180ms;             /* panels, tabs */
+  --sn-dur-slow: 320ms;             /* overlays, page transitions */
+  --sn-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --sn-ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* ---- Scrollbars ---- */
+  --sn-scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --sn-scrollbar-thumb-hover: rgba(255, 255, 255, 0.26);
+  --sn-scrollbar-width: 8px;
+
+  /* ---- Responsive breakpoints (bridge/reader currently use Tailwind
+         lg = 1024px; declared here for R1 consolidation) ---- */
+  --sn-breakpoint-md: 768px;
+  --sn-breakpoint-lg: 1024px;
+  --sn-breakpoint-xl: 1440px;
+}

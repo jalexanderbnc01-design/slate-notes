@@ -6,8 +6,11 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Sparkles, AlertCircle, RefreshCw, Trash2, HelpCircle } from "lucide-react";
 import { ChatMessage, ReadingTheme } from "../types";
+import { aiGate } from "../lib/aiGate";
 
 interface AIAssistantProps {
+  /** W1.7: canonical document identity; each document keeps its own chat. */
+  conversationKey: string;
   documentContent: string;
   theme: ReadingTheme;
   injectedMessages?: ChatMessage[];
@@ -21,20 +24,37 @@ const QUICK_PROMPTS = [
   { label: "Action Plan", text: "Reconstruct this document's instructions into a clear, step-by-step action plan." }
 ];
 
+const welcomeMessage = (): ChatMessage => ({
+  id: "welcome",
+  role: "assistant",
+  content: "👋 Hello! I am your AI Reading Companion. I've analyzed this Notion page. Ask me to summarize it, explain concepts, translate sections, or answer any questions you have!",
+  timestamp: new Date().toISOString()
+});
+
+/* W1.7: conversations live outside the component, keyed by document, so
+ * switching documents neither shows nor sends another document's chat, and a
+ * reply that arrives after a switch is filed under the document that asked. */
+const conversations = new Map<string, ChatMessage[]>();
+
 export default function AIAssistant({ 
+  conversationKey,
   documentContent, 
   theme, 
   injectedMessages, 
   onClearInjectedMessages 
 }: AIAssistantProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content: "👋 Hello! I am your AI Reading Companion. I've analyzed this Notion page. Ask me to summarize it, explain concepts, translate sections, or answer any questions you have!",
-      timestamp: new Date().toISOString()
-    }
-  ]);
+  const [messages, setMessagesState] = useState<ChatMessage[]>(() => conversations.get(conversationKey) ?? [welcomeMessage()]);
+  const keyRef = useRef(conversationKey);
+  keyRef.current = conversationKey;
+  const updateConversation = (key: string, change: (prev: ChatMessage[]) => ChatMessage[]) => {
+    const next = change(conversations.get(key) ?? [welcomeMessage()]);
+    conversations.set(key, next);
+    if (keyRef.current === key) setMessagesState(next);
+  };
+  const setMessages = (change: (prev: ChatMessage[]) => ChatMessage[]) => updateConversation(keyRef.current, change);
+  useEffect(() => {
+    setMessagesState(conversations.get(conversationKey) ?? [welcomeMessage()]);
+  }, [conversationKey]);
 
   // Handle injected messages from contextual AI selection actions
   useEffect(() => {
@@ -65,7 +85,22 @@ export default function AIAssistant({
   const handleSendMessage = async (textToSend: string) => {
     if (!textToSend.trim() || isLoading) return;
 
+    const allowed = await aiGate.request({
+      operation: "AI Chat",
+      operationKey: "ai-chat",
+      reason: "User message",
+      provider: "Local AI (Ollama)",
+      model: "llama",
+      documentsUsed: [],
+      estimatedTokens: 300,
+      estimatedCost: "Free (local)",
+      isLocal: true,
+    });
+    if (!allowed) return;
+
     setError(null);
+    const requestKey = keyRef.current;
+    const history = conversations.get(requestKey) ?? messages;
     const userMsg: ChatMessage = {
       id: `msg-${Date.now()}`,
       role: "user",
@@ -73,7 +108,7 @@ export default function AIAssistant({
       timestamp: new Date().toISOString()
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    updateConversation(requestKey, prev => [...prev, userMsg]);
     setInput("");
     setIsLoading(true);
 
@@ -83,7 +118,7 @@ export default function AIAssistant({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           document: documentContent,
-          messages: [...messages, userMsg].map(m => ({ role: m.role, content: m.content }))
+          messages: [...history, userMsg].map(m => ({ role: m.role, content: m.content }))
         })
       });
 
@@ -101,7 +136,7 @@ export default function AIAssistant({
         timestamp: new Date().toISOString()
       };
 
-      setMessages(prev => [...prev, assistantMsg]);
+      updateConversation(requestKey, prev => [...prev, assistantMsg]);
     } catch (err: any) {
       console.error("AI Assistant error:", err);
       setError(err.message || "An unexpected error occurred. Please check your connection.");
@@ -111,14 +146,7 @@ export default function AIAssistant({
   };
 
   const clearChat = () => {
-    setMessages([
-      {
-        id: "welcome",
-        role: "assistant",
-        content: "👋 Hello! I am your AI Reading Companion. I've analyzed this Notion page. Ask me to summarize it, explain concepts, translate sections, or answer any questions you have!",
-        timestamp: new Date().toISOString()
-      }
-    ]);
+    setMessages(() => [welcomeMessage()]);
     setError(null);
   };
 
