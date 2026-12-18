@@ -1,9 +1,194 @@
-/* Slate Notes — document component styles (Phase R0.4)
- * STATUS: placeholder created in R0. The live rules for this component are
- * currently owned by the bridge-injected sheets listed in
- * SLATE_NOTES_CSS_INVENTORY.md. Migration into this file happens in R1+
- * only after each source sheet's dependencies are mapped.
- * All values MUST come from ../tokens.css — no literal colors, radii,
- * shadows, or timings in this file.
- */
+/* Slate Notes — document canvas, split workspace, per-pane headers, Compare mode, and diff styles (Phase 2) */
 
+.sn-doc-table-wrap,
+#reading-article-canvas table,
+.slate-phase9-pane table {
+  max-width: 100%;
+}
+
+.sn-doc-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--sn-radius-md);
+  border: 1px solid var(--sn-border);
+}
+
+#reading-article-body table,
+.slate-markdown-view table,
+.slate-phase9-pane table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+#reading-article-body thead th,
+.slate-markdown-view thead th,
+.slate-phase9-pane thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--sn-surface-elevated);
+  color: var(--sn-text);
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid var(--sn-line);
+}
+
+#reading-article-body th,
+.slate-markdown-view th {
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--sn-text);
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid var(--sn-line);
+}
+
+#reading-article-body td,
+.slate-markdown-view td {
+  border-bottom: 1px solid var(--sn-line-faint);
+}
+
+#reading-article-body tr:last-child td,
+.slate-markdown-view tr:last-child td {
+  border-bottom: none;
+}
+
+/* Compact per-pane header bar replacing loud full-pane borders */
+.slate-pane-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  margin: -18px -20px 16px;
+  border-bottom: 1px solid var(--sn-border);
+  background: rgba(24, 24, 26, 0.72);
+  font-size: 12px;
+  color: var(--sn-text-secondary);
+  user-select: none;
+}
+
+.is-active-pane > .slate-pane-header-bar {
+  border-top: 2px solid var(--sn-accent);
+  color: var(--sn-text);
+}
+
+.slate-pane-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--sn-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sn-text-secondary);
+}
+
+.is-active-pane .slate-pane-badge {
+  background: var(--sn-accent-soft);
+  color: var(--sn-accent);
+}
+
+.slate-pane-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.slate-pane-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sn-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.slate-pane-action-btn:hover {
+  background: var(--sn-surface-hover);
+  color: var(--sn-text);
+  border-color: var(--sn-border);
+}
+
+/* Maximized single-pane state when split is temporarily zoomed */
+main.slate-phase9-split.is-pane-maximized-a > #slate-phase9-right-pane,
+main.slate-phase9-split.is-pane-maximized-a > .slate-notes-resize-handle[data-resize-target="split"],
+main.slate-phase9-split.is-pane-maximized-b > #reading-article-canvas,
+main.slate-phase9-split.is-pane-maximized-b > .slate-notes-resize-handle[data-resize-target="split"] {
+  display: none !important;
+}
+
+main.slate-phase9-split.is-pane-maximized-a,
+main.slate-phase9-split.is-pane-maximized-b {
+  grid-template-columns: minmax(0, 1fr) !important;
+  background-image: none !important;
+}
+
+/* Compare Mode Side-by-Side Diff Presentation */
+.sn-compare-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 12px;
+  border-radius: var(--sn-radius-sm);
+  border: 1px solid var(--sn-border-strong);
+  background: rgba(255, 144, 56, 0.08);
+  font-size: 12px;
+  color: var(--sn-text);
+}
+
+.sn-compare-line-add {
+  background: rgba(52, 199, 138, 0.14);
+  border-left: 3px solid var(--sn-success);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.sn-compare-line-del {
+  background: rgba(239, 83, 80, 0.14);
+  border-left: 3px solid var(--sn-error);
+  padding: 2px 8px;
+  border-radius: 3px;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.sn-compare-line-eq {
+  padding: 2px 8px;
+  color: var(--sn-text-secondary);
+}
+
+/* Quiet active pane top indicator */
+.slate-phase9-pane.is-active-pane,
+.slate-notes-pane.is-active-pane {
+  box-shadow: inset 0 2px 0 0 var(--sn-accent) !important;
+  outline: none !important;
+}
+
+/* Frosted glass menus and popovers */
+.sn-frosted-popover {
+  background: var(--sn-glass-bg);
+  border: 1px solid var(--sn-glass-border);
+  backdrop-filter: blur(var(--sn-glass-blur));
+  -webkit-backdrop-filter: blur(var(--sn-glass-blur));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--sn-shadow-pop);
+  border-radius: var(--sn-radius-md);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sn-frosted-popover {
+    background: var(--sn-surface-elevated);
+  }
+}

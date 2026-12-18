@@ -1,9 +1,222 @@
-/* Slate Notes — navigator component styles (Phase R0.4)
- * STATUS: placeholder created in R0. The live rules for this component are
- * currently owned by the bridge-injected sheets listed in
- * SLATE_NOTES_CSS_INVENTORY.md. Migration into this file happens in R1+
- * only after each source sheet's dependencies are mapped.
- * All values MUST come from ../tokens.css — no literal colors, radii,
- * shadows, or timings in this file.
- */
+/* Slate Notes — Navigator and File Tree styles (Phase 2) */
 
+.slate-notes-navigator {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--sn-surface);
+  color: var(--sn-text);
+  font-size: var(--sn-text-base);
+}
+
+.slate-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--sn-surface);
+  border-bottom: 1px solid var(--sn-border);
+  padding: 0 0 8px 0;
+  flex-shrink: 0;
+}
+
+.slate-nav-header-row,
+.slate-nav-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--sn-border);
+}
+
+.slate-nav-ws-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sn-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.slate-nav-ws-select {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--sn-radius-sm);
+  border: 1px solid var(--sn-border);
+  background: var(--sn-surface-elevated);
+  color: var(--sn-text);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.slate-nav-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin: 8px 10px 0;
+  padding: 0 8px;
+  border-radius: var(--sn-radius-sm);
+  border: 1px solid var(--sn-border);
+  background: var(--sn-bg);
+}
+
+.slate-nav-search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: var(--sn-text);
+  font-size: 12px;
+  outline: none;
+}
+
+/* Single primary scrollbar for the Navigator tree */
+.slate-nav-tree.is-continuous {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 8px 14px;
+}
+
+/* Configurable row heights: 26px Compact, 30px Standard, 36px Comfortable */
+.slate-nav-item,
+.slate-nav-source-item,
+.slate-nav-navigation-item,
+.slate-notion-nav-item,
+.slate-story-view-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--sn-row-height, 30px) !important;
+  height: var(--sn-row-height, 30px);
+  padding: 0 8px !important;
+  border-radius: var(--sn-radius-sm);
+  border-left: 2px solid transparent;
+  color: var(--sn-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background var(--sn-dur-fast) var(--sn-ease), color var(--sn-dur-fast) var(--sn-ease);
+}
+
+.slate-nav-item:hover,
+.slate-nav-source-item:hover,
+.slate-nav-navigation-item:hover,
+.slate-notion-nav-item:hover,
+.slate-story-view-btn:hover {
+  background: var(--sn-surface-hover);
+  color: var(--sn-text);
+}
+
+.slate-nav-item.is-active-doc,
+.slate-nav-item.is-active,
+.slate-notion-nav-item.is-active-doc,
+.slate-story-view-btn.is-active {
+  background: var(--sn-surface-selected);
+  border-left-color: var(--sn-accent);
+  color: var(--sn-text);
+  font-weight: 500;
+}
+
+.slate-nav-icon-svg {
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--sn-text-secondary);
+}
+
+.slate-nav-item:hover .slate-nav-icon-svg,
+.slate-nav-item.is-active-doc .slate-nav-icon-svg,
+.slate-story-view-btn.is-active .slate-nav-icon-svg {
+  color: var(--sn-accent);
+}
+
+/* Compact dot indicator replacing oversized status pills inside tree headers */
+.slate-nav-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--sn-text-muted);
+}
+
+.slate-nav-status-dot.is-live { background: var(--sn-success); }
+.slate-nav-status-dot.is-warn { background: var(--sn-warning); }
+.slate-nav-status-dot.is-err { background: var(--sn-error); }
+
+.slate-nav-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--sn-font-mono);
+  font-size: 10px;
+  color: var(--sn-text-secondary);
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 2px !important;
+}
+
+.slate-nav-count-badge {
+  font-family: var(--sn-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  color: var(--sn-text-muted);
+  border: 1px solid var(--sn-border);
+  border-radius: var(--sn-radius-pill);
+  padding: 1px 6px;
+}
+
+/* Story Vault hierarchy indentation & clean section headers */
+.slate-story-parent-group {
+  margin-top: 4px;
+  border-left: 1px solid var(--sn-line-faint);
+  margin-left: 8px;
+  padding-left: 6px;
+}
+
+.slate-story-subchapter-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sn-text-secondary);
+  letter-spacing: 0.03em;
+}
+
+.slate-nav-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-top: 8px;
+  border-top: 1px solid var(--sn-border);
+}
+
+.slate-nav-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--sn-row-height, 30px);
+  padding: 0 8px;
+  border-radius: var(--sn-radius-sm);
+  color: var(--sn-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.slate-nav-settings-row:hover {
+  background: var(--sn-surface-hover);
+  color: var(--sn-text);
+}

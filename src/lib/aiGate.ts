@@ -87,6 +87,9 @@ export const aiGate = {
     _mode = newMode;
     _sessionApprovals.clear();
     try { localStorage.setItem(SETTINGS_KEY, newMode); } catch { /* noop */ }
+    try {
+      window.dispatchEvent(new CustomEvent("slate-notes:ai-mode-changed", { detail: { mode: newMode } }));
+    } catch { /* noop */ }
   },
 
   clearSessionApprovals(): void { _sessionApprovals.clear(); },

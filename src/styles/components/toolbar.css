@@ -1,9 +1,103 @@
-/* Slate Notes — toolbar component styles (Phase R0.4)
- * STATUS: placeholder created in R0. The live rules for this component are
- * currently owned by the bridge-injected sheets listed in
- * SLATE_NOTES_CSS_INVENTORY.md. Migration into this file happens in R1+
- * only after each source sheet's dependencies are mapped.
- * All values MUST come from ../tokens.css — no literal colors, radii,
- * shadows, or timings in this file.
- */
+/* Slate Notes — toolbar and status bar component styles */
 
+.sn-statusbar {
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sn-space-3);
+  padding: 0 var(--sn-space-3);
+  background: var(--sn-bg);
+  border-top: 1px solid var(--sn-border);
+  color: var(--sn-text-secondary);
+  font-family: var(--sn-font-mono);
+  font-size: var(--sn-text-xs);
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+  z-index: 35;
+}
+
+.sn-statusbar-group {
+  display: flex;
+  align-items: center;
+  gap: var(--sn-space-2);
+  min-width: 0;
+}
+
+.sn-statusbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sn-text-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.sn-statusbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sn-text-secondary);
+  font-family: var(--sn-font-mono);
+  font-size: var(--sn-text-xs);
+  line-height: 1;
+  cursor: pointer;
+  transition: background var(--sn-dur-fast) var(--sn-ease),
+              color var(--sn-dur-fast) var(--sn-ease),
+              border-color var(--sn-dur-fast) var(--sn-ease);
+}
+
+.sn-statusbar-btn:hover {
+  background: var(--sn-surface-hover);
+  color: var(--sn-text);
+  border-color: var(--sn-border);
+}
+
+.sn-statusbar-btn.is-accent {
+  color: var(--sn-accent-text);
+}
+
+.sn-statusbar-sep {
+  width: 1px;
+  height: 11px;
+  background: var(--sn-line);
+  flex-shrink: 0;
+}
+
+.sn-statusbar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sn-text-muted);
+  flex-shrink: 0;
+}
+
+.sn-statusbar-dot.is-live {
+  background: var(--sn-success);
+}
+
+.sn-statusbar-dot.is-warn {
+  background: var(--sn-warning);
+}
+
+.sn-statusbar-dot.is-accent {
+  background: var(--sn-accent);
+}
+
+body.slate-focus-mode #app-bottom-statusbar {
+  display: none !important;
+}
+
+@media (max-width: 780px) {
+  .sn-statusbar-hide-sm {
+    display: none !important;
+  }
+}

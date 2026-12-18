@@ -22,6 +22,49 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     }[char]));
 
+    const SN_ICON_PATHS = {
+        note: '<path d="M4.5 2.5h5.2L12.5 5.3V13.5h-8z"/><path d="M9.5 2.5v3h3"/><path d="M6 8h5M6 10.5h3.5"/>',
+        page: '<path d="M4.5 2.5h5.2L12.5 5.3V13.5h-8z"/><path d="M9.5 2.5v3h3"/>',
+        database: '<ellipse cx="8" cy="4.2" rx="4.5" ry="1.7"/><path d="M3.5 4.2v3.6c0 .9 2 1.7 4.5 1.7s4.5-.8 4.5-1.7V4.2"/><path d="M3.5 7.8v3.8c0 .9 2 1.7 4.5 1.7s4.5-.8 4.5-1.7V7.8"/>',
+        folder: '<path d="M2.5 4.2A1.2 1.2 0 0 1 3.7 3h2.8l1.2 1.4h4.6a1.2 1.2 0 0 1 1.2 1.2v6.2a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z"/>',
+        notion: '<path d="M3.5 3.5l8.2-.7 1.3 1v8.7l-8.5.7-1-.9z"/><path d="M6 10.8V5.6l3.4 4.8V5.4"/>',
+        obsidian: '<path d="M8 2.2l4 2.8-1 6.4-3 2.4-3.8-2.6 1-6z"/>',
+        drive: '<path d="M6 3h4l3.5 6-2 3.5H4.5l-2-3.5z"/><path d="M4.5 12.5l3.5-6M9.5 12.5l-3.5-6"/>',
+        search: '<circle cx="7" cy="7" r="4"/><path d="M10.2 10.2L13.5 13.5"/>',
+        plus: '<path d="M8 3v10M3 8h10"/>',
+        settings: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2.3v1.4M8 12.3v1.4M2.3 8h1.4M12.3 8h1.4M4 4l1 1M11 11l1 1M12 4l-1 1M5 11l-1 1"/>',
+        story: '<path d="M3 3.5h4.2c.5 0 .8.3.8.8v8.2c0-.4-.4-.7-.9-.7H3zm10 0H8.8c-.5 0-.8.3-.8.8v8.2c0-.4.4-.7.9-.7H13z"/>',
+        chapter: '<path d="M4 2.5h8v11H4z"/><path d="M6.2 5.5h3.6M6.2 8h3.6M6.2 10.5h2.2"/>',
+        scene: '<rect x="2.5" y="4" width="11" height="8" rx="1.2"/><path d="M2.5 6.8h11M5.5 4l-1.5 2.8M9 4l-1.5 2.8"/>',
+        character: '<circle cx="8" cy="5.5" r="2.3"/><path d="M3.5 13c.5-2.3 2.2-3.5 4.5-3.5s4 1.2 4.5 3.5"/>',
+        location: '<path d="M8 13.5s4-3.7 4-6.8a4 4 0 1 0-8 0c0 3.1 4 6.8 4 6.8z"/><circle cx="8" cy="6.7" r="1.4"/>',
+        world: '<circle cx="8" cy="8" r="5.2"/><ellipse cx="8" cy="8" rx="2.3" ry="5.2"/><path d="M3 8h10"/>',
+        timeline: '<circle cx="8" cy="8" r="5.2"/><path d="M8 5.2V8l2.2 1.4"/>',
+        theme: '<path d="M8 2.5a3.8 3.8 0 0 0-2.1 7v1.5h4.2V9.5A3.8 3.8 0 0 0 8 2.5z"/><path d="M6.4 13h3.2"/>',
+        research: '<path d="M6.2 3v3.5L3.3 12a1 1 0 0 0 .9 1.5h7.6a1 1 0 0 0 .9-1.5L9.8 6.5V3"/><path d="M5.2 3h5.6"/>',
+        star: '<path d="M8 2.3l1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 11l-3.4 1.8.7-3.8L2.5 6.3l3.8-.5z"/>',
+        link: '<path d="M6.5 9.5l3-3M5.5 6.8L4.2 8.1a2.2 2.2 0 0 0 3.1 3.1l1.3-1.3M7.4 5l1.3-1.3a2.2 2.2 0 0 1 3.1 3.1l-1.3 1.3"/>',
+        swap: '<path d="M3.5 5.5h8.5L9.8 3.3M12.5 10.5H4l2.2 2.2"/>',
+        refresh: '<path d="M12.8 6.5A5 5 0 0 0 4 4.8M3.2 9.5A5 5 0 0 0 12 11.2"/><path d="M12.8 3.5v3h-3M3.2 12.5v-3h3"/>',
+        warning: '<path d="M8 2.8l5.4 9.7H2.6z"/><path d="M8 6.5v3M8 11v.4"/>',
+        close: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>',
+        sparkle: '<path d="M8 2l1.2 3.8L13 7l-3.8 1.2L8 12l-1.2-3.8L3 7l3.8-1.2z"/>',
+        pin: '<path d="M5.5 3h5l-.8 3.6L11.5 9H8.6v4.5L8 14l-.6-.5V9H4.5l1.8-2.4z"/>',
+        bot: '<rect x="3" y="5" width="10" height="8" rx="2"/><path d="M8 2.5v2.5M5.5 8.5h.01M10.5 8.5h.01M6 11h4"/>',
+    };
+    function snNavIcon(name, className = 'slate-nav-svg') {
+        const body = SN_ICON_PATHS[name] || SN_ICON_PATHS.page;
+        return `<svg class="${className}" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+    }
+    function emitStatusBarUpdate(doc, detail) {
+        if (!doc || !detail) return;
+        const win = doc.defaultView || window;
+        try {
+            win.dispatchEvent(new CustomEvent('slate-notes:status-update', { detail }));
+            doc.dispatchEvent(new CustomEvent('slate-notes:status-update', { detail }));
+        } catch (_) { /* ignore */ }
+    }
+
     // R7.4: one fixed cascade order for every bridge-injected Notes sheet.
     // Features initialize lazily (navigator, panes, Page View, Settings), so
     // appending at first use made the cascade depend on timing. Each sheet now
@@ -1291,13 +1334,80 @@
                 background: rgba(255, 255, 255, 0.12);
             }
 
-            /* Quick actions grid */
+            /* Quick actions popover & context pill bar */
+            .slate-ai-actions-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+                margin-top: 8px;
+                margin-bottom: 6px;
+                position: relative;
+            }
+            .slate-ai-actions-quick {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            .slate-ai-actions-menu-btn {
+                padding: 4px 8px;
+                border-radius: 5px;
+                border: 1px solid rgba(255, 144, 56, 0.35);
+                background: rgba(255, 144, 56, 0.12);
+                color: #FF9038;
+                font-size: 11px;
+                font-weight: 600;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                flex: 0 0 auto;
+                transition: background 0.12s ease, border-color 0.12s ease;
+            }
+            .slate-ai-actions-menu-btn:hover,
+            .slate-ai-actions-menu-btn[aria-expanded="true"] {
+                background: rgba(255, 144, 56, 0.22);
+                border-color: rgba(255, 144, 56, 0.65);
+            }
+            .slate-ai-actions-popover {
+                position: absolute;
+                right: 0;
+                bottom: calc(100% + 6px);
+                width: min(296px, calc(100% + 12px));
+                max-height: 320px;
+                overflow-y: auto;
+                z-index: 60;
+                padding: 8px;
+                border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(24, 24, 26, 0.94);
+                -webkit-backdrop-filter: blur(20px);
+                backdrop-filter: blur(20px);
+                box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            }
+            .slate-ai-popover-group + .slate-ai-popover-group {
+                margin-top: 8px;
+                padding-top: 7px;
+                border-top: 1px solid rgba(255, 255, 255, 0.07);
+            }
+            .slate-ai-popover-group-label {
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: #8A8D94;
+                margin-bottom: 5px;
+                padding: 0 2px;
+            }
             .slate-ai-action-btn {
-                padding: 4px 6px;
-                border-radius: 4px;
+                padding: 4px 7px;
+                border-radius: 5px;
                 border: 1px solid rgba(255, 255, 255, 0.08);
                 background: rgba(255, 255, 255, 0.035);
                 color: #C9C9CE;
+                font-size: 11px;
                 font-weight: 500;
                 cursor: pointer;
                 text-align: left;
@@ -1307,9 +1417,9 @@
                 transition: all 0.12s ease;
             }
             .slate-ai-action-btn:hover {
-                background: rgba(245, 158, 11, 0.15);
-                border-color: rgba(245, 158, 11, 0.4);
-                color: #fff;
+                background: rgba(255, 144, 56, 0.15);
+                border-color: rgba(255, 144, 56, 0.4);
+                color: #F2F2F3;
             }
             .slate-ai-action-btn:disabled {
                 opacity: 0.4;
@@ -1317,6 +1427,34 @@
             }
 
             /* Context Section */
+            .slate-context-pill-bar {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 4px;
+                margin-bottom: 6px;
+            }
+            .slate-context-pill {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                max-width: 140px;
+                padding: 2px 7px;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 144, 56, 0.3);
+                background: rgba(255, 144, 56, 0.09);
+                color: #F2F2F3;
+                font-size: 10px;
+                line-height: 1.3;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .slate-context-pill.is-muted {
+                border-color: rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.04);
+                color: #A1A1A6;
+            }
             .slate-context-list {
                 display: flex;
                 flex-direction: column;
@@ -2045,7 +2183,7 @@
             .slate-phase9-tab.is-active { border-color: rgba(255,255,255,.14); color: var(--sn-text); }
             .slate-phase9-tab-close { min-width: 18px; min-height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; }
             .slate-phase9-tab-close:hover { background: rgba(244,139,139,.18); color: var(--sn-error); }
-            .slate-phase9-pane.is-active-pane { outline: 1px solid rgba(255,255,255,.1); outline-offset: -1px; }
+            .slate-phase9-pane.is-active-pane { box-shadow: inset 0 2px 0 0 var(--sn-accent, #FF9038); }
             .slate-phase9-search-modal, .slate-context-modal-overlay { background: rgba(16,17,18,.78); backdrop-filter: blur(8px); }
             .slate-phase9-search-card, .slate-context-modal { background: var(--sn-surface-elevated); border-color: var(--sn-border-strong); border-radius: var(--sn-radius-lg); box-shadow: 0 24px 80px rgba(0,0,0,.55); }
             .slate-phase9-result { padding: 10px 6px; border-color: var(--sn-border); }
@@ -2085,7 +2223,7 @@
             #reading-article-canvas details, .slate-phase9-pane details { margin: 16px 0 !important; padding: 0 !important; border: 1px solid rgba(255,255,255,.08) !important; border-radius: 7px !important; background: rgba(32,33,36,.6) !important; overflow: hidden; }
             #reading-article-canvas details > summary, .slate-phase9-pane details > summary { padding: 11px 14px !important; color: #F2F2F3 !important; background: rgba(255,255,255,.03); }
             #reading-article-canvas details > :not(summary), .slate-phase9-pane details > :not(summary) { margin-left: 14px; margin-right: 14px; }
-            .slate-phase9-pane.is-active-pane { outline: 1px solid rgba(255,255,255,.1) !important; outline-offset: -1px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 18px 42px rgba(0,0,0,.28) !important; }
+            .slate-phase9-pane.is-active-pane { outline: none !important; box-shadow: inset 0 2px 0 0 var(--sn-accent, #FF9038), 0 18px 42px rgba(0,0,0,.28) !important; }
             .slate-phase9-tabs { min-height: 38px; height: 38px; padding: 5px 10px 5px 8px !important; background: #1C1C1E !important; }
             .slate-phase9-tabs { display: flex !important; align-items: center; justify-content: space-between; gap: 10px !important; }
             .slate-phase9-tab-list { display: flex; align-items: center; gap: 4px; min-width: 0; overflow-x: auto; }
@@ -2135,10 +2273,10 @@
             .slate-nav-item-action-btn { transition: opacity .15s ease; }
             .slate-nav-item:hover .slate-nav-item-action-btn, .slate-nav-item:focus-within .slate-nav-item-action-btn { opacity: .9 !important; }
             .slate-phase9-split #reading-article-canvas, .slate-phase9-split .slate-phase9-pane { border: 1px solid rgba(255,255,255,.09) !important; }
-            .slate-phase9-pane.is-active-pane, #reading-article-canvas.is-active-pane { outline: 1px solid rgba(255,255,255,.1) !important; outline-offset: -1px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 18px 42px rgba(0,0,0,.28) !important; }
-            #reading-article-canvas:focus { outline: 1px solid rgba(255,144,56,.6) !important; outline-offset: -1px !important; box-shadow: inset 0 0 0 1px rgba(255,144,56,.14), 0 18px 42px rgba(0,0,0,.28) !important; }
-            #reading-article-canvas:focus ~ .slate-phase9-pane.is-active-pane { outline: 1px solid rgba(255,255,255,.1) !important; box-shadow: none !important; }
-            .slate-phase9-pane:focus { outline: 1px solid rgba(255,144,56,.6) !important; outline-offset: -1px !important; box-shadow: inset 0 0 0 1px rgba(255,144,56,.14), 0 18px 42px rgba(0,0,0,.28) !important; }
+            .slate-phase9-pane.is-active-pane, #reading-article-canvas.is-active-pane { outline: none !important; box-shadow: inset 0 2px 0 0 var(--sn-accent, #FF9038), 0 18px 42px rgba(0,0,0,.28) !important; }
+            #reading-article-canvas:focus { outline: none !important; box-shadow: inset 0 2px 0 0 var(--sn-accent, #FF9038), 0 18px 42px rgba(0,0,0,.28) !important; }
+            #reading-article-canvas:focus ~ .slate-phase9-pane.is-active-pane { outline: none !important; box-shadow: inset 0 2px 0 0 rgba(255,144,56,.45) !important; }
+            .slate-phase9-pane:focus { outline: none !important; box-shadow: inset 0 2px 0 0 var(--sn-accent, #FF9038), 0 18px 42px rgba(0,0,0,.28) !important; }
             .slate-phase9-pane:not(.is-active-pane), #reading-article-canvas:not(.is-active-pane) { border-color: rgba(255,255,255,.07) !important; }
             #right-sidebar .slate-inspector-section { border-color: rgba(255,255,255,.07) !important; }
             #right-sidebar .slate-inspector-section-content { border-top: 1px solid rgba(255,255,255,.06); }
@@ -2183,23 +2321,35 @@
                 font-size: 14px !important;
             }
             #btn-slate-nav-new-note {
-                min-height: 40px;
-                border: 1px solid rgba(255,144,56,.7);
-                border-radius: 9px;
-                background: linear-gradient(180deg, #FF9B4B 0%, #FF9038 100%);
-                color: #101012;
-                font-size: 12px;
-                font-weight: 700;
-                letter-spacing: .03em;
-                box-shadow: 0 6px 18px rgba(255,144,56,.16);
+                width: 26px;
+                height: 26px;
+                min-height: 26px;
+                padding: 0;
+                border: 1px solid rgba(255,144,56,.42);
+                border-radius: 6px;
+                background: rgba(255,144,56,.14);
+                color: #FF9038;
+                font-size: 13px;
+                font-weight: 600;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 26px;
             }
-            #btn-slate-nav-new-note:hover { filter: brightness(1.06); transform: none !important; }
+            #btn-slate-nav-new-note:hover { background: #FF9038; color: #101012; border-color: #FF9038; transform: none !important; }
             .slate-nav-search-bar {
-                height: 36px;
-                margin-top: 0;
+                height: 34px;
+                margin: 0 8px;
+                padding: 0 6px;
                 border: 1px solid rgba(255,255,255,.09);
                 border-radius: 8px;
                 background: #141517;
+            }
+            .slate-nav-svg {
+                display: inline-block;
+                vertical-align: middle;
+                flex: 0 0 auto;
+                color: inherit;
             }
             /* R1.3 fix: respect React's hidden attribute on the Inspector.
              * Forcing display:flex on the closed sidebar made the article
@@ -2254,19 +2404,38 @@
                 color: #F2F2F3 !important;
             }
             .slate-nav-icon { width: 17px; text-align: center; opacity: .9; }
-            .slate-nav-status-badge, .slate-nav-story-badge, .story-status-pill {
-                border: 1px solid rgba(255,255,255,.12);
-                border-radius: 999px;
-                background: rgba(255,255,255,.05) !important;
+            .slate-nav-status-badge {
+                border: 1px solid rgba(255,255,255,.1);
+                border-radius: 4px;
+                background: rgba(255,255,255,.04) !important;
                 color: #A1A1A6 !important;
                 letter-spacing: .04em;
-                padding: 2px 6px;
+                padding: 1px 5px;
+                font-size: 9px;
                 opacity: .9 !important;
             }
-            .slate-nav-status-badge.status-connected, .slate-nav-status-badge.status-local { color: #37df90 !important; border-color: rgba(55,223,144,.35) !important; }
-            .slate-nav-status-badge.status-degraded, .slate-nav-status-badge.status-expired { color: #FF9038 !important; border-color: rgba(255,144,56,.4) !important; }
-            .slate-nav-item-action-btn { transition: opacity .15s ease !important; }
-            .slate-nav-item:hover .slate-nav-item-action-btn, .slate-nav-item:focus-within .slate-nav-item-action-btn, .slate-nav-navigation-item:hover .slate-nav-item-action-btn { opacity: .9 !important; }
+            .slate-nav-story-badge, .story-status-pill {
+                border: 1px solid rgba(255,255,255,.09);
+                border-radius: 4px;
+                background: rgba(255,255,255,.04) !important;
+                color: #A1A1A6 !important;
+                letter-spacing: .04em;
+                padding: 1px 5px;
+                opacity: .88 !important;
+            }
+            #left-sidebar .slate-nav-item .slate-nav-story-badge { display: none !important; }
+            #left-sidebar .slate-nav-item .story-status-pill {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 2px !important;
+                font-size: 9px !important;
+                color: #8A8D94 !important;
+                opacity: .72 !important;
+            }
+            .slate-nav-status-badge.status-connected, .slate-nav-status-badge.status-local { color: #37df90 !important; border-color: rgba(55,223,144,.32) !important; }
+            .slate-nav-status-badge.status-degraded, .slate-nav-status-badge.status-expired { color: #FF9038 !important; border-color: rgba(255,144,56,.38) !important; }
+            .slate-nav-item-action-btn { opacity: 0; transition: opacity .15s ease !important; }
+            .slate-nav-item:hover .slate-nav-item-action-btn, .slate-nav-item:focus-within .slate-nav-item-action-btn, .slate-nav-navigation-item:hover .slate-nav-item-action-btn, .slate-nav-navigation-item:focus-within .slate-nav-item-action-btn { opacity: .9 !important; }
             
             
             
@@ -2320,7 +2489,7 @@
             .slate-phase9-tab.is-active { border-color: rgba(255,255,255,.14) !important; color: #F2F2F3 !important; }
             .slate-phase9-workspace-controls { gap: 12px !important; }
             .slate-phase9-breadcrumbs { color: #8A8D94 !important; }
-            .slate-phase9-pane.is-active-pane, #reading-article-canvas.is-active-pane { box-shadow: inset 0 0 0 1px rgba(255,144,56,.12), 0 14px 34px rgba(0,0,0,.22) !important; }
+            .slate-phase9-pane.is-active-pane, #reading-article-canvas.is-active-pane { box-shadow: inset 0 2px 0 0 var(--sn-accent, #FF9038), 0 14px 34px rgba(0,0,0,.22) !important; }
             .slate-phase9-pane:not(.is-active-pane), #reading-article-canvas:not(.is-active-pane) { box-shadow: none !important; }
             .slate-phase9-empty-pane { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 8px !important; height: 100% !important; min-height: 180px !important; padding: 24px !important; box-sizing: border-box !important; color: #A1A1A6 !important; text-align: center !important; }
             .slate-phase9-empty-pane-icon { display: inline-flex !important; align-items: center !important; justify-content: center !important; width: 30px !important; height: 30px !important; border: 1px solid rgba(255,255,255,.12) !important; border-radius: 8px !important; color: #8A8D94 !important; font-size: 14px !important; }
@@ -2356,7 +2525,7 @@
             floatLeft = doc.createElement('button');
             floatLeft.className = 'slate-floating-toggle-left';
             floatLeft.title = 'Expand Navigator';
-            floatLeft.innerHTML = '▶';
+            floatLeft.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 3 4 4-4 4"/></svg>';
             floatLeft.addEventListener('click', () => {
                 if (focusMode) toggleFocusMode(false);
                 else toggleLeftSidebar(false);
@@ -2369,7 +2538,7 @@
             floatRight = doc.createElement('button');
             floatRight.className = 'slate-floating-toggle-right';
             floatRight.title = 'Expand Inspector';
-            floatRight.innerHTML = '◀';
+            floatRight.innerHTML = '<svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 3-4 4 4 4"/></svg>';
             floatRight.addEventListener('click', () => {
                 if (focusMode) toggleFocusMode(false);
                 else toggleRightSidebar(false);
@@ -3757,8 +3926,12 @@
         if (!leftSidebar) return null;
 
         let localNotes = getStoredLocalNotes();
-        if (!localNotes || localNotes.length === 0 || !localNotes.some(n => n.workspace === STORY_WORKSPACE_NAME)) {
-            const seed = getInitialStorySeedNotes();
+        const hasStoryVaultSeed = Array.isArray(localNotes) && localNotes.some(
+            n => n && (n.workspace === STORY_WORKSPACE_NAME || String(n.id || '').startsWith('local-note-story-osiris'))
+        );
+        if (!localNotes || localNotes.length === 0 || !hasStoryVaultSeed) {
+            const existingIds = new Set((localNotes || []).map(n => String(n.id || '')));
+            const seed = getInitialStorySeedNotes().filter(item => !existingIds.has(String(item.id)));
             localNotes = [...(localNotes || []), ...seed];
             saveStoredLocalNotes(localNotes);
         }
@@ -4106,12 +4279,13 @@
                 const nameMarkup = editingGroupId === group.id
                     ? `<input class="slate-group-name-input" data-group-rename-input="${escapeHtml(group.id)}" value="${escapeHtml(group.name)}" maxlength="120" aria-label="Group name" />`
                     : `<span class="truncate slate-group-name">${escapeHtml(group.name)}</span>`;
+                const groupIconMarkup = (group.icon && group.icon !== '📁') ? escapeHtml(group.icon) : snNavIcon('folder');
                 const row = `<div class="slate-group-row ${group.pinned ? 'is-pinned' : ''}" role="treeitem" aria-level="${depth + 1}" aria-expanded="${!collapsed}" tabindex="0" style="--depth:${depth};${group.color ? `--group-color:${escapeHtml(group.color)}` : ''}" draggable="${editingGroupId === group.id ? 'false' : 'true'}" data-group-id="${escapeHtml(group.id)}" data-drop-group="${escapeHtml(group.id)}" title="${escapeHtml(group.name)}">
                         <button type="button" class="slate-notion-tree-twisty" data-group-toggle="${escapeHtml(group.id)}" tabindex="-1" aria-hidden="true">${collapsed ? '▸' : '▾'}</button>
-                        <span class="slate-nav-icon">${escapeHtml(group.icon || '📁')}</span>${nameMarkup}
+                        <span class="slate-nav-icon">${groupIconMarkup}</span>${nameMarkup}
                         <span class="slate-nav-count-badge">${count}</span>
                         <span class="slate-group-actions">
-                            ${navSelection.size ? `<button type="button" data-group-add-selection="${escapeHtml(group.id)}" title="Add ${navSelection.size} selected page(s) to this group" aria-label="Add selected pages to ${escapeHtml(group.name)}">⊕</button>` : ''}
+                            ${navSelection.size ? `<button type="button" data-group-add-selection="${escapeHtml(group.id)}" title="Add ${navSelection.size} selected page(s) to this group" aria-label="Add selected pages to ${escapeHtml(group.name)}">+</button>` : ''}
                             <button type="button" data-group-menu="${escapeHtml(group.id)}" title="Group actions" aria-label="Actions for ${escapeHtml(group.name)}" aria-haspopup="menu">⋯</button>
                         </span>
                     </div>`;
@@ -4120,11 +4294,11 @@
                     const resolved = resolveGroupRef(ref);
                     const key = `${ref.groupId}|${ref.source}|${ref.documentId}`;
                     const isActive = activeDocId != null && String(activeDocId) === ref.documentId && (activeDocSource || 'local') === ref.source;
-                    const sourceIcon = { local: '📝', notion: '📄', obsidian: '🔮', google: '📁' }[ref.source] || '📄';
+                    const sourceIcon = { local: snNavIcon('note'), notion: snNavIcon('page'), obsidian: snNavIcon('obsidian'), google: snNavIcon('drive') }[ref.source] || snNavIcon('page');
                     return `<div class="slate-group-ref-row ${resolved.available ? '' : 'is-unavailable'} ${isActive ? 'is-active-doc' : ''}" role="treeitem" aria-level="${depth + 2}" tabindex="0" style="--depth:${depth + 1}" draggable="true" data-group-ref="${escapeHtml(key)}" data-drag-source="${escapeHtml(ref.source)}" data-drag-id="${escapeHtml(ref.documentId)}" data-drag-title="${escapeHtml(resolved.title)}" title="${escapeHtml(resolved.title)}${resolved.available ? '' : ` — unavailable (${escapeHtml(resolved.reason)})`}">
                             <span class="slate-nav-icon">${sourceIcon}</span><span class="truncate">${escapeHtml(resolved.title)}</span>
                             ${resolved.available ? '' : `<span class="slate-group-ref-state">${escapeHtml(resolved.reason)}</span>`}
-                            <button type="button" class="slate-group-ref-remove" data-group-ref-remove="${escapeHtml(key)}" title="Remove from group (page is not deleted)" aria-label="Remove ${escapeHtml(resolved.title)} from group">✕</button>
+                            <button type="button" class="slate-group-ref-remove" data-group-ref-remove="${escapeHtml(key)}" title="Remove from group (page is not deleted)" aria-label="Remove ${escapeHtml(resolved.title)} from group">${snNavIcon('close')}</button>
                         </div>`;
                 }).join('');
                 return `${row}<div role="group">${subgroups.map((child) => renderGroup(child, depth + 1)).join('')}${refRows}${!subgroups.length && !refs.length ? `<div class="slate-notion-tree-note" style="--depth:${depth + 1}">Drop pages here</div>` : ''}</div>`;
@@ -4134,13 +4308,13 @@
             return `<div class="slate-nav-section slate-nav-groups-section ${collapsedSection ? 'is-collapsed' : ''}" data-section-id="section-groups" data-drop-group-root="true">
                     <div class="slate-nav-section-header"><div class="slate-nav-section-title"><span class="slate-nav-chevron">▼</span><span>Custom Groups</span></div>
                         <span class="slate-group-header-actions">
-                            <button type="button" data-group-new-root title="New group" aria-label="New group">＋</button>
+                            <button type="button" data-group-new-root title="New group" aria-label="New group">${snNavIcon('plus')}</button>
                             <button type="button" data-group-header-menu title="More group actions" aria-label="More group actions" aria-haspopup="menu">⋯</button>
                         </span>
                     </div>
                     <div class="slate-nav-section-body">
                         ${groupsNotice ? `<div class="slate-group-notice" role="status">${escapeHtml(groupsNotice)}</div>` : ''}
-                        ${navSelection.size ? `<div class="slate-group-selection" role="status">${navSelection.size} selected · drag onto a group or use ⊕ <button type="button" data-group-clear-selection>Clear</button></div>` : ''}
+                        ${navSelection.size ? `<div class="slate-group-selection" role="status">${navSelection.size} selected · drag onto a group <button type="button" data-group-clear-selection>Clear</button></div>` : ''}
                         <div class="slate-groups-tree" role="tree" aria-label="Custom groups">${roots.map((group) => renderGroup(group, 0)).join('') || '<div class="slate-nav-empty">No groups yet. Use + to create one.</div>'}</div>
                     </div>
                 </div>`;
@@ -4154,7 +4328,7 @@
              * Outline tab (active-pane-bound, R5.3) owns heading navigation. */
             const pageRows = pageMatches.map((page) => `
                 <button type="button" class="slate-notion-nav-item ${active.source === 'notion' && active.id === page.id ? 'is-active-doc' : ''}" data-notion-nav-page="${escapeHtml(page.id)}" draggable="true" data-drag-source="notion" data-drag-id="${escapeHtml(page.id)}" data-drag-title="${escapeHtml(page.title)}" title="${escapeHtml(page.title)}">
-                    <span class="slate-nav-icon">📄</span><span class="truncate">${escapeHtml(page.title)}</span>
+                    <span class="slate-nav-icon">${snNavIcon('page')}</span><span class="truncate">${escapeHtml(page.title)}</span>
                 </button>`).join('');
             const hierarchy = buildSlateNotesNotionHierarchy(notionNavState.treeItems, notionNavState.discovered);
             const renderTreeNode = (id, depth, trail) => {
@@ -4166,10 +4340,12 @@
                 const expanded = notionTreeExpanded.has(id);
                 const expandable = known.length > 0 || status !== 'loaded';
                 const isActive = active.source === 'notion' && String(active.id) === id;
-                const icon = node.icon || (node.kind === 'database' ? '🗃️' : '📄');
+                const iconMarkup = node.icon && !['📄', '🗃️', '🗂️'].includes(node.icon)
+                    ? escapeHtml(node.icon)
+                    : snNavIcon(node.kind === 'database' ? 'database' : 'page');
                 const row = `<div class="slate-notion-tree-row ${isActive ? 'is-active-doc' : ''}" role="treeitem" aria-level="${depth + 1}" ${expandable ? `aria-expanded="${expanded}"` : ''} aria-selected="${isActive}" tabindex="-1" style="--depth:${depth}" draggable="true" data-notion-tree-node="${escapeHtml(id)}" data-notion-tree-kind="${node.kind}" data-drag-source="notion" data-drag-id="${escapeHtml(id)}" data-drag-title="${escapeHtml(node.title)}" title="${escapeHtml(node.title)}">
                         <button type="button" class="slate-notion-tree-twisty" data-notion-tree-toggle="${escapeHtml(id)}" tabindex="-1" aria-hidden="true" ${expandable ? '' : 'disabled'}>${expandable ? (expanded ? '▾' : '▸') : ''}</button>
-                        <span class="slate-nav-icon">${escapeHtml(icon)}</span><span class="truncate">${escapeHtml(node.title)}</span>
+                        <span class="slate-nav-icon">${iconMarkup}</span><span class="truncate">${escapeHtml(node.title)}</span>
                     </div>`;
                 if (!expanded) return row;
                 let body = known.map((childId) => renderTreeNode(childId, depth + 1, nextTrail)).join('');
@@ -4198,24 +4374,24 @@
                               if (!ids.length) return '';
                               const key = `${NOTION_UNPLACED_KEY}:${reason}`;
                               const open = notionTreeExpanded.has(key);
-                              return `<div class="slate-notion-tree-row is-fallback" role="treeitem" aria-level="2" aria-expanded="${open}" tabindex="-1" style="--depth:1" data-notion-tree-node="${key}" title="${escapeHtml(help)}"><button type="button" class="slate-notion-tree-twisty" data-notion-tree-toggle="${key}" tabindex="-1" aria-hidden="true">${open ? '▾' : '▸'}</button><span class="slate-nav-icon">🗂️</span><span class="truncate">${escapeHtml(label)}</span><span class="slate-nav-count-badge">${ids.length}</span></div>${open ? `<div role="group">${ids.map((id) => renderTreeNode(id, 2, new Set())).join('')}</div>` : ''}`;
+                              return `<div class="slate-notion-tree-row is-fallback" role="treeitem" aria-level="2" aria-expanded="${open}" tabindex="-1" style="--depth:1" data-notion-tree-node="${key}" title="${escapeHtml(help)}"><button type="button" class="slate-notion-tree-twisty" data-notion-tree-toggle="${key}" tabindex="-1" aria-hidden="true">${open ? '▾' : '▸'}</button><span class="slate-nav-icon">${snNavIcon('folder')}</span><span class="truncate">${escapeHtml(label)}</span><span class="slate-nav-count-badge">${ids.length}</span></div>${open ? `<div role="group">${ids.map((id) => renderTreeNode(id, 2, new Set())).join('')}</div>` : ''}`;
                           }).join('');
                           const innerMore = notionNavState.treeHasMore ? '<div class="slate-notion-nav-empty">Listing capped by Notion search; use Search for older pages.</div>' : '';
-                          return `<div class="slate-notion-tree-row is-fallback" role="treeitem" aria-level="1" aria-expanded="${overflowOpen}" tabindex="-1" style="--depth:0" data-notion-tree-node="${overflowKey}" title="Unplaced pages and listing diagnostics"><button type="button" class="slate-notion-tree-twisty" data-notion-tree-toggle="${overflowKey}" tabindex="-1" aria-hidden="true">${overflowOpen ? '▾' : '▸'}</button><span class="slate-nav-icon">🗂️</span><span class="truncate">Unplaced &amp; older pages</span><span class="slate-nav-count-badge">${total}</span></div>${overflowOpen ? `<div role="group">${inner}${innerMore}</div>` : ''}`;
+                          return `<div class="slate-notion-tree-row is-fallback" role="treeitem" aria-level="1" aria-expanded="${overflowOpen}" tabindex="-1" style="--depth:0" data-notion-tree-node="${overflowKey}" title="Unplaced pages and listing diagnostics"><button type="button" class="slate-notion-tree-twisty" data-notion-tree-toggle="${overflowKey}" tabindex="-1" aria-hidden="true">${overflowOpen ? '▾' : '▸'}</button><span class="slate-nav-icon">${snNavIcon('folder')}</span><span class="truncate">Unplaced &amp; older pages</span><span class="slate-nav-count-badge">${total}</span></div>${overflowOpen ? `<div role="group">${inner}${innerMore}</div>` : ''}`;
                       })();
             const databaseRows = notionNavState.databases.map((database) => `
                 <button type="button" class="slate-notion-nav-item" data-notion-nav-database="${escapeHtml(database.id)}" title="${escapeHtml(database.title)}">
-                    <span class="slate-nav-icon">🗃️</span><span class="truncate">${escapeHtml(database.title)}</span>
+                    <span class="slate-nav-icon">${snNavIcon('database')}</span><span class="truncate">${escapeHtml(database.title)}</span>
                 </button>`).join('');
             return `
                 <div class="slate-notion-nav-panel ${notionNavState.expanded ? 'is-expanded' : ''}">
                     <div class="slate-notion-nav-source-row" data-notion-nav-toggle>
-                        <span class="slate-nav-chevron">${notionNavState.expanded ? '▼' : '▶'}</span><span class="slate-nav-icon">📓</span><span class="truncate">Notion Workspace</span>
+                        <span class="slate-nav-chevron">${notionNavState.expanded ? '▼' : '▶'}</span><span class="slate-nav-icon">${snNavIcon('notion')}</span><span class="truncate">Notion Workspace</span>
                         <span class="slate-nav-status-badge ${sourceStatuses.notion.class}">${sourceStatuses.notion.status}</span>
-                        <button type="button" class="slate-notion-refresh-btn" data-notion-nav-refresh title="Refresh Notion">↻</button>
+                        <button type="button" class="slate-notion-refresh-btn" data-notion-bot-review title="Review Notion with Bot" aria-label="Review Notion with Bot">${snNavIcon('bot')}</button>
+                        <button type="button" class="slate-notion-refresh-btn" data-notion-nav-refresh title="Refresh Notion" aria-label="Refresh Notion">${snNavIcon('refresh')}</button>
                     </div>
                     ${notionNavState.expanded ? `<div class="slate-notion-nav-body">
-                        <div class="slate-notion-search-row" style="justify-content:flex-end;"><button type="button" data-notion-nav-refresh title="Refresh Notion tree">↻</button></div>
                         ${notionNavState.viewMode === 'pages' ? `<div class="slate-notion-nav-group ${notionNavState.pagesExpanded ? 'is-expanded' : ''}"><button type="button" class="slate-notion-nav-group-title" data-notion-pages-toggle><span>${notionNavState.pagesExpanded ? '▼' : '▶'}</span><span>${notionNavState.query ? 'RESULTS' : 'PAGES'}</span><span class="slate-nav-count-badge">${notionNavState.query ? pageMatches.length : Object.keys(hierarchy.nodes).length}</span></button>${notionNavState.pagesExpanded ? `${notionNavState.query ? `<div class="slate-notion-nav-list">${notionNavState.loading ? '<div class="slate-notion-nav-empty">Searching…</div>' : pageRows || '<div class="slate-notion-nav-empty">No pages found</div>'}${notionNavState.pagesHasMore ? '<button type="button" class="slate-notion-load-more" data-notion-nav-more>LOAD MORE</button>' : ''}</div>` : `<div class="slate-notion-tree" role="tree" aria-label="Notion workspace">${treeRows}</div>`}` : ''}</div>` : ''}
                         <div class="slate-notion-nav-group ${notionNavState.databasesExpanded ? 'is-expanded' : ''}"><button type="button" class="slate-notion-nav-group-title" data-notion-databases-toggle><span>${notionNavState.databasesExpanded ? '▼' : '▶'}</span><span>DATABASES</span><span class="slate-nav-count-badge">${notionNavState.databases.length}</span></button>${notionNavState.databasesExpanded ? `<div class="slate-notion-nav-list">${notionNavState.databasesLoading ? '<div class="slate-notion-nav-empty">Loading databases…</div>' : databaseRows || '<div class="slate-notion-nav-empty">No databases found</div>'}${notionNavState.databasesHasMore ? '<button type="button" class="slate-notion-load-more" data-notion-db-more>LOAD MORE</button>' : ''}</div>` : ''}</div>
                         ${notionNavState.error ? `<div class="slate-notion-nav-error">${escapeHtml(notionNavState.error)}</div>` : ''}
@@ -4254,6 +4430,7 @@
             } catch (e) { sourceStatuses.notion = { status: 'OFFLINE', class: 'status-unavailable' }; }
 
             renderSourceRows();
+            doc.__slateNotesPushStatusBar?.();
         }
 
         function getPresetItems() {
@@ -4308,10 +4485,10 @@
                 </div>
 
                 <div class="slate-nav-search-bar">
-                    <button type="button" class="slate-nav-compact-btn" id="btn-slate-nav-new-note" title="Create a new note" aria-label="Create a new note">＋</button>
-                    <span class="slate-nav-search-icon">🔍</span>
+                    <button type="button" class="slate-nav-compact-btn" id="btn-slate-nav-new-note" title="Create a new note" aria-label="Create a new note">${snNavIcon('plus')}</button>
+                    <span class="slate-nav-search-icon">${snNavIcon('search')}</span>
                     <input type="text" class="slate-nav-search-input" id="slate-nav-search-input" placeholder="Search documents…" value="${escapeHtml(searchQuery)}" />
-                    <button type="button" class="slate-nav-search-clear" id="btn-slate-nav-search-clear" style="display: ${searchQuery ? 'block' : 'none'};">✕</button>
+                    <button type="button" class="slate-nav-search-clear" id="btn-slate-nav-search-clear" style="display: ${searchQuery ? 'block' : 'none'};">${snNavIcon('close')}</button>
                 </div>
             </div>
             <div class="slate-nav-tree" id="slate-nav-tree-body"></div>
@@ -4463,15 +4640,15 @@
 
             menu.innerHTML = `
                 <div style="font-weight:700;color:var(--sn-text,#F2F2F3);font-size: 11px;padding:4px 8px;border-bottom:1px solid var(--sn-divider,rgba(255,255,255,0.08));">Create Story Item</div>
-                <div class="slate-nav-menu-item" data-create-type="story"> New Story</div>
-                <div class="slate-nav-menu-item" data-create-type="chapter"> New Chapter</div>
-                <div class="slate-nav-menu-item" data-create-type="scene"> New Scene</div>
-                <div class="slate-nav-menu-item" data-create-type="character"> New Character</div>
-                <div class="slate-nav-menu-item" data-create-type="location"> New Location</div>
-                <div class="slate-nav-menu-item" data-create-type="worldbuilding"> New Worldbuilding</div>
-                <div class="slate-nav-menu-item" data-create-type="timeline-event">New Timeline Event</div>
-                <div class="slate-nav-menu-item" data-create-type="theme"> New Theme</div>
-                <div class="slate-nav-menu-item" data-create-type="research"> New Research Note</div>
+                <div class="slate-nav-menu-item" data-create-type="story">${snNavIcon('story')} New Story</div>
+                <div class="slate-nav-menu-item" data-create-type="chapter">${snNavIcon('chapter')} New Chapter</div>
+                <div class="slate-nav-menu-item" data-create-type="scene">${snNavIcon('scene')} New Scene</div>
+                <div class="slate-nav-menu-item" data-create-type="character">${snNavIcon('character')} New Character</div>
+                <div class="slate-nav-menu-item" data-create-type="location">${snNavIcon('location')} New Location</div>
+                <div class="slate-nav-menu-item" data-create-type="worldbuilding">${snNavIcon('world')} New Worldbuilding</div>
+                <div class="slate-nav-menu-item" data-create-type="timeline-event">${snNavIcon('timeline')} New Timeline Event</div>
+                <div class="slate-nav-menu-item" data-create-type="theme">${snNavIcon('theme')} New Theme</div>
+                <div class="slate-nav-menu-item" data-create-type="research">${snNavIcon('research')} New Research Note</div>
             `;
 
             menu.addEventListener('click', (e) => {
@@ -4869,28 +5046,28 @@
                 <div class="slate-conflict-dialog">
                     <div class="slate-conflict-header">
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-size:16px;">⚠️</span>
-                            <span style="font-weight:800;color:#f87171;font-size:13px;letter-spacing:0.4px;">CONFLICT DETECTED — REMOTE DOCUMENT CHANGED</span>
+                            <span style="display:inline-flex;color:#f87171;">${snNavIcon('warning')}</span>
+                            <span style="font-weight:700;color:#f87171;font-size:12px;letter-spacing:0.3px;">Conflict Detected — Remote Document Changed</span>
                         </div>
-                        <button type="button" class="slate-sidebar-toggle-btn" id="btn-conflict-cancel" style="background:transparent;border:none;color:#A1A1A6;cursor:pointer;font-size:14px;">✕</button>
+                        <button type="button" class="slate-sidebar-toggle-btn" id="btn-conflict-cancel" style="background:transparent;border:none;color:#A1A1A6;cursor:pointer;display:inline-flex;align-items:center;" aria-label="Close conflict dialog">${snNavIcon('close')}</button>
                     </div>
                     <div class="slate-conflict-body">
                         <p style="margin-bottom:8px;color:#E3E3E7;">
                             The external document <strong>${escapeHtml(conflictInfo.externalId)}</strong> was modified outside of Slate Notes since it was opened.
                         </p>
                         
-                        <div style="display:flex;gap:8px;margin-bottom:12px;">
+                        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
                             <button type="button" class="slate-proposal-btn" id="btn-conflict-compare" style="background:rgba(255,144,56,0.16);border-color:rgba(255,144,56,0.38);color:#FF9038;">
-                                🔍 Compare Diff
+                                Compare Diff
                             </button>
-                            <button type="button" class="slate-proposal-btn" id="btn-conflict-keep-local" style="background:rgba(245,158,11,0.2);border-color:rgba(245,158,11,0.4);color:#fbbf24;">
-                                💾 Keep Local
+                            <button type="button" class="slate-proposal-btn" id="btn-conflict-keep-local" style="background:rgba(245,158,11,0.16);border-color:rgba(245,158,11,0.35);color:#fbbf24;">
+                                Keep Local
                             </button>
-                            <button type="button" class="slate-proposal-btn" id="btn-conflict-keep-remote" style="background:rgba(160,160,160,0.16);border-color:rgba(255,255,255,0.15);color:#F2F2F3;">
-                                🔄 Reload Remote
+                            <button type="button" class="slate-proposal-btn" id="btn-conflict-keep-remote" style="background:rgba(160,160,160,0.14);border-color:rgba(255,255,255,0.14);color:#F2F2F3;">
+                                Reload Remote
                             </button>
-                            <button type="button" class="slate-proposal-btn" id="btn-conflict-save-copy" style="background:rgba(34,197,94,0.2);border-color:rgba(34,197,94,0.4);color:#4ade80;">
-                                📋 Save as Copy
+                            <button type="button" class="slate-proposal-btn" id="btn-conflict-save-copy" style="background:rgba(34,197,94,0.16);border-color:rgba(34,197,94,0.35);color:#4ade80;">
+                                Save as Copy
                             </button>
                         </div>
 
@@ -4969,7 +5146,10 @@
                     <div class="slate-story-canvas-view">
                         <div class="slate-story-canvas-header">
                             <div class="slate-story-canvas-title">Story Vault Dashboard</div>
-                            <button type="button" class="slate-proposal-btn" id="btn-dash-create-scene">+ New Scene</button>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <button type="button" class="slate-proposal-btn" id="btn-dash-run-story-bot" style="display:inline-flex;align-items:center;gap:5px;" title="Open Story Assistant in Bot Center">${snNavIcon('bot')} Story Bot</button>
+                                <button type="button" class="slate-proposal-btn" id="btn-dash-create-scene">+ New Scene</button>
+                            </div>
                         </div>
 
                         <div class="slate-story-stat-grid">
@@ -5000,12 +5180,12 @@
                         </div>
 
                         ${unlinkedScenes.length > 0 ? `
-                            <div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:6px;padding:12px;margin-bottom:20px;">
-                                <div style="font-weight:700;color:#fbbf24;font-size:12px;margin-bottom:6px;">⚠️ Unlinked Scenes (${unlinkedScenes.length})</div>
-                                <div style="font-size:11px;color:#fde68a;">The following scenes have no parent chapter assigned:</div>
+                            <div style="background:rgba(255,144,56,0.09);border:1px solid rgba(255,144,56,0.28);border-radius:8px;padding:12px;margin-bottom:20px;">
+                                <div style="display:flex;align-items:center;gap:6px;font-weight:700;color:#FF9038;font-size:12px;margin-bottom:6px;">${snNavIcon('warning')} <span>Unlinked Scenes (${unlinkedScenes.length})</span></div>
+                                <div style="font-size:11px;color:#A1A1A6;">The following scenes have no parent chapter assigned:</div>
                                 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
                                     ${unlinkedScenes.map(s => `
-                                        <button type="button" class="slate-story-view-btn" data-open-doc="${s.id}">🎬 ${escapeHtml(s.title)}</button>
+                                        <button type="button" class="slate-story-view-btn" data-open-doc="${s.id}">${snNavIcon('scene')} <span>${escapeHtml(s.title)}</span></button>
                                     `).join('')}
                                 </div>
                             </div>
@@ -5035,7 +5215,7 @@
 
                         <!-- Story Overview -->
                         <div style="margin-bottom:24px;">
-                            <div style="font-weight:800;color:#fbbf24;font-size:14px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">1. Core Premise &amp; Overview</div>
+                            <div style="font-weight:700;color:#FF9038;font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">1. Core Premise &amp; Overview</div>
                             ${storyNotes.filter(n => n.type === 'story').map(s => `
                                 <div class="slate-story-card" data-open-doc="${s.id}" style="margin-bottom:8px;">
                                     <div class="slate-story-card-title">${escapeHtml(s.title)}</div>
@@ -5046,12 +5226,12 @@
 
                         <!-- Cast of Characters -->
                         <div style="margin-bottom:24px;">
-                            <div style="font-weight:800;color:#f472b6;font-size:14px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">2. Cast of Characters (${characters.length})</div>
+                            <div style="font-weight:700;color:#FF9038;font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">2. Cast of Characters (${characters.length})</div>
                             <div class="slate-story-index-grid">
                                 ${characters.map(c => `
                                     <div class="slate-story-card" data-open-doc="${c.id}">
                                         <div style="display:flex;align-items:center;justify-content:space-between;">
-                                            <span style="font-size: 11px;font-weight:700;color:#f472b6;">${escapeHtml(c.storyMetadata?.role || 'Character')}</span>
+                                            <span style="font-size: 11px;font-weight:700;color:#FF9038;">${escapeHtml(c.storyMetadata?.role || 'Character')}</span>
                                             <span style="font-size: 11px;color:#A1A1A6;">${(c.relationships?.sceneIds || []).length} scenes</span>
                                         </div>
                                         <div class="slate-story-card-title">${escapeHtml(c.title)}</div>
@@ -5063,11 +5243,11 @@
 
                         <!-- Locations -->
                         <div style="margin-bottom:24px;">
-                            <div style="font-weight:800;color:#fbbf24;font-size:14px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">3. Key Locations (${locations.length})</div>
+                            <div style="font-weight:700;color:#FF9038;font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">3. Key Locations (${locations.length})</div>
                             <div class="slate-story-index-grid">
                                 ${locations.map(l => `
                                     <div class="slate-story-card" data-open-doc="${l.id}">
-                                        <div style="font-size: 11px;font-weight:700;color:#fbbf24;">${escapeHtml(l.storyMetadata?.locationType || 'Location')}</div>
+                                        <div style="font-size: 11px;font-weight:700;color:#A1A1A6;">${escapeHtml(l.storyMetadata?.locationType || 'Location')}</div>
                                         <div class="slate-story-card-title">${escapeHtml(l.title)}</div>
                                         <div class="slate-story-card-meta">Parent: ${escapeHtml(l.storyMetadata?.parentLocation || 'Root')}</div>
                                     </div>
@@ -5077,7 +5257,7 @@
 
                         <!-- World Rules -->
                         <div style="margin-bottom:24px;">
-                            <div style="font-weight:800;color:#a78bfa;font-size:14px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">4. World Rules &amp; Lore (${worldbuilding.length})</div>
+                            <div style="font-weight:700;color:#FF9038;font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">4. World Rules &amp; Lore (${worldbuilding.length})</div>
                             <div class="slate-story-index-grid">
                                 ${worldbuilding.map(w => `
                                     <div class="slate-story-card" data-open-doc="${w.id}">
@@ -5122,7 +5302,7 @@
                                         <span class="story-status-pill status-${(c.storyMetadata?.status || 'active').toLowerCase()}">${c.storyMetadata?.status || 'Active'}</span>
                                     </div>
                                     <div class="slate-story-card-title">${escapeHtml(c.title)}</div>
-                                    <div style="font-size:11px;color:#f472b6;font-weight:600;">${escapeHtml(c.storyMetadata?.role || 'Role')}</div>
+                                    <div style="font-size:11px;color:#FF9038;font-weight:600;">${escapeHtml(c.storyMetadata?.role || 'Role')}</div>
                                     <div class="slate-story-card-meta">${escapeHtml(c.storyMetadata?.summary || 'No bio recorded.')}</div>
                                 </div>
                             `).join('')}
@@ -5161,6 +5341,12 @@
                 }
 
                 if (e.target.closest('#btn-dash-create-scene')) createNewStoryNote('scene');
+                if (e.target.closest('#btn-dash-run-story-bot')) {
+                    const win = doc.defaultView || window;
+                    win.dispatchEvent(new CustomEvent('slate-notes:open-bot-center', {
+                        detail: { tab: 'overview', botId: 'bot-story-assistant', workspace: STORY_WORKSPACE_NAME }
+                    }));
+                }
                 if (e.target.closest('#btn-create-timeline-event')) createNewStoryNote('timeline-event');
                 if (e.target.closest('#btn-create-char-item')) createNewStoryNote('character');
                 if (e.target.closest('#btn-create-loc-item')) createNewStoryNote('location');
@@ -5185,31 +5371,24 @@
          * Vault tree, which now reuses the Notion-first Navigator shell. */
 
         function renderStoryNoteItem(note) {
-            const isStoryItem = note.workspace === STORY_WORKSPACE_NAME || (note.type && note.type !== 'general-note');
-            const typeIcon = {
-                story: '📖',
-                chapter: '📑',
-                scene: '🎬',
-                character: '👤',
-                location: '📍',
-                worldbuilding: '🌐',
-                'timeline-event': '⏳',
-                theme: '💡',
-                research: '🔬',
-                'general-note': '📝'
-            }[note.type || 'general-note'] || '📝';
-
-            const status = note.storyMetadata?.status;
-            const statusPill = status ? `<span class="story-status-pill status-${status.toLowerCase()}">${escapeHtml(status)}</span>` : '';
-            const typeBadge = note.type && note.type !== 'general-note' ? `<span class="slate-nav-story-badge type-${note.type}">${note.type}</span>` : '';
+            const typeIconKey = {
+                story: 'story',
+                chapter: 'chapter',
+                scene: 'scene',
+                character: 'character',
+                location: 'location',
+                worldbuilding: 'world',
+                'timeline-event': 'timeline',
+                theme: 'theme',
+                research: 'research',
+                'general-note': 'note'
+            }[note.type || 'general-note'] || 'note';
 
             return `
                 <div class="slate-nav-item ${note.id === activeDocId ? 'is-active-doc' : ''}" data-id="${note.id}" data-is-local="true" title="${escapeHtml(note.title)}">
-                    <span class="slate-nav-icon">${typeIcon}</span>
+                    <span class="slate-nav-icon">${snNavIcon(typeIconKey)}</span>
                     <span class="truncate" style="flex:1;">${escapeHtml(note.title)}</span>
-                    ${typeBadge}
-                    ${statusPill}
-                    <button type="button" class="slate-nav-item-action-btn" data-action="delete-note" data-id="${note.id}" title="Delete Note">✕</button>
+                    <button type="button" class="slate-nav-item-action-btn" data-action="delete-note" data-id="${note.id}" title="Delete Note" aria-label="Delete Note">${snNavIcon('close')}</button>
                 </div>
             `;
         }
@@ -5400,13 +5579,13 @@
                         const item = resolveNavigationIdentity(identity);
                         if (!item) return '';
                         const title = item.title || item.id || identity;
-                        return `<div class="slate-nav-item slate-nav-navigation-item" data-navigation-identity="${escapeHtml(identity)}" title="${escapeHtml(title)}"><span class="slate-nav-icon">${(navSnapshot.pinned || []).includes(identity) ? '★' : '↗'}</span><span class="truncate" style="flex:1;">${escapeHtml(title)}</span><button type="button" class="slate-nav-item-action-btn" data-navigation-other="${escapeHtml(identity)}" title="Open in Other Pane">⇄</button></div>`;
+                        return `<div class="slate-nav-item slate-nav-navigation-item" data-navigation-identity="${escapeHtml(identity)}" title="${escapeHtml(title)}"><span class="slate-nav-icon">${(navSnapshot.pinned || []).includes(identity) ? snNavIcon('star') : snNavIcon('page')}</span><span class="truncate" style="flex:1;">${escapeHtml(title)}</span><button type="button" class="slate-nav-item-action-btn" data-navigation-other="${escapeHtml(identity)}" title="Open in Other Pane" aria-label="Open in Other Pane">${snNavIcon('swap')}</button></div>`;
                     }).filter(Boolean).slice(0, 8).join('');
                     return rows || `<div class="slate-nav-empty">${escapeHtml(emptyLabel)}</div>`;
                 };
                 /* R4.6: favorites and recent — compact, collapsible, persistent. */
                 const favoriteIdentities = [...(navSnapshot.pinned || []), ...activeNotes.filter((note) => note.favorite && (note.source === 'local' || !note.source)).map((note) => `local:${note.id}`)];
-                const favoritesSection = `<div class="slate-nav-section slate-nav-navigation-section ${expandedNodes['section-favorites'] === false ? 'is-collapsed' : ''}" data-section-id="section-favorites"><div class="slate-nav-section-header"><div class="slate-nav-section-title"><span class="slate-nav-chevron">▼</span><span>Favorites</span></div></div><div class="slate-nav-section-body">${renderNavigationRows(favoriteIdentities, 'Pin a tab (★) or favorite a note to keep it here')}</div></div>`;
+                const favoritesSection = `<div class="slate-nav-section slate-nav-navigation-section ${expandedNodes['section-favorites'] === false ? 'is-collapsed' : ''}" data-section-id="section-favorites"><div class="slate-nav-section-header"><div class="slate-nav-section-title"><span class="slate-nav-chevron">▼</span><span>Favorites</span></div></div><div class="slate-nav-section-body">${renderNavigationRows(favoriteIdentities, 'Pin a tab or favorite a note to keep it here')}</div></div>`;
                 const recentSection = `<div class="slate-nav-section slate-nav-navigation-section ${expandedNodes['section-recent'] === false ? 'is-collapsed' : ''}" data-section-id="section-recent"><div class="slate-nav-section-header"><div class="slate-nav-section-title"><span class="slate-nav-chevron">▼</span><span>Recent</span></div></div><div class="slate-nav-section-body">${renderNavigationRows(navSnapshot.recent, 'No recently opened pages')}</div></div>`;
 
                 /* R4.8: secondary providers sit below the primary Notion tree
@@ -5417,10 +5596,10 @@
                  * listing merely to fill the tree. Connection setup lives in
                  * unified Settings. */
                 const externalDocsFor = (source) => (doc.__slateNotesPhase9?.getTabs?.() || []).filter((tab) => tab.source === source && tab.id);
-                const externalRow = (tab) => `<div class="slate-nav-item" data-external-identity="${escapeHtml(`${tab.source}:${tab.id}`)}" title="${escapeHtml(tab.title || tab.id)}"><span class="slate-nav-icon">${tab.source === 'obsidian' ? '🔮' : '📁'}</span><span class="truncate">${escapeHtml(tab.title || tab.id)}</span></div>`;
+                const externalRow = (tab) => `<div class="slate-nav-item" data-external-identity="${escapeHtml(`${tab.source}:${tab.id}`)}" title="${escapeHtml(tab.title || tab.id)}"><span class="slate-nav-icon">${snNavIcon(tab.source === 'obsidian' ? 'obsidian' : 'drive')}</span><span class="truncate">${escapeHtml(tab.title || tab.id)}</span></div>`;
                 const sourceTree = (key, icon, label, status, rowsMarkup, emptyHint, sourceKey) => {
                     const collapsed = expandedNodes[key] === false;
-                    const searchBtn = `<button type="button" class="slate-nav-item-action-btn" data-source-search="${sourceKey}" title="Search ${escapeHtml(label)}" aria-label="Search ${escapeHtml(label)}">⌕</button>`;
+                    const searchBtn = `<button type="button" class="slate-nav-item-action-btn" data-source-search="${sourceKey}" title="Search ${escapeHtml(label)}" aria-label="Search ${escapeHtml(label)}">${snNavIcon('search')}</button>`;
                     return `<div class="slate-nav-section slate-nav-source-tree ${collapsed ? 'is-collapsed' : ''}" data-section-id="${key}">
                         <div class="slate-nav-section-header"><div class="slate-nav-section-title"><span class="slate-nav-chevron">▼</span><span class="slate-nav-icon">${icon}</span><span>${escapeHtml(label)}</span></div>${searchBtn}<span class="slate-nav-status-badge ${status.class}">${escapeHtml(status.status)}</span></div>
                         <div class="slate-nav-section-body">${rowsMarkup || `<div class="slate-nav-empty">${escapeHtml(emptyHint)}</div>`}</div>
@@ -5428,14 +5607,14 @@
                 };
                 const localDocs = activeNotes.filter((note) => note.source === 'local' || !note.source);
                 const sourcesSection = `
-                    ${sourceTree('section-local', '📝', 'Slate Local Documents', sourceStatuses.slate, localDocs.map((note) => renderStoryNoteItem(note)).join(''), localDocs.length ? '' : 'No local documents yet. Use ＋ to create one.', 'local')}
-                    ${sourceTree('section-obsidian', '🔮', 'Obsidian Vault', sourceStatuses.obsidian, externalDocsFor('obsidian').map(externalRow).join(''), sourceStatuses.obsidian.status === 'CONNECTED' ? 'Open an Obsidian note (via Search) to see it here.' : 'Not connected — set up in Settings.', 'obsidian')}
-                    ${sourceTree('section-google', '📁', 'Google Drive', sourceStatuses.google, externalDocsFor('google').map(externalRow).join(''), sourceStatuses.google.status === 'CONNECTED' ? 'Open a Google Doc (via Search) to see it here.' : 'Not connected — set up in Settings.', 'google')}
+                    ${sourceTree('section-local', snNavIcon('note'), 'Slate Local Documents', sourceStatuses.slate, localDocs.map((note) => renderStoryNoteItem(note)).join(''), localDocs.length ? '' : 'No local documents yet. Use + to create one.', 'local')}
+                    ${sourceTree('section-obsidian', snNavIcon('obsidian'), 'Obsidian Vault', sourceStatuses.obsidian, externalDocsFor('obsidian').map(externalRow).join(''), sourceStatuses.obsidian.status === 'CONNECTED' ? 'Open an Obsidian note (via Search) to see it here.' : 'Not connected — set up in Settings.', 'obsidian')}
+                    ${sourceTree('section-google', snNavIcon('drive'), 'Google Drive', sourceStatuses.google, externalDocsFor('google').map(externalRow).join(''), sourceStatuses.google.status === 'CONNECTED' ? 'Open a Google Doc (via Search) to see it here.' : 'Not connected — set up in Settings.', 'google')}
                 `;
                 /* Legacy fallback: registry documents are only listable here
                  * when the Notion connection cannot provide the tree. */
                 const presetFallback = (!sourceStatuses.notion || sourceStatuses.notion.status !== 'CONNECTED') && presetItems.length
-                    ? sourceTree('section-preset', '📄', 'Registry documents', sourceStatuses.slate, presetItems.map((note) => renderStoryNoteItem(note)).join(''), '', 'local')
+                    ? sourceTree('section-preset', snNavIcon('page'), 'Registry documents', sourceStatuses.slate, presetItems.map((note) => renderStoryNoteItem(note)).join(''), '', 'local')
                     : '';
 
                 treeBody.innerHTML = `
@@ -5445,7 +5624,7 @@
                     ${recentSection}
                     ${sourcesSection}
                     ${presetFallback}
-                    <button type="button" class="slate-nav-settings-row" data-nav-open-settings><span class="slate-nav-icon">⚙️</span><span>Settings</span></button>
+                    <button type="button" class="slate-nav-settings-row" data-nav-open-settings><span class="slate-nav-icon">${snNavIcon('settings')}</span><span>Settings</span></button>
                 `;
             }
             treeBody.classList.add('is-continuous');
@@ -5506,7 +5685,7 @@
             const notionPanel = treeBody.querySelector('.slate-notion-nav-panel');
             if (notionPanel) {
                 notionPanel.querySelector('[data-notion-nav-toggle]')?.addEventListener('click', (event) => {
-                    if (event.target.closest('[data-notion-nav-refresh]')) return;
+                    if (event.target.closest('[data-notion-nav-refresh]') || event.target.closest('[data-notion-bot-review]')) return;
                     notionNavState.expanded = !notionNavState.expanded;
                     expandedNodes['notion-workspace'] = notionNavState.expanded;
                     saveNavExpandedState(expandedNodes);
@@ -5517,6 +5696,13 @@
                     }
                     if (notionNavState.expanded && !notionNavState.treeLoaded && !notionNavState.treeLoading) loadNotionTree();
                 });
+                notionPanel.querySelectorAll('[data-notion-bot-review]').forEach((button) => button.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const win = doc.defaultView || window;
+                    win.dispatchEvent(new CustomEvent('slate-notes:open-bot-center', {
+                        detail: { tab: 'overview', botId: 'bot-notion-manager', documentSource: 'notion' }
+                    }));
+                }));
                 notionPanel.querySelectorAll('[data-notion-nav-refresh]').forEach((button) => button.addEventListener('click', (event) => {
                     event.stopPropagation();
                     notionNavState.expanded = true;
@@ -5788,6 +5974,7 @@
                     <div class="slate-nav-menu-item" data-gctx="color">Change color…</div>
                     <div class="slate-nav-menu-item" data-gctx="subgroup">New subgroup</div>
                     <div class="slate-nav-menu-item" data-gctx="pin">${group.pinned ? 'Unpin' : 'Pin to top'}</div>
+                    <div class="slate-nav-menu-item" data-gctx="run-bot">Organize with Bot…</div>
                     <div class="slate-nav-menu-divider"></div>
                     <div class="slate-nav-menu-item danger" data-gctx="delete">Delete group</div>
                 `;
@@ -5800,6 +5987,12 @@
                     else if (action === 'icon' || action === 'color') openGroupEditPopover(groupId, { target: doc.querySelector(`[data-group-id="${groupId}"]`) });
                     else if (action === 'subgroup') { groupsCollapsed.delete(groupId); saveGroupsCollapsed(); try { const r = SlateNotesCustomGroups.createGroup(groupsRecord, { name: 'New subgroup', parentId: groupId }); editingGroupId = r.group.id; commitGroups(r.record, 'Subgroup created.'); } catch (error) { groupsNotice = error.message; renderTree(); } }
                     else if (action === 'pin') groupAction((record) => SlateNotesCustomGroups.updateGroup(record, groupId, { pinned: !group.pinned }));
+                    else if (action === 'run-bot') {
+                        const win = doc.defaultView || window;
+                        win.dispatchEvent(new CustomEvent('slate-notes:open-bot-center', {
+                            detail: { tab: 'workflows', botId: 'bot-data-organizer', documentTitle: `Group: ${group.name}`, documentSource: 'local' }
+                        }));
+                    }
                     else if (action === 'delete') deleteGroupWithConfirm(groupId);
                 });
                 doc.body.appendChild(menu);
@@ -5814,6 +6007,8 @@
                 menu.style.left = String(Math.min(x, doc.defaultView.innerWidth - 190)) + 'px';
                 menu.style.top = String(Math.min(y, doc.defaultView.innerHeight - 240)) + 'px';
                 menu.innerHTML = [
+                    '<div class="slate-nav-menu-item" data-gctx="run-bot">Organize with Bot…</div>',
+                    '<div class="slate-nav-menu-divider"></div>',
                     '<div class="slate-nav-menu-item" data-gctx="export">Export groups (JSON)</div>',
                     '<div class="slate-nav-menu-item" data-gctx="import">Import groups…</div>',
                     '<div class="slate-nav-menu-item" data-gctx="expand-all">Expand all</div>',
@@ -5824,7 +6019,13 @@
                     if (!item) return;
                     const action = item.dataset.gctx;
                     hideContextMenu();
-                    if (action === 'export') downloadGroupsExport();
+                    if (action === 'run-bot') {
+                        const win = doc.defaultView || window;
+                        win.dispatchEvent(new CustomEvent('slate-notes:open-bot-center', {
+                            detail: { tab: 'workflows', botId: 'bot-data-organizer', documentTitle: 'Custom Groups', documentSource: 'local' }
+                        }));
+                    }
+                    else if (action === 'export') downloadGroupsExport();
                     else if (action === 'import') importGroupsFromFile();
                     else if (action === 'expand-all') { groupsRecord.groups.forEach((g) => groupsCollapsed.delete(g.id)); saveGroupsCollapsed(); renderTree(); }
                     else if (action === 'collapse-all') { groupsRecord.groups.forEach((g) => groupsCollapsed.add(g.id)); saveGroupsCollapsed(); renderTree(); }
@@ -6018,13 +6219,12 @@
         function renderStoryNoteItem(n) {
             const isLocal = n.source === 'local' || !n.source;
             const isStory = n.workspace === STORY_WORKSPACE_NAME || (n.type && n.type !== 'general-note');
-            const typeBadge = isStory && n.type ? `<span class="slate-nav-story-badge story-type-${n.type}">${n.type}</span>` : '';
             const statusBadge = isStory && n.status ? `<span class="story-status-pill status-${n.status.toLowerCase()}">${n.status}</span>` : '';
+            const typeIconKey = n.pinned ? 'pin' : (n.favorite ? 'star' : (n.type === 'story' ? 'story' : n.type === 'chapter' ? 'chapter' : n.type === 'scene' ? 'scene' : n.type === 'character' ? 'character' : n.type === 'location' ? 'location' : n.type === 'worldbuilding' ? 'world' : n.type === 'timeline-event' ? 'timeline' : n.type === 'theme' ? 'theme' : n.type === 'research' ? 'research' : 'note'));
 
             return `
-                <div class="slate-nav-item note-item ${n.id === activeDocId ? 'is-active-doc is-selected' : ''}" data-id="${n.id}" data-is-local="${isLocal}">
-                    <span class="slate-nav-icon">${n.pinned ? '📌' : (n.favorite ? '⭐' : '📄')}</span>
-                    ${typeBadge}
+                <div class="slate-nav-item note-item ${n.id === activeDocId ? 'is-active-doc is-selected' : ''}" data-id="${n.id}" data-is-local="${isLocal}" title="${escapeHtml(n.title)}${n.type ? ` (${escapeHtml(n.type)})` : ''}">
+                    <span class="slate-nav-icon">${snNavIcon(typeIconKey)}</span>
                     <span class="truncate" style="flex:1;">${escapeHtml(n.title)}</span>
                     ${statusBadge}
                     <span class="slate-nav-dirty-dot" data-dirty-id="${n.id}" style="display:none;"></span>
@@ -6047,6 +6247,7 @@
                 <div class="slate-nav-menu-item" data-menu="favorite"> Toggle Favorite</div>
                 <div class="slate-nav-menu-item" data-menu="pin"> Toggle Pin</div>
                 <div class="slate-nav-menu-item" data-menu="duplicate"> Duplicate Note</div>
+                <div class="slate-nav-menu-item" data-menu="run-bot"> Run Bot…</div>
                 <div class="slate-nav-menu-divider"></div>
                 <div class="slate-nav-menu-item" data-menu="rename"> Rename Note</div>
                 <div class="slate-nav-menu-item danger" data-menu="trash"> Move to Trash</div>
@@ -6070,6 +6271,23 @@
                     togglePinNote(docId);
                 } else if (action === 'duplicate') {
                     duplicateLocalNote(docId);
+                } else if (action === 'run-bot') {
+                    const target = localNotes.find(n => n.id === docId) || getPresetItems().find(n => n.id === docId) || note;
+                    const win = doc.defaultView || window;
+                    const suggestedBotId = target?.source === 'notion'
+                        ? 'bot-notion-manager'
+                        : (target?.workspace === STORY_WORKSPACE_NAME ? 'bot-story-assistant' : 'bot-document-editor');
+                    win.dispatchEvent(new CustomEvent('slate-notes:open-bot-center', {
+                        detail: {
+                            tab: 'overview',
+                            botId: suggestedBotId,
+                            documentId: docId,
+                            documentTitle: target?.title || 'Note',
+                            documentSource: isLocal ? 'local' : (target?.source || 'notion'),
+                            documentContent: target?.content || target?.markdown || '',
+                            workspace: target?.workspace || currentWorkspace,
+                        }
+                    }));
                 } else if (action === 'rename') {
                     promptRenameNote(docId);
                 } else if (action === 'trash') {
@@ -6920,7 +7138,7 @@
                     renderAiChat(session, noteData.id);
                 } else {
                     assistantMsg.role = 'error';
-                    assistantMsg.content = `⚠️ AI Provider Error: ${err.message || 'Service unavailable'}. Please verify Slate AI Gateway is online.`;
+                    assistantMsg.content = `AI Provider Error: ${err.message || 'Service unavailable'}. Please verify Slate AI Gateway is online.`;
                     assistantMsg.isStreaming = false;
                     session.isGenerating = false;
                     if (typeof persistAiSessions === 'function') persistAiSessions();
@@ -6962,7 +7180,7 @@
                         <div>${escapeHtml(m.content)}</div>
                         <div style="font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 3px; display: flex; justify-content: space-between;">
                             <span>${new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                            ${m.contextSnapshot ? `<button type="button" class="slate-ai-view-ctx-btn" data-view-ctx="${idx}">[ 🌐 Context ]</button>` : ''}
+                            ${m.contextSnapshot ? `<button type="button" class="slate-ai-view-ctx-btn" data-view-ctx="${idx}">[ Context ]</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -6988,33 +7206,46 @@
                     if (prop.action.startsWith('extract-')) {
                         const entityType = prop.action.replace('extract-', '');
                         propContainer.innerHTML = `
-                            <div class="slate-entity-prop-card">
-                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                                    <span style="font-weight:700;color:#fbbf24;text-transform:uppercase;">✨ Extracted ${entityType}</span>
+                            <div class="slate-entity-prop-card sn-ai-diff-card">
+                                <div class="sn-ai-diff-header">
+                                    <span>Extracted ${escapeHtml(entityType)}</span>
                                     <span class="slate-proposal-badge">PROPOSAL</span>
                                 </div>
-                                <div class="slate-proposal-preview">${escapeHtml(prop.generatedContent)}</div>
-                                <div class="slate-proposal-actions" style="margin-top:6px;">
-                                    <button type="button" class="slate-proposal-btn btn-apply" data-create-entity="${entityType}">+ CREATE ${entityType.toUpperCase()} NOTE</button>
+                                <div class="slate-proposal-preview" style="margin:8px;">${escapeHtml(prop.generatedContent)}</div>
+                                <div class="slate-proposal-actions" style="padding:0 8px 8px;">
+                                    <button type="button" class="slate-proposal-btn btn-apply" data-create-entity="${entityType}">+ Create ${entityType}</button>
                                     <button type="button" class="slate-proposal-btn" data-proposal-action="discard">Dismiss</button>
                                 </div>
                             </div>
                         `;
                     } else {
+                        const surfaceNow = activePaneSurface || resolveSlateNotesEditorTarget(doc);
+                        const selObj = doc.defaultView?.getSelection?.();
+                        const selText = (prop.action === 'replace' && selObj && !selObj.isCollapsed) ? String(selObj.toString() || '').trim() : '';
+                        const beforeText = selText || String(surfaceNow?.innerText || '').trim().slice(-240);
+                        const diffRows = prop.action === 'replace'
+                            ? computeTextDiff(beforeText, prop.generatedContent)
+                            : String(prop.generatedContent || '').split('\n').map(line => ({ type: 'added', text: `+ ${line}` }));
+                        const diffMarkup = diffRows.slice(0, 28).map((row) => {
+                            const cls = row.type === 'added' ? 'sn-diff-line-add' : row.type === 'removed' ? 'sn-diff-line-del' : 'sn-diff-line-eq';
+                            const glyph = row.type === 'added' ? '+' : row.type === 'removed' ? '-' : ' ';
+                            const text = row.text.replace(/^[+\- ] /, '');
+                            return `<div class="sn-diff-line ${cls}"><span class="sn-diff-gutter">${glyph}</span><span>${escapeHtml(text || ' ')}</span></div>`;
+                        }).join('');
                         propContainer.innerHTML = `
-                            <div class="slate-ai-proposal">
-                                <div class="slate-proposal-header">
-                                    <span style="font-weight:700;color:#fbbf24;">⚡ AI Proposal</span>
+                            <div class="slate-ai-proposal sn-ai-diff-card">
+                                <div class="sn-ai-diff-header">
+                                    <span>${snNavIcon('sparkle')} Proposed Edit</span>
                                     <span class="slate-proposal-badge">${escapeHtml(prop.action)}</span>
                                 </div>
-                                <div class="slate-proposal-preview">${escapeHtml(prop.generatedContent)}</div>
-                                <div class="slate-proposal-actions">
+                                <div class="sn-ai-diff-body">${diffMarkup}</div>
+                                <div class="slate-proposal-actions" style="padding:8px;border-top:1px solid rgba(255,255,255,0.06);">
                                     <button type="button" class="slate-proposal-btn btn-apply" data-proposal-action="apply">
-                                        ${prop.action === 'replace' ? '✓ Replace Selection' : (prop.action === 'new-note' ? '✓ Create New Note' : '✓ Insert at Cursor')}
+                                        ${prop.action === 'replace' ? 'Apply Replace' : (prop.action === 'new-note' ? 'Create Note' : 'Apply Insert')}
                                     </button>
                                     <button type="button" class="slate-proposal-btn" data-proposal-action="regenerate">Regenerate</button>
                                     <button type="button" class="slate-proposal-btn" data-proposal-action="copy">Copy</button>
-                                    <button type="button" class="slate-proposal-btn" data-proposal-action="discard">Discard</button>
+                                    <button type="button" class="slate-proposal-btn btn-discard" data-proposal-action="discard">Discard</button>
                                 </div>
                             </div>
                         `;
@@ -7111,8 +7342,8 @@
             modal.innerHTML = `
                 <div class="slate-context-modal">
                     <div class="slate-context-modal-header">
-                        <span>🌐 Context Manager</span>
-                        <button type="button" class="slate-export-btn" id="btn-close-ctx-modal" style="padding: 2px 6px;">✕</button>
+                        <span>Context Manager</span>
+                        <button type="button" class="slate-export-btn" id="btn-close-ctx-modal" style="padding: 2px 6px;">${snNavIcon('close')}</button>
                     </div>
                     <div class="slate-context-modal-body">
                         <div>
@@ -7187,8 +7418,8 @@
             modal.innerHTML = `
                 <div class="slate-context-modal" style="max-width: 480px;">
                     <div class="slate-context-modal-header">
-                        <span>🔍 AI Context Trace</span>
-                        <button type="button" class="slate-export-btn" id="btn-close-trace-modal" style="padding: 2px 6px;">✕</button>
+                        <span>AI Context Trace</span>
+                        <button type="button" class="slate-export-btn" id="btn-close-trace-modal" style="padding: 2px 6px;">${snNavIcon('close')}</button>
                     </div>
                     <div class="slate-context-modal-body" style="font-size: 11px;">
                         <div><strong>Model:</strong> <span style="color: #FF9038;">${escapeHtml(snapshot.model)}</span> (${escapeHtml(snapshot.provider)})</div>
@@ -7234,7 +7465,7 @@
                         </div>
                     </div>
                     <div class="slate-inspector-empty">
-                        <div class="slate-inspector-empty-icon">📖</div>
+                        <div class="slate-inspector-empty-icon">${snNavIcon('note')}</div>
                         <div class="slate-inspector-empty-title">No Document Selected</div>
                         <div class="slate-inspector-empty-desc">
                             Select a note in Navigator or create a new note to view metadata, AI writing tools, outline, and context.
@@ -7301,40 +7532,83 @@
                             <button type="button" class="slate-proposal-btn" id="btn-ai-chat-send" style="padding: 4px 10px;">Send</button>
                         </div>
 
-                        <!-- Quick Actions Grid -->
-                        <div style="font-weight: 700; color: #8A8D94; font-size: 11px; margin-top: 8px; margin-bottom: 4px; text-transform: uppercase;">
-                            ${isStoryNote ? 'Story Development Actions' : 'Quick Actions'}
+                        <!-- Categorized AI Actions Header + Frosted Popover -->
+                        <div class="slate-ai-actions-header">
+                            <div class="slate-ai-actions-quick">
+                                ${isStoryNote ? `
+                                    <button type="button" class="slate-ai-action-btn" data-quick-action="continue-scene">Continue Scene</button>
+                                    <button type="button" class="slate-ai-action-btn" data-quick-action="improve-dialogue">Improve Dialogue</button>
+                                ` : `
+                                    <button type="button" class="slate-ai-action-btn" data-quick-action="continue">Continue</button>
+                                    <button type="button" class="slate-ai-action-btn" data-quick-action="rewrite">Rewrite</button>
+                                `}
+                            </div>
+                            <div style="display:flex;align-items:center;gap:4px;">
+                                <button type="button" class="slate-ai-actions-menu-btn" id="btn-inspector-bot-center" title="Open Bot Center">
+                                    ${snNavIcon('bot')} Bots
+                                </button>
+                                <button type="button" class="slate-ai-actions-menu-btn" id="btn-ai-actions-menu" aria-haspopup="menu" aria-expanded="false">
+                                    ${snNavIcon('sparkle')} Actions ▾
+                                </button>
+                            </div>
+                            <div id="slate-ai-actions-popover" class="slate-ai-actions-popover" hidden>
+                                ${isStoryNote ? `
+                                    <div class="slate-ai-popover-group">
+                                        <div class="slate-ai-popover-group-label">Draft &amp; Edit</div>
+                                        <div class="slate-ai-actions-grid">
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="continue-scene">Continue Scene</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="improve-dialogue">Improve Dialogue</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="describe-setting">Describe Setting</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="plot-alternatives">Plot Alternatives</button>
+                                        </div>
+                                    </div>
+                                    <div class="slate-ai-popover-group">
+                                        <div class="slate-ai-popover-group-label">Analyze &amp; Review</div>
+                                        <div class="slate-ai-actions-grid">
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="character-check">Character Check</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="continuity-check">Continuity Check</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="scene-summary">Scene Summary</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="chapter-outline">Chapter Outline</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="find-contradictions">Contradictions</button>
+                                        </div>
+                                    </div>
+                                    <div class="slate-ai-popover-group">
+                                        <div class="slate-ai-popover-group-label">Story Extraction</div>
+                                        <div class="slate-ai-actions-grid">
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="extract-characters">Extract Characters</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="extract-locations">Extract Locations</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="extract-timeline">Extract Timeline</button>
+                                        </div>
+                                    </div>
+                                ` : `
+                                    <div class="slate-ai-popover-group">
+                                        <div class="slate-ai-popover-group-label">Draft &amp; Edit</div>
+                                        <div class="slate-ai-actions-grid">
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="continue">Continue</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="rewrite">Rewrite</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="expand">Expand</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="shorten">Shorten</button>
+                                        </div>
+                                    </div>
+                                    <div class="slate-ai-popover-group">
+                                        <div class="slate-ai-popover-group-label">Analyze &amp; Review</div>
+                                        <div class="slate-ai-actions-grid">
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="summarize">Summarize</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="outline">Outline</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="critique">Critique</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="ask-about-note">Ask Note</button>
+                                        </div>
+                                    </div>
+                                    <div class="slate-ai-popover-group">
+                                        <div class="slate-ai-popover-group-label">Extract &amp; Ideate</div>
+                                        <div class="slate-ai-actions-grid">
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="brainstorm">Brainstorm</button>
+                                            <button type="button" class="slate-ai-action-btn" data-quick-action="extract-tasks">Extract Tasks</button>
+                                        </div>
+                                    </div>
+                                `}
+                            </div>
                         </div>
-                        
-                        ${isStoryNote ? `
-                            <div class="slate-ai-actions-grid">
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="continue-scene"> Continue Scene</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="improve-dialogue"> Improve Dialogue</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="describe-setting"> Describe Setting</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="character-check"> Character Check</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="continuity-check"> Continuity Check</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="plot-alternatives"> Plot Alternatives</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="scene-summary"> Scene Summary</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="chapter-outline"> Chapter Outline</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="extract-characters"> Extract Characters</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="extract-locations"> Extract Locations</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="extract-timeline"> Extract Timeline</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="find-contradictions"> Contradictions</button>
-                            </div>
-                        ` : `
-                            <div class="slate-ai-actions-grid">
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="continue"> Continue</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="rewrite"> Rewrite</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="expand"> Expand</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="shorten"> Shorten</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="outline"> Outline</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="summarize"> Summarize</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="critique"> Critique</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="brainstorm"> Brainstorm</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="extract-tasks"> Extract Tasks</button>
-                                <button type="button" class="slate-ai-action-btn" data-quick-action="ask-about-note"> Ask Note</button>
-                            </div>
-                        `}
                     </div>
                 </div>
 
@@ -7348,9 +7622,10 @@
                         <button type="button" class="slate-proposal-btn" id="btn-manage-context" style="padding: 1px 6px; font-size: 11px;">Manage</button>
                     </div>
                     <div class="slate-inspector-section-content">
-                        <div class="slate-context-summary-bar">
-                            <span>${enabledContextItems.length} items active</span>
-                            <span id="slate-context-token-count">~${totalTokens.toLocaleString()} tokens</span>
+                        <div class="slate-context-pill-bar">
+                            ${enabledContextItems.slice(0, 3).map(item => `<span class="slate-context-pill" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>`).join('')}
+                            ${enabledContextItems.length > 3 ? `<span class="slate-context-pill is-muted">+${enabledContextItems.length - 3} more</span>` : ''}
+                            <span class="slate-context-pill is-muted" id="slate-context-token-count">~${totalTokens.toLocaleString()} tokens</span>
                         </div>
 
                         <!-- Context Checkbox List -->
@@ -7629,7 +7904,7 @@
                         ` : ''}
                         ${noteData.externalSession?.formatSafetyWarning ? `
                             <div class="slate-format-warning">
-                                ⚠️ ${escapeHtml(noteData.externalSession.formatSafetyWarning)}
+                                ${snNavIcon('warning')} ${escapeHtml(noteData.externalSession.formatSafetyWarning)}
                             </div>
                         ` : ''}
                         ${noteData.origin ? `
@@ -7641,21 +7916,21 @@
                             </div>
                         ` : ''}
                         <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
-                            <button type="button" class="slate-proposal-btn" id="btn-inspector-save-copy" style="background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.35);color:#86efac;justify-content:center;">
-                                ${noteData.source === 'notion' ? '⬇️ IMPORT TO SLATE NOTES' : '📋 Save Copy to Slate Notes'}
+                            <button type="button" class="slate-proposal-btn" id="btn-inspector-save-copy" style="background:rgba(255,144,56,0.12);border-color:rgba(255,144,56,0.35);color:#FF9038;justify-content:center;">
+                                ${noteData.source === 'notion' ? 'Import to Slate Notes' : 'Save Copy to Slate Notes'}
                             </button>
                             ${noteData.source === 'notion' ? `
                                 <div style="display:flex;gap:4px;">
-                                    <button type="button" class="slate-proposal-btn" id="btn-notion-ai-context" style="flex:1;justify-content:center;">＋ AI CONTEXT</button>
-                                    <button type="button" class="slate-proposal-btn" id="btn-notion-link" style="flex:1;justify-content:center;">🔗 LINK</button>
+                                    <button type="button" class="slate-proposal-btn" id="btn-notion-ai-context" style="flex:1;justify-content:center;">+ AI Context</button>
+                                    <button type="button" class="slate-proposal-btn" id="btn-notion-link" style="flex:1;justify-content:center;">${snNavIcon('link')} Link</button>
                                 </div>
-                                ${noteData.externalSession?.metadata?.url ? `<a class="slate-proposal-btn" href="${escapeHtml(noteData.externalSession.metadata.url)}" target="_blank" rel="noreferrer" style="justify-content:center;text-decoration:none;">↗ OPEN IN NOTION</a>` : ''}
+                                ${noteData.externalSession?.metadata?.url ? `<a class="slate-proposal-btn" href="${escapeHtml(noteData.externalSession.metadata.url)}" target="_blank" rel="noreferrer" style="justify-content:center;text-decoration:none;">Open in Notion ↗</a>` : ''}
                             ` : ''}
                             ${!noteData.isLocal ? `
                                 <div style="display:flex;gap:4px;">
-                                    ${noteData.source === 'notion' ? '' : '<button type="button" class="slate-proposal-btn" id="btn-inspector-save-source" style="flex:1;justify-content:center;">💾 Save to Source</button>'}
+                                    ${noteData.source === 'notion' ? '' : '<button type="button" class="slate-proposal-btn" id="btn-inspector-save-source" style="flex:1;justify-content:center;">Save to Source</button>'}
                                     <button type="button" class="slate-proposal-btn" id="btn-inspector-reload-source" style="flex:1;justify-content:center;">
-                                        🔄 Reload
+                                        ${snNavIcon('refresh')} Reload
                                     </button>
                                 </div>
                             ` : ''}
@@ -7934,8 +8209,53 @@
                 });
             }
 
+            const actionsMenuBtn = inspectorContainer.querySelector('#btn-ai-actions-menu');
+            const actionsPopover = inspectorContainer.querySelector('#slate-ai-actions-popover');
+            if (actionsMenuBtn && actionsPopover) {
+                actionsMenuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const nextOpen = actionsPopover.hidden;
+                    actionsPopover.hidden = !nextOpen;
+                    actionsMenuBtn.setAttribute('aria-expanded', String(nextOpen));
+                });
+                doc.addEventListener('click', (e) => {
+                    if (!actionsPopover.hidden && !actionsPopover.contains(e.target) && !actionsMenuBtn.contains(e.target)) {
+                        actionsPopover.hidden = true;
+                        actionsMenuBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+                doc.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && !actionsPopover.hidden) {
+                        actionsPopover.hidden = true;
+                        actionsMenuBtn.setAttribute('aria-expanded', 'false');
+                        actionsMenuBtn.focus();
+                    }
+                });
+            }
+
+            const inspectorBotBtn = inspectorContainer.querySelector('#btn-inspector-bot-center');
+            if (inspectorBotBtn) {
+                inspectorBotBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const win = doc.defaultView || window;
+                    win.dispatchEvent(new CustomEvent('slate-notes:open-bot-center', {
+                        detail: {
+                            tab: 'overview',
+                            botId: isStoryNote ? 'bot-story-assistant' : 'bot-document-editor',
+                            documentId: noteData?.id,
+                            documentTitle: noteData?.title,
+                            documentSource: noteData?.source || 'local',
+                        }
+                    }));
+                });
+            }
+
             inspectorContainer.querySelectorAll('[data-quick-action]').forEach(btn => {
                 btn.addEventListener('click', () => {
+                    if (actionsPopover && !actionsPopover.hidden) {
+                        actionsPopover.hidden = true;
+                        actionsMenuBtn?.setAttribute('aria-expanded', 'false');
+                    }
                     const action = btn.dataset.quickAction;
                     runAiAction(action);
                 });
@@ -8477,6 +8797,35 @@
             });
             apply();
         };
+        const pushStatusBar = () => {
+            const targetEl = activePane === 'right' ? doc.getElementById('slate-phase9-right-pane') : canvas();
+            const currentId = activePane === 'right' ? rightTabId : activeTabId;
+            const currentTab = tabs.find(t => t.identity === currentId) || tabs.find(t => t.identity === activeTabId) || null;
+            const pvPaneId = activePane === 'right' ? 'B' : 'A';
+            const pvEntry = doc.__slatePageViewer?.stateFor?.(pvPaneId);
+            const pageViewActive = pvEntry?.state?.mode === 'page';
+            const pageViewZoom = pvEntry?.state?.zoom ? Math.round(pvEntry.state.zoom * 100) : 100;
+            const rawText = String(targetEl?.innerText || '').trim();
+            const words = rawText ? rawText.split(/\s+/).filter(Boolean).length : 0;
+            const readTime = Math.max(1, Math.ceil(words / 225));
+            const notionText = String(doc.querySelector('.slate-notion-nav-source-row .slate-nav-status-badge')?.textContent || '').trim();
+            const notionStatus = notionText === 'CONNECTED' ? 'Connected' : notionText === 'DEGRADED' ? 'Cached' : notionText === 'RATE_LIMITED' ? 'Rate Limited' : 'Ready';
+            const activeNote = (allNotes() || []).find(n => currentTab && String(n.id) === String(currentTab.id));
+            const isStory = activeNote && (activeNote.workspace === 'Osiris Story Vault' || (activeNote.type && activeNote.type !== 'general-note'));
+            emitStatusBarUpdate(doc, {
+                splitActive: !!splitMode,
+                activePane: activePane === 'right' ? 'Pane B' : 'Pane A',
+                mode: pageViewActive ? 'Page View' : (currentTab?.source === 'notion' ? 'Read-Only' : 'Edit'),
+                saveStatus: currentTab?.dirty ? 'Unsaved' : 'Saved',
+                wordCount: words,
+                readTime,
+                workspace: isStory ? 'Osiris Story Vault' : 'Personal',
+                notionStatus,
+                pageViewActive,
+                pageViewZoom
+            });
+        };
+        doc.__slateNotesPushStatusBar = pushStatusBar;
         const focusPane = (pane) => {
             const el = pane === 'right' ? doc.getElementById('slate-phase9-right-pane') : canvas();
             activePane = pane === 'right' ? 'right' : 'left';
@@ -8484,7 +8833,7 @@
             activePaneDocumentId = tabs.find(t => t.identity === identity)?.id || el?.dataset?.documentId || null;
             bridgeApi.phase9GetActiveDocId = () => activePaneDocumentId;
             doc.querySelectorAll('.slate-phase9-pane, #reading-article-canvas').forEach(p => p.classList.toggle('is-active-pane', p === el));
-            syncTabFocus(); doc.__slateNotesInspector?.refresh?.(); doc.__slatePageViewer?.apply?.();
+            syncTabFocus(); doc.__slateNotesInspector?.refresh?.(); doc.__slatePageViewer?.apply?.(); pushStatusBar();
         };
         const openTabInWorkspace = (identity) => {
             const decision = resolveSlateNotesTabClick({ identity, splitMode, activePane, leftId: activeTabId, rightId: rightTabId });
@@ -8503,7 +8852,9 @@
             const activeIdentity = currentIdentityForPane(); const activeTab = tabs.find(t => t.identity === activeIdentity) || tabs.find(t => t.identity === activeTabId); const crumbTitle = activeTab?.title || 'No document';
             const overflowItems = tabs.map(t => `<button type="button" class="slate-phase9-overflow-item" data-phase9-overflow-tab="${escapeHtml(t.identity)}"><span>${pinnedIdentities.includes(t.identity) ? '★' : '◈'}</span>${escapeHtml(t.title)}</button>`).join('');
             const organizerChip = (tab) => { const recognizer = window.VAM?.SlateOrganizerRecognizer || doc.defaultView?.parent?.VAM?.SlateOrganizerRecognizer; const match = recognizer?.recognize?.(`${tab.title || ''} ${tab.content || ''}`, { surface: 'document' })?.[0]; return match ? `<span class="slate-organizer-chip" title="${escapeHtml([`Code ${match.code}`, `Division ${match.divisionNumber}`, match.division, match.group, match.class, `Parent ${match.parentCode}`, match.status].filter(Boolean).join(' · '))}">${escapeHtml(recognizer.format(match))}</span>` : ''; };
-            bar.innerHTML = `<div class="slate-phase9-tab-list"><div class="slate-phase9-history-controls"><button type="button" class="slate-phase9-history-btn" data-phase9-history="back" ${navigationIndex <= 0 ? 'disabled' : ''} aria-label="Back">←</button><button type="button" class="slate-phase9-history-btn" data-phase9-history="forward" ${navigationIndex >= navigationHistory.length - 1 ? 'disabled' : ''} aria-label="Forward">→</button></div>${tabs.map(t => { const ps = slateNotesTabPaneState({ identity: t.identity, splitMode, activePane, leftId: activeTabId, rightId: rightTabId }); return `<button type="button" draggable="true" class="slate-phase9-tab ${ps.active ? 'is-active' : ''} ${ps.inA ? 'is-in-pane-a' : ''} ${ps.inB ? 'is-in-pane-b' : ''}" data-phase9-tab="${escapeHtml(t.identity)}" aria-current="${ps.active ? 'page' : 'false'}" title="${escapeHtml(t.title)}${ps.badge ? ` · Pane ${ps.badge}` : ''}">${ps.badge ? `<span class="slate-phase9-tab-pane" aria-hidden="true">${ps.badge}</span>` : ''}<span class="slate-phase9-tab-pin" data-phase9-pin="${escapeHtml(t.identity)}" title="${pinnedIdentities.includes(t.identity) ? 'Unpin' : 'Pin'}">${pinnedIdentities.includes(t.identity) ? '★' : (t.source === 'local' ? '▤' : '◈')}</span>${escapeHtml(t.title)}${organizerChip(t)}${t.dirty ? ' •' : ''}<span class="slate-phase9-tab-close" data-phase9-close="${escapeHtml(t.identity)}">×</span></button>`; }).join('')}<button type="button" class="slate-phase9-overflow-trigger" data-phase9-overflow aria-label="More tabs">…</button><div class="slate-phase9-overflow-menu" data-phase9-overflow-menu hidden>${overflowItems}<div class="slate-phase9-overflow-sep" role="separator"></div><button type="button" class="slate-phase9-overflow-item" data-phase9-overflow-close-others ${tabs.length <= 1 ? 'disabled' : ''}>Close other tabs</button><button type="button" class="slate-phase9-overflow-item" data-phase9-overflow-reopen ${closedTabs.length ? '' : 'disabled'}>Reopen closed tab</button></div></div><div id="slate-phase9-workspace-controls" class="slate-phase9-workspace-controls"><button type="button" class="slate-phase9-tab-add" id="slate-phase9-search-open" title="Search documents">Search</button><div class="slate-phase9-mode-control" role="group" aria-label="Workspace layout"><button type="button" class="slate-phase9-mode-btn ${!splitMode ? 'is-selected' : ''}" data-phase9-mode="single">▣ Single</button><button type="button" class="slate-phase9-mode-btn ${splitMode ? 'is-selected' : ''}" data-phase9-mode="split">◫ Split</button></div></div>`;
+            const isLinkedSplit = !!(splitMode && activeTabId && activeTabId === rightTabId);
+            const splitSwapMarkup = splitMode ? `<button type="button" class="slate-phase9-tab-add" id="btn-phase9-swap-panes" title="${isLinkedSplit ? 'Same document open in both panes — click to swap' : 'Swap left and right panes'}">${snNavIcon('swap')}<span>${isLinkedSplit ? 'Linked' : 'Swap'}</span></button>` : '';
+            bar.innerHTML = `<div class="slate-phase9-tab-list"><div class="slate-phase9-history-controls"><button type="button" class="slate-phase9-history-btn" data-phase9-history="back" ${navigationIndex <= 0 ? 'disabled' : ''} aria-label="Back">←</button><button type="button" class="slate-phase9-history-btn" data-phase9-history="forward" ${navigationIndex >= navigationHistory.length - 1 ? 'disabled' : ''} aria-label="Forward">→</button></div>${tabs.map(t => { const ps = slateNotesTabPaneState({ identity: t.identity, splitMode, activePane, leftId: activeTabId, rightId: rightTabId }); return `<button type="button" draggable="true" class="slate-phase9-tab ${ps.active ? 'is-active' : ''} ${ps.inA ? 'is-in-pane-a' : ''} ${ps.inB ? 'is-in-pane-b' : ''}" data-phase9-tab="${escapeHtml(t.identity)}" aria-current="${ps.active ? 'page' : 'false'}" title="${escapeHtml(t.title)}${ps.badge ? ` · Pane ${ps.badge}` : ''}">${ps.badge ? `<span class="slate-phase9-tab-pane" aria-hidden="true">${ps.badge}</span>` : ''}<span class="slate-phase9-tab-pin" data-phase9-pin="${escapeHtml(t.identity)}" title="${pinnedIdentities.includes(t.identity) ? 'Unpin' : 'Pin'}">${pinnedIdentities.includes(t.identity) ? '★' : (t.source === 'local' ? '▤' : '◈')}</span>${escapeHtml(t.title)}${organizerChip(t)}${t.dirty ? ' •' : ''}<span class="slate-phase9-tab-close" data-phase9-close="${escapeHtml(t.identity)}">×</span></button>`; }).join('')}<button type="button" class="slate-phase9-overflow-trigger" data-phase9-overflow aria-label="More tabs">…</button><div class="slate-phase9-overflow-menu" data-phase9-overflow-menu hidden>${overflowItems}<div class="slate-phase9-overflow-sep" role="separator"></div><button type="button" class="slate-phase9-overflow-item" data-phase9-overflow-close-others ${tabs.length <= 1 ? 'disabled' : ''}>Close other tabs</button><button type="button" class="slate-phase9-overflow-item" data-phase9-overflow-reopen ${closedTabs.length ? '' : 'disabled'}>Reopen closed tab</button></div></div><div id="slate-phase9-workspace-controls" class="slate-phase9-workspace-controls">${splitSwapMarkup}<button type="button" class="slate-phase9-tab-add" id="slate-phase9-search-open" title="Search documents">Search</button><div class="slate-phase9-mode-control" role="group" aria-label="Workspace layout"><button type="button" class="slate-phase9-mode-btn ${!splitMode ? 'is-selected' : ''}" data-phase9-mode="single">▣ Single</button><button type="button" class="slate-phase9-mode-btn ${splitMode ? 'is-selected' : ''}" data-phase9-mode="split">◫ Split</button></div></div>`;
             bar.querySelectorAll('[data-phase9-history]').forEach(btn => btn.addEventListener('click', () => navigateHistory(btn.dataset.phase9History === 'back' ? -1 : 1)));
             bar.querySelectorAll('[data-phase9-pin]').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); togglePinned(btn.dataset.phase9Pin); }));
             bar.querySelectorAll('[data-phase9-breadcrumb="pages"]').forEach(btn => btn.addEventListener('click', () => doc.querySelector('.slate-notes-navigator .slate-notion-nav-source-row')?.click()));
@@ -8522,13 +8873,30 @@
             overflowMenu?.querySelector('[data-phase9-overflow-close-others]')?.addEventListener('click', () => { if (overflowMenu) overflowMenu.hidden = true; closeOtherTabs(); });
             overflowMenu?.querySelector('[data-phase9-overflow-reopen]')?.addEventListener('click', () => { if (overflowMenu) overflowMenu.hidden = true; reopenClosedTab(); });
             bar.querySelector('#slate-phase9-search-open')?.addEventListener('click', showSearch);
-            bar.querySelectorAll('[data-phase9-mode]').forEach(btn => btn.addEventListener('click', () => { const nextSplit = btn.dataset.phase9Mode === 'split'; if (nextSplit && !rightTabId) rightTabId = activeTabId; splitMode = nextSplit; saveState(); renderSplit(); renderTabs(); }));
+            bar.querySelector('#btn-phase9-swap-panes')?.addEventListener('click', () => {
+                if (!splitMode) return;
+                if (activeTabId) persistSessionFor('A', activeTabId);
+                if (rightTabId) persistSessionFor('B', rightTabId);
+                const prevLeft = activeTabId;
+                const prevRight = rightTabId;
+                activeTabId = prevRight || prevLeft;
+                rightTabId = prevLeft || prevRight;
+                activePane = activePane === 'right' ? 'left' : 'right';
+                saveState();
+                renderSplit();
+                ensureEditorSurfaceForPane('A', activeTabId);
+                ensureEditorSurfaceForPane('B', rightTabId);
+                renderTabs();
+                pushStatusBar();
+            });
+            bar.querySelectorAll('[data-phase9-mode]').forEach(btn => btn.addEventListener('click', () => { const nextSplit = btn.dataset.phase9Mode === 'split'; if (nextSplit && !rightTabId) rightTabId = activeTabId; splitMode = nextSplit; saveState(); renderSplit(); renderTabs(); pushStatusBar(); }));
             /* R3.1: the whole tab strip joins the 44px workspace header (one
              * bar instead of two). R3.7: the literal-text "Active Skin
              * Preview" rewrite is retired with the redundant breadcrumbs. */
             const headerRow = doc.querySelector('#app-viewport > header > div');
             const actionGroup = headerRow?.lastElementChild;
             if (headerRow && actionGroup && bar.parentElement !== headerRow) headerRow.insertBefore(bar, actionGroup);
+            pushStatusBar();
         };
         const persistSession = () => {
             const el = canvas(); if (!el || !activeTabId) return;
@@ -8586,7 +8954,7 @@
             }
             if (!tab) right.innerHTML = '<div class="slate-phase9-empty-pane"><span class="slate-phase9-empty-pane-icon" aria-hidden="true">◫</span><strong>Open a result in Split</strong><span class="slate-phase9-empty-pane-help">Use Open in Other Pane or Ctrl/Cmd+P to choose a document.</span></div>';
             right.dataset.documentId = tab?.id || ''; right.dataset.phase9Pane = 'right'; right.dataset.slateSessionId = session?.sessionId || (tab ? `editor-session-${tab.identity}-B` : '');
-            right.onclick = () => { activePane = 'right'; activePaneDocumentId = tab?.id || null; doc.querySelectorAll('.slate-phase9-pane, #reading-article-canvas').forEach(p => p.classList.toggle('is-active-pane', p === right)); bridgeApi.phase9GetActiveDocId = () => activePaneDocumentId; doc.__slateNotesInspector?.refresh?.(); };
+            right.onclick = () => { activePane = 'right'; activePaneDocumentId = tab?.id || null; doc.querySelectorAll('.slate-phase9-pane, #reading-article-canvas').forEach(p => p.classList.toggle('is-active-pane', p === right)); bridgeApi.phase9GetActiveDocId = () => activePaneDocumentId; doc.__slateNotesInspector?.refresh?.(); pushStatusBar(); };
             right.oninput = () => { if (!tab) return; const current = getOrCreateSession('B', tab.identity, tab); current.content = serializeSlateNotesSurface(right); current.dirty = true; tab.dirty = true; saveState(); clearTimeout(current.autosaveTimer); current.autosaveTimer = setTimeout(() => { if (tab.source === 'local') { const notes = allNotes(); const note = notes.find(n => String(n.id) === String(tab.id)); if (note) { note.content = current.content; note.updatedAt = new Date().toISOString(); saveStoredLocalNotes(notes); requestSlateNotesHistory('/api/slate-notes/history/snapshots', { method: 'POST', body: JSON.stringify({ documentIdentity: { source: 'local', id: tab.id }, title: note.title, content: current.content, metadata: note.storyMetadata, storyRelationships: note.relationships, reason: 'AUTO', editorSessionId: current.sessionId }) }).catch(() => {}); } localStorage.setItem(`${DRAFT_KEY_PREFIX}:local:${tab.id}`, current.content); } current.dirty = false; tab.dirty = false; saveState(); renderTabs(); }, AUTOSAVE_DELAY); renderTabs(); };
             doc.querySelectorAll('.slate-phase9-pane, #reading-article-canvas').forEach(pane => pane.classList.toggle('is-active-pane', (activePane === 'right' && pane === right) || (activePane !== 'right' && pane.id === 'reading-article-canvas')));
             if (doc.getElementById('slate-notes-resize-navigator')) setupResizablePanels();
@@ -8845,7 +9213,7 @@
             observer.observe(main, { childList: true, subtree: true });
             doc.__slateNotesPhase9SurfaceObserver = observer;
         }
-        const leftSurface = canvas(); if (leftSurface) { leftSurface.dataset.slatePane = 'A'; leftSurface.addEventListener('click', () => { activePane = 'left'; activePaneDocumentId = activeTabId ? tabs.find(t => t.identity === activeTabId)?.id : leftSurface.dataset.documentId; bridgeApi.phase9GetActiveDocId = () => activePaneDocumentId; doc.querySelectorAll('.slate-phase9-pane, #reading-article-canvas').forEach(p => p.classList.toggle('is-active-pane', p === leftSurface)); doc.__slateNotesInspector?.refresh?.(); }); }
+        const leftSurface = canvas(); if (leftSurface) { leftSurface.dataset.slatePane = 'A'; leftSurface.addEventListener('click', () => { activePane = 'left'; activePaneDocumentId = activeTabId ? tabs.find(t => t.identity === activeTabId)?.id : leftSurface.dataset.documentId; bridgeApi.phase9GetActiveDocId = () => activePaneDocumentId; doc.querySelectorAll('.slate-phase9-pane, #reading-article-canvas').forEach(p => p.classList.toggle('is-active-pane', p === leftSurface)); doc.__slateNotesInspector?.refresh?.(); pushStatusBar(); }); }
         /* W1: pane focus is delegated once per document at setup, so it also
          * works for tabs restored after a reload (no phase9OnOpen call) and for
          * a left article that React mounts after this setup runs. Re-running
@@ -9019,7 +9387,7 @@
             }, delay));
             }, 50);
         setTimeout(() => { restoringNavigation = false; saveState(); }, 750);
-        return { showSearch, renderTabs, activateTab, openInSplit, ensureEditorSurfaceForPane, focusPane, openTabInWorkspace, getTabs: () => tabs.map((tab) => ({ identity: tab.identity, source: tab.source, id: tab.id, title: tab.title })), isSplit: () => !!splitMode, getActivePane: () => activePane, markDirty: () => { const tab = tabs.find(t => t.identity === activeTabId); if (tab) { tab.dirty = true; const session = getOrCreateSession('A', activeTabId, tab); session.content = serializeSlateNotesSurface(canvas()) || session.content; session.dirty = true; renderTabs(); saveState(); } } };
+        return { showSearch, renderTabs, activateTab, openInSplit, ensureEditorSurfaceForPane, focusPane, openTabInWorkspace, getTabs: () => tabs.map((tab) => ({ identity: tab.identity, source: tab.source, id: tab.id, title: tab.title })), isSplit: () => !!splitMode, getActivePane: () => activePane, markDirty: () => { const tab = tabs.find(t => t.identity === activeTabId); if (tab) { tab.dirty = true; const session = getOrCreateSession('A', activeTabId, tab); session.content = serializeSlateNotesSurface(canvas()) || session.content; session.dirty = true; renderTabs(); saveState(); } }, markSaved: (docId) => { const tab = tabs.find(t => t.identity === activeTabId || (docId && String(t.id) === String(docId))); if (tab) { tab.dirty = false; const session = sessions.get(sessionKeyFor('A', tab.identity)); if (session) session.dirty = false; renderTabs(); saveState(); } } };
     }
 
     function slatePvSetText(el, value) { if (el && el.textContent !== String(value)) el.textContent = String(value); }
@@ -9119,60 +9487,237 @@
             target.classList.toggle('slate-page-view-has-rulers', entry.state.mode === 'page' && entry.state.rulers);
             target.classList.toggle('slate-page-view-loading', entry.state.mode === 'page' && !target.querySelector('.slate-page-view-world'));
             target.dataset.pageViewPane = pane;
-            const overlaySelector = '.slate-page-view-ruler-top,.slate-page-view-ruler-left,.slate-page-view-corner,.slate-page-view-guide,.slate-page-view-measure,.slate-page-view-minimap,.slate-page-view-hud,.slate-pv-pane-toolbar';
-            if (entry.state.mode !== 'page') { const world = target.querySelector('.slate-page-view-world'); if (world) { while (world.firstChild) target.insertBefore(world.firstChild, world); world.remove(); } target.style.transform = ''; target.querySelectorAll(overlaySelector).forEach(e => e.remove()); return; }
-            let world = target.querySelector('.slate-page-view-world');
-            if (!world) { world = doc.createElement('div'); world.className = 'slate-page-view-world'; [...target.childNodes].forEach(node => { if (node.nodeType === 1 && node.matches(overlaySelector)) return; world.appendChild(node); }); target.insertBefore(world, target.firstChild); }
+
+            const overlaySelector = '.slate-pv-pane-header,.slate-pv-pane-body,.slate-page-view-ruler-top,.slate-page-view-ruler-left,.slate-page-view-corner,.slate-page-view-guide,.slate-page-view-measure,.slate-page-view-minimap,.slate-page-view-hud,.slate-page-view-footer,.slate-pv-pane-toolbar';
+            
+            if (entry.state.mode !== 'page') { 
+                const world = target.querySelector('.slate-page-view-world'); 
+                if (world) { 
+                    while (world.firstChild) target.insertBefore(world.firstChild, world); 
+                    world.remove(); 
+                } 
+                target.style.transform = ''; 
+                target.querySelectorAll(overlaySelector).forEach(e => e.remove()); 
+                return; 
+            }
+
+            // Ensure Pane Header (Toolbar)
+            let header = target.querySelector(':scope > .slate-pv-pane-header');
+            if (!header) {
+                header = doc.createElement('div');
+                header.className = 'slate-pv-pane-header';
+                target.insertBefore(header, target.firstChild);
+            }
+            let toolbar = header.querySelector('.slate-pv-pane-toolbar');
+            if (!toolbar) {
+                const host = doc.createElement('div');
+                host.innerHTML = paneToolbarMarkup();
+                toolbar = host.firstElementChild;
+                header.appendChild(toolbar);
+            }
+            toolbar.classList.toggle('is-visible', entry.state.mode === 'page');
+
+            // Ensure Pane Body
+            let body = target.querySelector(':scope > .slate-pv-pane-body');
+            if (!body) {
+                body = doc.createElement('div');
+                body.className = 'slate-pv-pane-body';
+                target.appendChild(body);
+            }
+
+            // Ensure World inside Canvas Wrap inside Body
+            let canvasWrap = body.querySelector('.slate-page-view-canvas-wrap');
+            if (!canvasWrap) {
+                canvasWrap = doc.createElement('div');
+                canvasWrap.className = 'slate-page-view-canvas-wrap';
+                body.appendChild(canvasWrap);
+            }
+
+            let world = canvasWrap.querySelector('.slate-page-view-world');
+            if (!world) { 
+                world = doc.createElement('div'); 
+                world.className = 'slate-page-view-world'; 
+                [...target.childNodes].forEach(node => { 
+                    if (node === header || node === body || (node.nodeType === 1 && node.matches(overlaySelector))) return; 
+                    world.appendChild(node); 
+                }); 
+                canvasWrap.appendChild(world); 
+            }
+
             target.classList.add('slate-page-view-loading');
             (doc.defaultView?.requestAnimationFrame || ((fn) => setTimeout(fn, 0)))(() => target.classList.remove('slate-page-view-loading'));
-            const dimensions = pageDimensions(entry.state); world.style.width = `${dimensions.w}px`; world.style.minWidth = `${dimensions.w}px`; world.style.minHeight = `${dimensions.h}px`; world.dataset.paper = entry.state.paper || 'white';
-            const margins = SlateNotesPageGeometry.margins(effectiveState(entry.state)); world.style.padding = `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`;
+
+            const dimensions = pageDimensions(entry.state); 
+            world.style.width = `${dimensions.w}px`; 
+            world.style.minWidth = `${dimensions.w}px`; 
+            world.style.minHeight = `${dimensions.h}px`; 
+            world.dataset.paper = entry.state.paper || 'white';
+            
+            const margins = SlateNotesPageGeometry.margins(effectiveState(entry.state)); 
+            world.style.padding = `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`;
             world.style.transform = `translate(${entry.state.panX}px,${entry.state.panY}px) scale(${entry.state.zoom})`;
+            
             const contentBottom = [...world.children].filter(c => !c.classList.contains('slate-page-view-break')).reduce((max, c) => Math.max(max, (c.offsetTop || 0) + (c.offsetHeight || 0)), 0) + margins.bottom;
             const layout = SlateNotesPageGeometry.pages(entry.state, contentBottom);
             world.style.minHeight = `${layout.totalHeight}px`;
+            
             const breakSig = `${layout.count}:${layout.h}`;
             if (world.dataset.breakSig !== breakSig) {
                 world.dataset.breakSig = breakSig;
                 world.querySelectorAll(':scope > .slate-page-view-break').forEach(e => e.remove());
-                layout.breaks.forEach((y, i) => { const br = doc.createElement('div'); br.className = 'slate-page-view-break'; br.contentEditable = 'false'; br.setAttribute('aria-hidden', 'true'); br.dataset.slateChrome = 'page-break'; br.style.top = `${y}px`; br.innerHTML = `<span>PAGE ${i + 2}</span>`; world.appendChild(br); });
+                layout.breaks.forEach((y, i) => { 
+                    const br = doc.createElement('div'); 
+                    br.className = 'slate-page-view-break'; 
+                    br.contentEditable = 'false'; 
+                    br.setAttribute('aria-hidden', 'true'); 
+                    br.dataset.slateChrome = 'page-break'; 
+                    br.style.top = `${y}px`; 
+                    br.innerHTML = `<span>PAGE ${i + 2}</span>`; 
+                    world.appendChild(br); 
+                });
             }
             target.dataset.pageCount = String(layout.count);
-            if (!target.querySelector('.slate-page-view-ruler-top')) { const top = doc.createElement('div'); top.className = 'slate-page-view-ruler-top'; const left = doc.createElement('div'); left.className = 'slate-page-view-ruler-left'; const corner = doc.createElement('div'); corner.className = 'slate-page-view-corner'; target.append(top,left,corner); }
-            const rulerTop = target.querySelector('.slate-page-view-ruler-top'); const rulerLeft = target.querySelector('.slate-page-view-ruler-left');
-            const unitPx = { in: 96, cm: 96 / 2.54, mm: 96 / 25.4, px: 1 }[entry.state.units] || 96;
+
+            // Rulers inside body
+            if (!body.querySelector('.slate-page-view-ruler-top')) { 
+                const top = doc.createElement('div'); top.className = 'slate-page-view-ruler-top'; 
+                const left = doc.createElement('div'); left.className = 'slate-page-view-ruler-left'; 
+                const corner = doc.createElement('div'); corner.className = 'slate-page-view-corner'; 
+                body.append(top, left, corner); 
+            }
+            const rulerTop = body.querySelector('.slate-page-view-ruler-top'); 
+            const rulerLeft = body.querySelector('.slate-page-view-ruler-left');
             
-            const drawRuler = (ruler, length, pan, viewportLength) => { if (!ruler) return; const sig = `${length}|${pan}|${entry.state.zoom}|${entry.state.units}|${viewportLength}`; if (ruler.dataset.sig === sig) return; ruler.dataset.sig = sig; const model = SlateNotesPageGeometry.rulerTicks({ length, pan, zoom: entry.state.zoom, units: entry.state.units, viewportLength }); const frag = doc.createDocumentFragment(); model.ticks.forEach(t => { const mark = doc.createElement('span'); mark.textContent = t.label; mark.style.cssText = ruler === rulerTop ? `left:${t.pos + 2}px;top:3px` : `top:${t.pos + 2}px;left:3px`; frag.appendChild(mark); }); ruler.replaceChildren(frag); ruler.style.backgroundSize = ruler === rulerTop ? `${model.minorPx}px 100%` : `100% ${model.minorPx}px`; ruler.style.backgroundPosition = ruler === rulerTop ? `${pan - SlateNotesPageGeometry.RULER_SIZE}px 0` : `0 ${pan - SlateNotesPageGeometry.RULER_SIZE}px`; ruler.title = `Click to add a ${ruler === rulerTop ? 'vertical' : 'horizontal'} guide (step ${model.step} ${entry.state.units})`; };
-            drawRuler(rulerTop, dimensions.w, entry.state.panX, target.clientWidth); drawRuler(rulerLeft, layout.totalHeight, entry.state.panY, target.clientHeight);
+            const drawRuler = (ruler, length, pan, viewportLength) => { 
+                if (!ruler) return; 
+                const sig = `${length}|${pan}|${entry.state.zoom}|${entry.state.units}|${viewportLength}`; 
+                if (ruler.dataset.sig === sig) return; 
+                ruler.dataset.sig = sig; 
+                const model = SlateNotesPageGeometry.rulerTicks({ length, pan, zoom: entry.state.zoom, units: entry.state.units, viewportLength }); 
+                const frag = doc.createDocumentFragment(); 
+                model.ticks.forEach(t => { 
+                    const mark = doc.createElement('span'); 
+                    mark.textContent = t.label; 
+                    mark.style.cssText = ruler === rulerTop ? `left:${t.pos + 2}px;top:3px` : `top:${t.pos + 2}px;left:3px`; 
+                    frag.appendChild(mark); 
+                }); 
+                ruler.replaceChildren(frag); 
+                ruler.style.backgroundSize = ruler === rulerTop ? `${model.minorPx}px 100%` : `100% ${model.minorPx}px`; 
+                ruler.style.backgroundPosition = ruler === rulerTop ? `${pan - SlateNotesPageGeometry.RULER_SIZE}px 0` : `0 ${pan - SlateNotesPageGeometry.RULER_SIZE}px`; 
+            };
+            drawRuler(rulerTop, dimensions.w, entry.state.panX, canvasWrap.clientWidth); 
+            drawRuler(rulerLeft, layout.totalHeight, entry.state.panY, canvasWrap.clientHeight);
             
+            // Guides inside canvasWrap
             const guideSig = entry.state.guides ? `${entry.state.zoom}|${entry.state.panX}|${entry.state.panY}|${JSON.stringify(entry.state.guidesList)}` : 'off';
-            if (target.dataset.guideSig !== guideSig) { target.dataset.guideSig = guideSig; target.querySelectorAll('.slate-page-view-guide').forEach(e => e.remove()); if (entry.state.guides) entry.state.guidesList.forEach(g => { const line = doc.createElement('div'); line.className = `slate-page-view-guide ${g.type}`; line.title = SlateNotesPageGeometry.formatLength(g.value, entry.state.units); line.style[g.type === 'h' ? 'top' : 'left'] = `${SlateNotesPageGeometry.toScreen(g.value, g.type === 'h' ? entry.state.panY : entry.state.panX, entry.state.zoom)}px`; target.appendChild(line); }); }
+            if (canvasWrap.dataset.guideSig !== guideSig) { 
+                canvasWrap.dataset.guideSig = guideSig; 
+                canvasWrap.querySelectorAll('.slate-page-view-guide').forEach(e => e.remove()); 
+                if (entry.state.guides) {
+                    entry.state.guidesList.forEach(g => { 
+                        const line = doc.createElement('div'); 
+                        line.className = `slate-page-view-guide ${g.type}`; 
+                        line.title = SlateNotesPageGeometry.formatLength(g.value, entry.state.units); 
+                        line.style[g.type === 'h' ? 'top' : 'left'] = `${SlateNotesPageGeometry.toScreen(g.value, g.type === 'h' ? entry.state.panY : entry.state.panX, entry.state.zoom)}px`; 
+                        canvasWrap.appendChild(line); 
+                    }); 
+                }
+            }
             
+            // Measure inside canvasWrap
             const m = entry.state.measure && entry.state.measure.space === 'doc' ? entry.state.measure : null;
             const measureSig = m ? `${entry.state.zoom}|${entry.state.panX}|${entry.state.panY}|${entry.state.units}|${m.x1},${m.y1},${m.x2},${m.y2}` : 'none';
-            if (target.dataset.measureSig !== measureSig) { target.dataset.measureSig = measureSig; target.querySelectorAll('.slate-page-view-measure').forEach(e => e.remove()); if (m) { const G = SlateNotesPageGeometry; const sx1 = G.toScreen(m.x1, entry.state.panX, entry.state.zoom), sy1 = G.toScreen(m.y1, entry.state.panY, entry.state.zoom), sx2 = G.toScreen(m.x2, entry.state.panX, entry.state.zoom), sy2 = G.toScreen(m.y2, entry.state.panY, entry.state.zoom); const line = doc.createElement('div'); line.className = 'slate-page-view-measure'; line.style.left = `${sx1}px`; line.style.top = `${sy1}px`; line.style.width = `${Math.hypot(sx2 - sx1, sy2 - sy1)}px`; line.style.transform = `rotate(${Math.atan2(sy2 - sy1, sx2 - sx1)}rad)`; const label = doc.createElement('span'); label.textContent = G.formatLength(G.measureLength(m), entry.state.units); line.appendChild(label); target.appendChild(line); } }
-            if (!entry.state.minimap) target.querySelector('.slate-page-view-minimap')?.remove();
-            if (entry.state.minimap && !target.querySelector('.slate-page-view-minimap')) { const mini = doc.createElement('div'); mini.className = 'slate-page-view-minimap'; mini.setAttribute('role', 'button'); mini.setAttribute('aria-label', 'Page View minimap: click to move the view'); mini.innerHTML = '<div class="slate-page-view-minimap-view"></div>'; target.appendChild(mini); }
-            const mini = target.querySelector('.slate-page-view-minimap'); if (mini) { const model = SlateNotesPageGeometry.minimap({ pageW: dimensions.w, pageH: dimensions.h, count: layout.count, viewportW: target.clientWidth, viewportH: target.clientHeight, panX: entry.state.panX, panY: entry.state.panY, zoom: entry.state.zoom }); mini.__model = { ...model, viewportW: target.clientWidth, viewportH: target.clientHeight, zoom: entry.state.zoom }; const sheetSig = `${layout.count}|${dimensions.w}|${dimensions.h}`; if (mini.dataset.sheetSig !== sheetSig) { mini.dataset.sheetSig = sheetSig; mini.querySelectorAll('.slate-page-view-minimap-sheet').forEach(e => e.remove()); model.pages.forEach(pg => { const sheet = doc.createElement('div'); sheet.className = 'slate-page-view-minimap-sheet'; sheet.style.cssText = `left:${pg.x}px;top:${pg.y}px;width:${pg.w}px;height:${pg.h}px`; mini.insertBefore(sheet, mini.firstChild); }); mini.title = `${layout.count} page${layout.count === 1 ? '' : 's'}`; } const view = mini.querySelector('.slate-page-view-minimap-view'); if (view) view.style.cssText = `left:${model.view.x}px;top:${model.view.y}px;width:${model.view.w}px;height:${model.view.h}px`; }
-            if (!target.querySelector('.slate-page-view-hud')) { const hud = doc.createElement('div'); hud.className = 'slate-page-view-hud'; hud.innerHTML = `<span>${Math.round(entry.state.zoom * 100)}%</span><span>${entry.state.units}</span><span>${entry.state.preset} · ${entry.state.orientation}</span><span>${entry.state.tool.toUpperCase()}</span>`; target.appendChild(hud); } else { const hud = target.querySelector('.slate-page-view-hud'); slatePvSetText(hud.firstElementChild, `${Math.round(entry.state.zoom * 100)}%`); slatePvSetText(hud.children[1], entry.state.units); slatePvSetText(hud.children[2], `${entry.state.preset} · ${entry.state.orientation}`); slatePvSetText(hud.children[3], entry.state.tool.toUpperCase()); }
-            const hudEl = target.querySelector('.slate-page-view-hud'); if (hudEl) { let pagesEl = hudEl.querySelector('[data-hud-pages]'); if (!pagesEl) { pagesEl = doc.createElement('span'); pagesEl.dataset.hudPages = 'true'; hudEl.appendChild(pagesEl); } const pagesText = `${layout.count} PAGE${layout.count === 1 ? '' : 'S'}`; if (pagesEl.textContent !== pagesText) slatePvSetText(pagesEl, pagesText); }
+            if (canvasWrap.dataset.measureSig !== measureSig) { 
+                canvasWrap.dataset.measureSig = measureSig; 
+                canvasWrap.querySelectorAll('.slate-page-view-measure').forEach(e => e.remove()); 
+                if (m) { 
+                    const G = SlateNotesPageGeometry; 
+                    const sx1 = G.toScreen(m.x1, entry.state.panX, entry.state.zoom), sy1 = G.toScreen(m.y1, entry.state.panY, entry.state.zoom), sx2 = G.toScreen(m.x2, entry.state.panX, entry.state.zoom), sy2 = G.toScreen(m.y2, entry.state.panY, entry.state.zoom); 
+                    const line = doc.createElement('div'); 
+                    line.className = `slate-page-view-measure`; 
+                    line.style.left = `${sx1}px`; 
+                    line.style.top = `${sy1}px`; 
+                    line.style.width = `${Math.hypot(sx2 - sx1, sy2 - sy1)}px`; 
+                    line.style.transform = `rotate(${Math.atan2(sy2 - sy1, sx2 - sx1)}rad)`; 
+                    const label = doc.createElement('span'); 
+                    label.textContent = G.formatLength(G.measureLength(m), entry.state.units); 
+                    line.appendChild(label); 
+                    canvasWrap.appendChild(line); 
+                } 
+            }
+
+            // Minimap inside body
+            if (!entry.state.minimap) body.querySelector('.slate-page-view-minimap')?.remove();
+            if (entry.state.minimap && !body.querySelector('.slate-page-view-minimap')) { 
+                const mini = doc.createElement('div'); 
+                mini.className = 'slate-page-view-minimap'; 
+                mini.setAttribute('role', 'region'); 
+                mini.setAttribute('aria-label', 'Page View minimap'); 
+                mini.innerHTML = '<div class="slate-page-view-minimap-header"><span>Minimap</span><button type="button" class="slate-page-view-minimap-toggle-btn" title="Toggle Minimap">_</button></div><div class="slate-page-view-minimap-body"><div class="slate-page-view-minimap-view"></div></div>'; 
+                body.appendChild(mini); 
+                mini.querySelector('.slate-page-view-minimap-toggle-btn')?.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    mini.classList.toggle('is-collapsed');
+                    const btn = e.currentTarget;
+                    const isCol = mini.classList.contains('is-collapsed');
+                    btn.textContent = isCol ? '+' : '_';
+                    btn.title = isCol ? 'Expand Minimap' : 'Collapse Minimap';
+                });
+            }
+            const mini = body.querySelector('.slate-page-view-minimap'); 
+            if (mini) { 
+                const model = SlateNotesPageGeometry.minimap({ pageW: dimensions.w, pageH: dimensions.h, count: layout.count, viewportW: canvasWrap.clientWidth, viewportH: canvasWrap.clientHeight, panX: entry.state.panX, panY: entry.state.panY, zoom: entry.state.zoom }); 
+                mini.__model = { ...model, viewportW: canvasWrap.clientWidth, viewportH: canvasWrap.clientHeight, zoom: entry.state.zoom }; 
+                const sheetSig = `${layout.count}|${dimensions.w}|${dimensions.h}`; 
+                if (mini.dataset.sheetSig !== sheetSig) { 
+                    mini.dataset.sheetSig = sheetSig; 
+                    mini.querySelectorAll('.slate-page-view-minimap-sheet').forEach(e => e.remove()); 
+                    model.pages.forEach(pg => { 
+                        const sheet = doc.createElement('div'); 
+                        sheet.className = 'slate-page-view-minimap-sheet'; 
+                        sheet.style.cssText = `left:${pg.x}px;top:${pg.y}px;width:${pg.w}px;height:${pg.h}px`; 
+                        const mBody = mini.querySelector('.slate-page-view-minimap-body'); 
+                        if (mBody) mBody.insertBefore(sheet, mBody.firstChild); 
+                    }); 
+                    mini.title = `${layout.count} page${layout.count === 1 ? '' : 's'}`; 
+                } 
+                const view = mini.querySelector('.slate-page-view-minimap-view'); 
+                if (view) view.style.cssText = `left:${model.view.x}px;top:${model.view.y}px;width:${model.view.w}px;height:${model.view.h}px`; 
+            }
+
+            // Footer inside body
+            if (!body.querySelector('.slate-page-view-footer')) { 
+                const footer = doc.createElement('div'); 
+                footer.className = 'slate-page-view-footer'; 
+                footer.innerHTML = `<div class="slate-pv-footer-group"><span>${Math.round(entry.state.zoom * 100)}%</span><span>${entry.state.units}</span><span>${entry.state.preset} · ${entry.state.orientation}</span></div><div class="slate-pv-footer-group"><span data-hud-pages></span><span>${entry.state.tool.toUpperCase()}</span></div>`; 
+                body.appendChild(footer); 
+            } else { 
+                const footer = body.querySelector('.slate-page-view-footer'); 
+                slatePvSetText(footer.firstElementChild.children[0], `${Math.round(entry.state.zoom * 100)}%`); 
+                slatePvSetText(footer.firstElementChild.children[1], entry.state.units); 
+                slatePvSetText(footer.firstElementChild.children[2], `${entry.state.preset} · ${entry.state.orientation}`); 
+                slatePvSetText(footer.lastElementChild.children[1], entry.state.tool.toUpperCase()); 
+            }
+            const footerEl = body.querySelector('.slate-page-view-footer'); 
+            if (footerEl) { 
+                let pagesEl = footerEl.querySelector('[data-hud-pages]'); 
+                if (!pagesEl) { pagesEl = doc.createElement('span'); pagesEl.dataset.hudPages = 'true'; footerEl.lastElementChild.prepend(pagesEl); } 
+                const pagesText = `${layout.count} PAGE${layout.count === 1 ? '' : 'S'}`; 
+                if (pagesEl.textContent !== pagesText) slatePvSetText(pagesEl, pagesText); 
+            }
         };
         const persistAll = entry => save(entry.key, entry.state);
         const viewportBox = target => {
             if (!target) return { width: 1, height: 1 };
-            const css = doc.defaultView?.getComputedStyle(target);
-            const paddingX = (parseFloat(css?.paddingLeft) || 0) + (parseFloat(css?.paddingRight) || 0);
-            const paddingY = (parseFloat(css?.paddingTop) || 0) + (parseFloat(css?.paddingBottom) || 0);
-            const borderX = (parseFloat(css?.borderLeftWidth) || 0) + (parseFloat(css?.borderRightWidth) || 0);
-            const borderY = (parseFloat(css?.borderTopWidth) || 0) + (parseFloat(css?.borderBottomWidth) || 0);
-            return { width: Math.max(1, target.clientWidth - paddingX - borderX), height: Math.max(1, target.clientHeight - paddingY - borderY) };
+            const canvasWrap = target.querySelector('.slate-page-view-canvas-wrap') || target;
+            return { width: Math.max(1, canvasWrap.clientWidth), height: Math.max(1, canvasWrap.clientHeight) };
         };
         const centerView = (entry, target) => {
             if (!target) return;
             const dimensions = pageDimensions(entry.state);
             const viewport = viewportBox(target);
-            entry.state.panX = Math.round((viewport.width - dimensions.w * entry.state.zoom) / 2);
-            entry.state.panY = Math.round(Math.max(32, (viewport.height - dimensions.h * entry.state.zoom) / 2));
+            entry.state.panX = Math.round(Math.max(54, (viewport.width - dimensions.w * entry.state.zoom) / 2));
+            entry.state.panY = Math.round(Math.max(54, (viewport.height - dimensions.h * entry.state.zoom) / 2));
         };
         const fitPage = (entry, target) => {
             if (!target) return;
@@ -9239,8 +9784,8 @@
             /* R3.6: sync one floating toolbar per pane; it affects only its own pane. */
             ['A', 'B'].forEach(paneId => {
                 const pane = paneTarget(paneId); if (!pane || pane.dataset.pageViewPane !== paneId) return;
-                let bar = pane.querySelector(':scope > .slate-pv-pane-toolbar');
-                if (!bar) { const host = doc.createElement('div'); host.innerHTML = paneToolbarMarkup(); bar = host.firstElementChild; pane.appendChild(bar); }
+                const bar = pane.querySelector('.slate-pv-pane-toolbar');
+                if (!bar) return;
                 const entry = stateFor(paneId);
                 bar.classList.toggle('is-visible', entry.state.mode === 'page');
                 bar.querySelectorAll('[data-page-tool]').forEach(btn => { const t = btn.dataset.pageTool; const on = (t === 'grid' && entry.state.grid) || (t === 'guides' && entry.state.guides) || (t === 'rulers' && entry.state.rulers) || ((t === 'select' || t === 'pan' || t === 'measure') && t === entry.state.tool); btn.classList.toggle('is-active', !!on); });
@@ -9256,7 +9801,7 @@
                 doc.addEventListener('click', event => { doc.querySelectorAll('[data-pv-overflow]').forEach(menu => { if (!menu.hidden && !menu.contains(event.target) && !event.target.closest?.('[data-pv-more]')) menu.hidden = true; }); const moreBtn = event.target.closest?.('[data-pv-more]'); if (moreBtn) { const menu = moreBtn.closest('.slate-pv-pane-toolbar')?.querySelector('[data-pv-overflow]'); if (menu) menu.hidden = !menu.hidden; return; } const modeBtn = event.target.closest?.('[data-page-mode]'); const toolBtn = event.target.closest?.('[data-page-tool]'); if (!modeBtn && !toolBtn) return; const paneId = toolBtn?.closest?.('[data-page-view-pane]')?.dataset.pageViewPane || activePane(); const current = stateFor(paneId); if (modeBtn) { const wasPage = current.state.mode === 'page'; current.state.mode = modeBtn.dataset.pageMode; if (!wasPage && current.state.mode === 'page') fitWidth(current, paneTarget(paneId)); } if (toolBtn) { const t = toolBtn.dataset.pageTool; const target = paneTarget(paneId); if (t === 'select' || t === 'pan' || t === 'measure') current.state.tool = t; if (t === 'fit') fitPage(current, target); if (t === 'fit-width') fitWidth(current, target); if (t === 'center') centerView(current, target); if (t === 'reset') { current.state.zoom = 1; centerView(current, target); } if (t === 'actual') { current.state.zoom = 1; centerView(current, target); } if (t === 'zoom-in') current.state.zoom = Math.min(3, current.state.zoom * 1.1); if (t === 'zoom-out') current.state.zoom = Math.max(.25, current.state.zoom / 1.1); if (t === 'rulers') current.state.rulers = !current.state.rulers; if (t === 'grid') current.state.grid = !current.state.grid; if (t === 'guides') current.state.guides = !current.state.guides; if (t === 'clear-guides') current.state.guidesList = []; if (t === 'clear-measure') current.state.measure = null; } persistAll(current); applyAll(); }, true);
             }
         };
-        const applyAll = () => { updatePrintStyle(); const pageMode = ['A','B'].some(pane => stateFor(pane).state.mode === 'page'); doc.documentElement.classList.toggle('slate-page-view-root', pageMode); doc.body.classList.toggle('slate-page-view-focused', pageMode); ['A','B'].forEach(pane => { const entry = stateFor(pane); ensureChrome(paneTarget(pane), pane, entry); }); updateToolbar(); updateInspector(); if (pageMode) updateContextRail(); };
+        const applyAll = () => { updatePrintStyle(); const pageMode = ['A','B'].some(pane => stateFor(pane).state.mode === 'page'); doc.documentElement.classList.toggle('slate-page-view-root', pageMode); doc.body.classList.toggle('slate-page-view-focused', pageMode); ['A','B'].forEach(pane => { const entry = stateFor(pane); ensureChrome(paneTarget(pane), pane, entry); }); updateToolbar(); updateInspector(); if (pageMode) updateContextRail(); doc.__slateNotesPushStatusBar?.(); };
         const observerCtor = doc.defaultView?.MutationObserver || (typeof MutationObserver === 'function' ? MutationObserver : null);
         const observerTarget = doc.body || doc.documentElement;
         const observerOwner = observerTarget?.ownerDocument?.defaultView || doc.defaultView || window;
@@ -9266,6 +9811,21 @@
             observer.observe(observerTarget, { childList: true, subtree: true });
             doc.__slatePageViewerObserver = observer;
         }
+        doc.defaultView?.addEventListener('slate-notes:status-zoom', (event) => {
+            const detail = event?.detail || {};
+            const paneId = activePane();
+            const entry = stateFor(paneId);
+            if (!entry || entry.state.mode !== 'page') return;
+            const target = paneTarget(paneId);
+            if (detail.reset) {
+                fitWidth(entry, target);
+            } else if (typeof detail.delta === 'number') {
+                entry.state.zoom = Math.max(.25, Math.min(3, entry.state.zoom + detail.delta / 100));
+                centerView(entry, target);
+            }
+            persistAll(entry);
+            applyAll();
+        });
         doc.addEventListener('keydown', event => { const target = event.target.closest?.('[data-page-view-pane]'); if (!target || stateFor(target.dataset.pageViewPane).state.mode !== 'page') return; const entry = stateFor(target.dataset.pageViewPane); const key = event.key.toLowerCase(); if (key === 'h' || key === 'v') entry.state.tool = key === 'h' ? 'pan' : 'select'; else if (key === 'm') entry.state.tool = 'measure'; else if (key === '0') { entry.state.zoom = .75; centerView(entry, target); } else if (key === '1') { entry.state.zoom = 1; centerView(entry, target); } else if (key === '+' || key === '=') entry.state.zoom = Math.min(2.5, entry.state.zoom * 1.1); else if (key === '-') entry.state.zoom = Math.max(.25, entry.state.zoom / 1.1); else return; event.preventDefault(); persistAll(entry); applyAll(); }, true);
         doc.addEventListener('wheel', event => { const target = event.target.closest?.('[data-page-view-pane]'); if (!target || stateFor(target.dataset.pageViewPane).state.mode !== 'page' || event.target.closest?.('.slate-page-view-minimap') || event.target.closest?.('.slate-pv-pane-toolbar')) return; const entry = stateFor(target.dataset.pageViewPane); if (event.ctrlKey || event.metaKey) { const rect = target.getBoundingClientRect(); const cx = event.clientX - rect.left, cy = event.clientY - rect.top; const old = entry.state.zoom; const next = Math.max(.25, Math.min(3, old * Math.exp(-event.deltaY * .002))); entry.state.panX = cx - ((cx - entry.state.panX) / old) * next; entry.state.panY = cy - ((cy - entry.state.panY) / old) * next; entry.state.zoom = next; } else { entry.state.panY -= event.deltaY; entry.state.panX -= event.deltaX; } persistAll(entry); applyAll(); event.preventDefault(); }, { passive: false });
         panes().forEach(target => { target.addEventListener('pointerdown', event => { if (!target.classList.contains('slate-page-view-viewport')) return; if (event.target.closest?.('.slate-pv-pane-toolbar')) return; const entry = stateFor(target.dataset.pageViewPane); const rect = target.getBoundingClientRect(); if (entry.state.tool === 'measure' && event.button === 0) { const start = { x: event.clientX - rect.left, y: event.clientY - rect.top }; const move = e => { entry.state.measure = { ...SlateNotesPageGeometry.measureFromScreen(start, { x: e.clientX - rect.left, y: e.clientY - rect.top }, { x: entry.state.panX, y: entry.state.panY }, entry.state.zoom), space: 'doc' }; applyAll(); }; const end = () => { target.releasePointerCapture?.(event.pointerId); target.removeEventListener('pointermove', move); persistAll(entry); }; target.setPointerCapture?.(event.pointerId); target.addEventListener('pointermove', move); target.addEventListener('pointerup', end, { once: true }); event.preventDefault(); return; } if (entry.state.tool !== 'pan' && event.button !== 1) return; const sx = event.clientX, sy = event.clientY, ox = entry.state.panX, oy = entry.state.panY; target.classList.add('slate-page-view-panning'); const move = e => { entry.state.panX = ox + e.clientX - sx; entry.state.panY = oy + e.clientY - sy; applyAll(); }; const end = () => { target.classList.remove('slate-page-view-panning'); target.releasePointerCapture?.(event.pointerId); target.removeEventListener('pointermove', move); persistAll(entry); }; target.setPointerCapture?.(event.pointerId); target.addEventListener('pointermove', move); target.addEventListener('pointerup', end, { once: true }); event.preventDefault(); }); });
@@ -9459,7 +10019,7 @@
 
         // ---- Contextual formatting bar ------------------------------------
         const fmt = doc.createElement('div'); fmt.className = 'slate-p4-format'; fmt.id = 'slate-p4-format-bar'; fmt.setAttribute('role', 'toolbar'); fmt.setAttribute('aria-label', 'Formatting'); fmt.hidden = true; fmt.dataset.slateChrome = 'format';
-        const FORMAT = [['bold', 'B', 'Bold (Ctrl+B)'], ['italic', 'I', 'Italic (Ctrl+I)'], ['underline', 'U', 'Underline (Ctrl+U)'], ['strikeThrough', 'S', 'Strikethrough'], null, ['h1', 'H1', 'Heading 1'], ['h2', 'H2', 'Heading 2'], ['p', '¶', 'Paragraph'], ['blockquote', '❝', 'Quote'], null, ['insertUnorderedList', '•', 'Bulleted list'], ['insertOrderedList', '1.', 'Numbered list'], null, ['link', '🔗', 'Link'], ['removeFormat', '⌫', 'Clear formatting']];
+        const FORMAT = [['bold', 'B', 'Bold (Ctrl+B)'], ['italic', 'I', 'Italic (Ctrl+I)'], ['underline', 'U', 'Underline (Ctrl+U)'], ['strikeThrough', 'S', 'Strikethrough'], null, ['h1', 'H1', 'Heading 1'], ['h2', 'H2', 'Heading 2'], ['p', '¶', 'Paragraph'], ['blockquote', '❝', 'Quote'], null, ['insertUnorderedList', '•', 'Bulleted list'], ['insertOrderedList', '1.', 'Numbered list'], null, ['link', 'Link', 'Link'], ['removeFormat', '⌫', 'Clear formatting']];
         const renderFmtButtons = () => { fmt.replaceChildren(); FORMAT.forEach(f => { if (!f) { const sep = doc.createElement('span'); sep.className = 'sep'; fmt.appendChild(sep); return; } const b = doc.createElement('button'); b.type = 'button'; b.dataset.fmt = f[0]; b.textContent = f[1]; b.title = f[2]; b.setAttribute('aria-label', f[2]); fmt.appendChild(b); }); };
         renderFmtButtons(); doc.body.appendChild(fmt);
         let savedRange = null;
@@ -9784,6 +10344,48 @@
             });
         }
 
+        if (!doc.__slateNotesBotProposalListenerBound) {
+            doc.__slateNotesBotProposalListenerBound = true;
+            doc.defaultView?.addEventListener('slate-notes:bot-apply-proposal', async (event) => {
+                const d = event?.detail;
+                if (!d || !d.documentId || !d.afterContent) return;
+                const notes = navigatorCtrl?.getLocalNotes ? navigatorCtrl.getLocalNotes() : getStoredLocalNotes();
+                const local = Array.isArray(notes) ? notes.find((n) => String(n.id) === String(d.documentId)) : null;
+                if (!local) return;
+                const currentHtml = local.content || '';
+                try {
+                    await requestSlateNotesHistory('/api/slate-notes/history/snapshots', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            documentIdentity: { source: 'local', id: local.id },
+                            title: local.title,
+                            content: currentHtml,
+                            reason: 'BEFORE_AI_APPLY',
+                            label: `Before ${d.botName || 'Bot'} proposal`
+                        })
+                    });
+                } catch (_) { /* history persistence is best-effort */ }
+                const paragraphs = String(d.afterContent)
+                    .split(/\n{2,}/)
+                    .map((chunk) => chunk.trim())
+                    .filter(Boolean)
+                    .map((chunk) => `<p>${escapeHtml(chunk).replace(/\n/g, '<br>')}</p>`)
+                    .join('');
+                const updatedHtml = `<h1>${escapeHtml(local.title || d.documentTitle || 'Untitled')}</h1>${paragraphs}`;
+                local.content = updatedHtml;
+                local.updatedAt = new Date().toISOString();
+                saveStoredLocalNotes(notes);
+                const canvas = doc.getElementById('reading-article-canvas');
+                if (canvas && String(canvas.dataset.documentId || '') === String(local.id)) {
+                    const surface = resolveSlateNotesEditorTarget(doc);
+                    if (surface) surface.innerHTML = updatedHtml;
+                    navigatorCtrl?.setDirty?.(local.id, false);
+                }
+                navigatorCtrl?.renderTree?.();
+                doc.__slateNotesInspector?.refresh?.();
+            });
+        }
+
         let inspectorCtrl = setupInspector(doc, bridgeApi, navigatorCtrl);
         doc.__slateNotesInspector = inspectorCtrl;
 
@@ -9877,9 +10479,11 @@
                     }
                     if (idInfo.source === 'local') {
                         navigatorCtrl?.setDirty?.(idInfo.id, false);
+                        phase9Ctrl?.markSaved?.(idInfo.id);
                     }
                     requestSlateNotesHistory('/api/slate-notes/recovery', { method: 'DELETE', body: JSON.stringify({ source: idInfo.source, documentId: idInfo.id }) }).catch(() => {});
                     inspectorCtrl?.refresh?.();
+                    doc.__slateNotesPushStatusBar?.();
                 }, AUTOSAVE_DELAY);
             }
             inspectorCtrl?.refresh?.();

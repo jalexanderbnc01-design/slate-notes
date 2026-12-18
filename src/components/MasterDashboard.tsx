@@ -157,9 +157,10 @@ export default function MasterDashboard({
   };
 
   // 3. AI Daily Briefing States
-  const [aiBriefing, setAiBriefing] = useState<string>("Generating personalized briefing...");
+  const [aiBriefing, setAiBriefing] = useState<string>("Generate an optional daily briefing summarizing your recent notes and active workspace documents.");
   const [isLoadingBriefing, setIsLoadingBriefing] = useState(false);
-  const [briefingModel, setBriefingModel] = useState("gemini-3.5-flash");
+  const [briefingModel, setBriefingModel] = useState("local-first");
+  const briefingAttemptedRef = useRef(false);
 
   const generateBriefing = async (force: boolean = false) => {
     setIsLoadingBriefing(true);
@@ -176,20 +177,39 @@ export default function MasterDashboard({
           setBriefingModel(data.model);
         }
       } else {
-        setAiBriefing("Welcome back to Stylo! Focus on your saved articles today. Review your highlighted insights to activate your long-term focus.");
+        setAiBriefing("Focus on your active workspace notes today and review highlighted passages when ready.");
       }
     } catch (e) {
-      setAiBriefing("Welcome to your local-first reading engine. Save Notion articles locally to enjoy seamless, offline-first reading and tailored AI highlights.");
+      setAiBriefing("Local-first workspace ready. Select any note from the Navigator or generate a briefing when needed.");
     } finally {
       setIsLoadingBriefing(false);
     }
   };
 
-  useEffect(() => {
+  const requestBriefing = () => {
     aiGate.request({
       operation: "Daily Workspace Briefing",
       operationKey: "daily-briefing",
-      reason: "Workspace loaded",
+      reason: "User requested workspace briefing",
+      provider: "Local AI (Ollama)",
+      model: "llama",
+      documentsUsed: [],
+      estimatedTokens: 1500,
+      estimatedCost: "Free (local)",
+      isLocal: true,
+    }).then((allowed) => {
+      if (allowed) generateBriefing(true);
+    });
+  };
+
+  useEffect(() => {
+    if (briefingAttemptedRef.current || allPages.length === 0) return;
+    if (aiGate.getMode() !== "automatic") return;
+    briefingAttemptedRef.current = true;
+    aiGate.request({
+      operation: "Daily Workspace Briefing",
+      operationKey: "daily-briefing",
+      reason: "Workspace loaded (automatic mode)",
       provider: "Local AI (Ollama)",
       model: "llama",
       documentsUsed: [],
@@ -384,12 +404,19 @@ export default function MasterDashboard({
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-white/[0.07] pt-4 mt-4 text-[10px] text-[#A0A0A0] font-mono">
-              <span className="flex items-center gap-1.5 text-[#FF8C32]/90">
+            <div className="flex items-center justify-between border-t border-white/[0.07] pt-4 mt-4 text-[10px] text-[#A1A1A6] font-mono">
+              <span className="flex items-center gap-1.5 text-[#FF9038]">
                 <Sparkles className="w-3.5 h-3.5" />
                 Tailored to your active pages & Today Focus.
               </span>
-              <span className="text-[#585A60] uppercase">Synced</span>
+              <button
+                type="button"
+                onClick={requestBriefing}
+                disabled={isLoadingBriefing}
+                className="px-2.5 py-1 rounded-md border border-white/[0.1] bg-white/[0.04] hover:border-[#FF9038]/50 hover:text-[#F2F2F3] text-[#A1A1A6] transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {isLoadingBriefing ? "Generating..." : "Generate Briefing"}
+              </button>
             </div>
           </motion.div>
         </div>

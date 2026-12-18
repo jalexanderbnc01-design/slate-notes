@@ -5,7 +5,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Sparkles, BookOpen, Languages, Wand2 } from "lucide-react";
+import { Sparkles, BookOpen, Languages, Wand2, Bot } from "lucide-react";
 
 interface SelectionState {
   text: string;
@@ -127,10 +127,11 @@ export default function AIContextMenu({ onAction }: AIContextMenuProps) {
   };
 
   const actions = [
-    { id: "explain", label: "Explain", icon: BookOpen, color: "text-[#FF8C32]" },
-    { id: "simplify", label: "Simplify", icon: Wand2, color: "text-emerald-400" },
-    { id: "translate", label: "Translate", icon: Languages, color: "text-[#FF8C32]" },
-    { id: "summarize", label: "Summarize", icon: Sparkles, color: "text-rose-400" },
+    { id: "explain", label: "Explain", icon: BookOpen, color: "text-[#FF9038]" },
+    { id: "simplify", label: "Simplify", icon: Wand2, color: "text-[#A1A1A6]" },
+    { id: "translate", label: "Translate", icon: Languages, color: "text-[#A1A1A6]" },
+    { id: "summarize", label: "Summarize", icon: Sparkles, color: "text-[#FF9038]" },
+    { id: "run-bot", label: "Run Bot", icon: Bot, color: "text-[#FF9038]" },
   ];
 
   return (
@@ -142,7 +143,7 @@ export default function AIContextMenu({ onAction }: AIContextMenuProps) {
         exit={{ opacity: 0, y: isTooCloseToTop ? -8 : 8, scale: 0.95 }}
         transition={{ type: "spring", stiffness: 450, damping: 28 }}
         style={style}
-        className="fixed z-50 flex items-center gap-1 p-1.5 rounded-xl bg-[#202124]/92 backdrop-blur-xl border border-white/[0.09] shadow-[0_20px_50px_rgba(0,0,0,0.65)] select-none"
+        className="fixed z-50 flex items-center gap-1 p-1.5 rounded-xl bg-[#262628]/90 backdrop-blur-xl border border-white/[0.10] shadow-[0_20px_50px_rgba(0,0,0,0.65)] select-none"
         onMouseDown={(e) => {
           // Prevent the browser selection from clearing when clicking the floating menu buttons
           e.preventDefault();
@@ -161,7 +162,7 @@ export default function AIContextMenu({ onAction }: AIContextMenuProps) {
                 onAction(action.id, text);
                 dismiss();
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase tracking-wider text-[#A0A0A0] hover:text-[#F1F1F1] hover:bg-[#292B2E] active:scale-95 transition-all duration-150 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-mono uppercase tracking-wider text-[#A1A1A6] hover:text-[#F2F2F3] hover:bg-[#303033] active:scale-95 transition-all duration-150 cursor-pointer"
             >
               <Icon className={`w-3.5 h-3.5 ${action.color}`} />
               <span>{action.label}</span>

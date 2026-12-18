@@ -27,7 +27,7 @@ const QUICK_PROMPTS = [
 const welcomeMessage = (): ChatMessage => ({
   id: "welcome",
   role: "assistant",
-  content: "👋 Hello! I am your AI Reading Companion. I've analyzed this Notion page. Ask me to summarize it, explain concepts, translate sections, or answer any questions you have!",
+  content: "Hello. I am your AI Companion for this document. Ask me to summarize sections, clarify concepts, translate passages, or answer questions from the active context.",
   timestamp: new Date().toISOString()
 });
 

@@ -1,9 +1,116 @@
-/* Slate Notes — inspector component styles (Phase R0.4)
- * STATUS: placeholder created in R0. The live rules for this component are
- * currently owned by the bridge-injected sheets listed in
- * SLATE_NOTES_CSS_INVENTORY.md. Migration into this file happens in R1+
- * only after each source sheet's dependencies are mapped.
- * All values MUST come from ../tokens.css — no literal colors, radii,
- * shadows, or timings in this file.
- */
+/* Slate Notes — Inspector Panel styles (Phase 2) */
 
+.slate-notes-inspector {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--sn-surface);
+  color: var(--sn-text);
+  font-size: var(--sn-text-base);
+}
+
+.slate-inspector-doc-summary {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--sn-border);
+  background: rgba(255, 255, 255, 0.015);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.slate-inspector-doc-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sn-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slate-inspector-doc-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--sn-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.slate-inspector-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--sn-border);
+  background: var(--sn-surface);
+}
+
+.slate-inspector-tab {
+  flex: 1;
+  height: 28px;
+  border-radius: var(--sn-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sn-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--sn-dur-fast) var(--sn-ease), color var(--sn-dur-fast) var(--sn-ease);
+}
+
+.slate-inspector-tab:hover {
+  background: var(--sn-surface-hover);
+  color: var(--sn-text);
+}
+
+.slate-inspector-tab.is-active {
+  background: var(--sn-surface-selected);
+  border-color: var(--sn-border-strong);
+  color: var(--sn-accent-text);
+  font-weight: 600;
+}
+
+/* Flat property rows */
+.slate-inspector-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: var(--sn-row-height, 30px);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--sn-line-faint);
+}
+
+.slate-inspector-row:last-child {
+  border-bottom: 0;
+}
+
+.slate-inspector-label {
+  font-size: 11px;
+  color: var(--sn-text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slate-inspector-diagnostics-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 8px;
+  margin-top: 6px;
+  border-radius: var(--sn-radius-sm);
+  border: 1px solid var(--sn-border);
+  background: var(--sn-bg);
+  color: var(--sn-text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.slate-inspector-diagnostics-toggle:hover {
+  color: var(--sn-text);
+  background: var(--sn-surface-hover);
+}

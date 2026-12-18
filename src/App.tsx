@@ -30,7 +30,8 @@ import {
   Clock,
   Cpu,
   Settings,
-  ChevronsRight
+  ChevronsRight,
+  Bot
 } from "lucide-react";
 
 import { ReadingTheme, TypographySettings, SavedDocument, HighlightNote } from "./types";
@@ -62,6 +63,9 @@ import CyberneticSheets from "./components/CyberneticSheets";
 import AppDialogHost from "./components/AppDialogHost";
 import AIApprovalDialog from "./components/AIApprovalDialog";
 import { aiGate } from "./lib/aiGate";
+import BotCenterModal, { BotCenterTab } from "./components/BotCenterModal";
+import { botSystem, useBotSystem } from "./lib/botSystem";
+import { useStudioPrefs } from "./lib/studioPrefs";
 
 export default function App() {
   // Themes and Typography State
@@ -121,6 +125,19 @@ export default function App() {
   const [settingsInitialCategory, setSettingsInitialCategory] = useState<any>("connections");
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [isBotCenterOpen, setIsBotCenterOpen] = useState(false);
+  const [botCenterTab, setBotCenterTab] = useState<BotCenterTab>("overview");
+  const [botCenterBotId, setBotCenterBotId] = useState<string | undefined>(undefined);
+  const [botSelectedSnippet, setBotSelectedSnippet] = useState<string>("");
+  const [botDocOverride, setBotDocOverride] = useState<{
+    id?: string;
+    title?: string;
+    source?: string;
+    content?: string;
+    workspace?: string;
+  } | null>(null);
+  const botState = useBotSystem();
+  const { density } = useStudioPrefs();
   
   // Cognitive Reading & Interactive States
   const [bionicMode, setBionicMode] = useState(false);
@@ -232,6 +249,141 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [zoomFactor, setZoomFactor] = useState(100);
+  const [aiModeLabel, setAiModeLabel] = useState(() => aiGate.getMode());
+  const [bridgeStatus, setBridgeStatus] = useState<{
+    activePane?: string;
+    splitActive?: boolean;
+    mode?: string;
+    wordCount?: number;
+    readTime?: number;
+    saveStatus?: string;
+    workspace?: string;
+    notionStatus?: string;
+    pageViewActive?: boolean;
+    pageViewZoom?: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const onStatusUpdate = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (detail && typeof detail === "object") {
+        setBridgeStatus(detail);
+      }
+    };
+    const onAiModeChanged = () => {
+      setAiModeLabel(aiGate.getMode());
+    };
+    const onOpenBotCenter = (ev: Event) => {
+      const d = (ev as CustomEvent).detail || {};
+      if (d.tab) setBotCenterTab(d.tab as BotCenterTab);
+      if (d.botId) setBotCenterBotId(d.botId);
+      if (d.selectedText) setBotSelectedSnippet(String(d.selectedText));
+      if (d.documentId || d.documentTitle || d.documentContent) {
+        setBotDocOverride({
+          id: d.documentId,
+          title: d.documentTitle,
+          source: d.documentSource,
+          content: d.documentContent,
+          workspace: d.workspace,
+        });
+      }
+      setIsBotCenterOpen(true);
+    };
+    const onBotApplyProposal = (ev: Event) => {
+      const d = (ev as CustomEvent).detail || {};
+      if (!d.documentId || !d.afterContent) return;
+      setSavedDocs((prev) => {
+        const exists = prev.some((docItem) => docItem.id === d.documentId);
+        if (!exists) return prev;
+        const updated = prev.map((docItem) =>
+          docItem.id === d.documentId && !docItem.url
+            ? { ...docItem, markdown: String(d.afterContent) }
+            : docItem
+        );
+        localStorage.setItem("notion_reskinner_library", JSON.stringify(updated));
+        return updated;
+      });
+      setActiveDoc((current) =>
+        current.id === d.documentId && !current.url
+          ? { ...current, markdown: String(d.afterContent) }
+          : current
+      );
+      showToast(`Applied approved suggestion from ${d.botName || "Bot"} to "${d.documentTitle || "document"}".`);
+    };
+    const onRunBotEvent = (ev: Event) => {
+      const d = (ev as CustomEvent).detail || {};
+      if (!d.botId) {
+        setBotCenterTab("overview");
+        setIsBotCenterOpen(true);
+        return;
+      }
+      const targetBot = botSystem.getState().bots.find((b) => b.id === d.botId);
+      if (targetBot && !targetBot.enabled) {
+        botSystem.updateBot(targetBot.id, { enabled: true });
+      }
+      const canvas = document.getElementById("reading-article-canvas");
+      void botSystem.runBot({
+        botId: d.botId,
+        operation: d.operation,
+        reason: d.reason || "Triggered from Slate workspace",
+        documentId: d.documentId || canvas?.dataset?.documentId || activeDoc.id,
+        documentTitle: d.documentTitle || bridgeStatus?.workspace ? (document.querySelector("#reading-article-canvas h1")?.textContent?.trim() || activeDoc.title) : activeDoc.title,
+        documentSource: d.documentSource || canvas?.dataset?.source || (activeDoc.url ? "notion" : "local"),
+        documentContent: d.documentContent || canvas?.innerText || activeDoc.markdown,
+        selectedText: d.selectedText,
+        workspace: d.workspace || bridgeStatus?.workspace || "Personal",
+      });
+    };
+    (window as any).__slateNotesBots = {
+      open: (tab: BotCenterTab = "overview", botId?: string, context?: { documentId?: string; documentTitle?: string; documentSource?: string; documentContent?: string; selectedText?: string; workspace?: string }) => {
+        setBotCenterTab(tab);
+        if (botId) setBotCenterBotId(botId);
+        if (context?.selectedText) setBotSelectedSnippet(context.selectedText);
+        if (context && (context.documentId || context.documentTitle || context.documentContent)) {
+          setBotDocOverride({
+            id: context.documentId,
+            title: context.documentTitle,
+            source: context.documentSource,
+            content: context.documentContent,
+            workspace: context.workspace,
+          });
+        }
+        setIsBotCenterOpen(true);
+      },
+      run: (botId: string, ctx?: any) => onRunBotEvent(new CustomEvent("slate-notes:run-bot", { detail: { botId, ...(ctx || {}) } })),
+      getState: () => botSystem.getState(),
+      pauseAll: (paused: boolean) => botSystem.pauseAllBots(paused),
+    };
+    const onOpenSettings = (ev: Event) => {
+      const d = (ev as CustomEvent).detail || {};
+      const cat = String(d.category || "general");
+      setSettingsInitialCategory(cat);
+      setIsSettingsOpen(true);
+      if (cat === "pageview" || cat === "navigator") {
+        setTimeout(() => {
+          (document as any).__slatePhase5?.openCategory?.(cat);
+        }, 60);
+      }
+    };
+    window.addEventListener("slate-notes:status-update", onStatusUpdate);
+    document.addEventListener("slate-notes:status-update", onStatusUpdate);
+    window.addEventListener("slate-notes:ai-mode-changed", onAiModeChanged);
+    window.addEventListener("slate-notes:open-bot-center", onOpenBotCenter);
+    window.addEventListener("slate-notes:run-bot", onRunBotEvent);
+    window.addEventListener("slate-notes:bot-apply-proposal", onBotApplyProposal);
+    window.addEventListener("slate-notes:open-settings", onOpenSettings);
+    document.addEventListener("slate-notes:open-settings", onOpenSettings);
+    return () => {
+      window.removeEventListener("slate-notes:status-update", onStatusUpdate);
+      document.removeEventListener("slate-notes:status-update", onStatusUpdate);
+      window.removeEventListener("slate-notes:ai-mode-changed", onAiModeChanged);
+      window.removeEventListener("slate-notes:open-bot-center", onOpenBotCenter);
+      window.removeEventListener("slate-notes:run-bot", onRunBotEvent);
+      window.removeEventListener("slate-notes:bot-apply-proposal", onBotApplyProposal);
+      window.removeEventListener("slate-notes:open-settings", onOpenSettings);
+      document.removeEventListener("slate-notes:open-settings", onOpenSettings);
+    };
+  }, [activeDoc, bridgeStatus?.workspace]);
 
   // Track scanning page IDs and last checked times
   const [scanningIds, setScanningIds] = useState<string[]>([]);
@@ -582,6 +734,14 @@ export default function App() {
   const handleContextAIAction = async (action: string, text: string) => {
     if (action === "highlight") {
       handleSaveHighlight(text, "#F59E0B"); // Save as amber highlight
+      return;
+    }
+    if (action === "run-bot") {
+      setBotSelectedSnippet(text);
+      setBotDocOverride(null);
+      setBotCenterTab("overview");
+      setBotCenterBotId("bot-document-editor");
+      setIsBotCenterOpen(true);
       return;
     }
 
@@ -1147,6 +1307,8 @@ export default function App() {
               </button>
             </nav>
 
+            <span className="slate-header-divider hidden sm:inline-block" aria-hidden="true" />
+
             <button
               onClick={() => setIsCommandPaletteOpen(true)}
               className="notes-header-compact h-7 min-h-7 py-0 px-2 rounded-md hover:bg-[#303033] text-xs font-medium flex items-center gap-1.5 transition-colors text-[#A1A1A6] hover:text-[#F2F2F3] whitespace-nowrap shrink-0 cursor-pointer"
@@ -1157,6 +1319,26 @@ export default function App() {
               <span className="hidden sm:inline">Commands</span>
               <kbd className="hidden lg:inline bg-white/[0.06] px-1 py-0.5 rounded text-[10px] font-mono text-[#A1A1A6]">⌘K</kbd>
             </button>
+
+            <button
+              onClick={() => {
+                setBotCenterTab("overview");
+                setIsBotCenterOpen(true);
+              }}
+              className="notes-header-compact h-7 min-h-7 py-0 px-2 rounded-md hover:bg-[#303033] text-xs font-medium flex items-center gap-1.5 transition-colors text-[#A1A1A6] hover:text-[#F2F2F3] whitespace-nowrap shrink-0 cursor-pointer relative"
+              title="Open Slate Notes Bot Center"
+              id="header-btn-bots"
+            >
+              <Bot className="w-4 h-4 text-[#FF9038]" />
+              <span className="hidden sm:inline">Bots</span>
+              {botState.approvals.filter((a) => a.status === "pending").length > 0 && (
+                <span className="px-1 rounded bg-[#FF9038] text-[#101012] text-[10px] font-bold font-mono leading-tight">
+                  {botState.approvals.filter((a) => a.status === "pending").length}
+                </span>
+              )}
+            </button>
+
+            <span className="slate-header-divider hidden sm:inline-block" aria-hidden="true" />
 
             <button
               onClick={toggleRightSidebar}
@@ -1175,6 +1357,8 @@ export default function App() {
               <Sparkles className="w-4 h-4" />
               <span className="text-xs font-medium hidden lg:inline">Inspector</span>
             </button>
+
+            <span className="slate-header-divider hidden lg:inline-block" aria-hidden="true" />
 
             <button
               onClick={() => setIsSettingsOpen(true)}
@@ -1550,7 +1734,7 @@ export default function App() {
                           </code>
                         ),
                         table: ({ children }) => (
-                          <div className="overflow-x-auto my-6 rounded-md border border-white/[0.07]">
+                          <div className="sn-doc-table-wrap overflow-x-auto my-6 rounded-md border border-white/[0.07]">
                             <table className="w-full text-left text-xs sm:text-sm border-collapse">{children}</table>
                           </div>
                         ),
@@ -1778,6 +1962,31 @@ export default function App() {
         onDeleteSaved={handleDeleteSaved}
         linkStatuses={linkStatuses}
         setLinkStatuses={setLinkStatuses}
+        onOpenBotCenter={(tab?: any) => {
+          setIsSettingsOpen(false);
+          if (tab) setBotCenterTab(tab as BotCenterTab);
+          setIsBotCenterOpen(true);
+        }}
+      />
+
+      <BotCenterModal
+        isOpen={isBotCenterOpen}
+        initialTab={botCenterTab}
+        initialBotId={botCenterBotId}
+        onClose={() => {
+          setIsBotCenterOpen(false);
+          setBotSelectedSnippet("");
+          setBotDocOverride(null);
+        }}
+        activeDocument={{
+          id: botDocOverride?.id || document.getElementById("reading-article-canvas")?.dataset?.documentId || activeDoc.id,
+          title: botDocOverride?.title || document.querySelector("#reading-article-canvas h1")?.textContent?.trim() || activeDoc.title,
+          source: botDocOverride?.source || document.getElementById("reading-article-canvas")?.dataset?.source || (activeDoc.url ? "notion" : "local"),
+          content: botDocOverride?.content || document.getElementById("reading-article-canvas")?.innerText || activeDoc.markdown,
+          selectedText: botSelectedSnippet || undefined,
+          workspace: botDocOverride?.workspace || bridgeStatus?.workspace || "Personal",
+        }}
+        onNotify={showToast}
       />
 
       {/* AI INSIGHTS & DOCUMENT SUMMARY MODAL */}
@@ -1798,45 +2007,172 @@ export default function App() {
 
       {/* FLOATING NOTIFICATION TOAST */}
       {toastMessage && (
-        <div className="fixed bottom-16 right-6 z-50 bg-[#202124] text-[#F2F2F3] border border-white/[0.09] rounded-lg py-2 px-3.5 text-xs font-medium shadow-xl flex items-center gap-2 backdrop-blur-md">
+        <div className="fixed bottom-9 right-6 z-50 bg-[#262628]/95 text-[#F2F2F3] border border-white/[0.10] rounded-lg py-2 px-3.5 text-xs font-medium shadow-xl flex items-center gap-2 backdrop-blur-md">
           <Check className="w-4 h-4 text-[#FF9038]" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* FLOATING VIEWPORT ZOOM ISLAND */}
-      {!showDashboard && setZoomFactor !== undefined && (
-        <div 
-          className="fixed bottom-5 right-6 z-40 reading-toolbar-island gap-1.5 font-mono text-xs select-none text-[#F2F2F3] no-print tabular-nums"
-          id="floating-zoom-widget"
-        >
-          <button
-            onClick={() => setZoomFactor && setZoomFactor((prev: number) => Math.max(50, prev - 10))}
-            className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-[#303033] text-sm font-bold transition-colors cursor-pointer"
-            title="Zoom Out (Ctrl -)"
-          >
-            -
-          </button>
-          <span className="font-semibold text-[#FF9038] min-w-[38px] text-center">
-            {zoomFactor}%
+      {/* COMPACT 24PX APPLICATION STATUS BAR */}
+      <footer
+        id="app-bottom-statusbar"
+        className="sn-statusbar no-print"
+        role="status"
+        aria-label="Workspace Status Bar"
+      >
+        <div className="sn-statusbar-group min-w-0">
+          <span className="sn-statusbar-item" data-statusbar-pane="">
+            <span className="sn-statusbar-dot is-accent" />
+            <span>{bridgeStatus?.splitActive ? (bridgeStatus.activePane || "Pane A") : "Single Pane"}</span>
           </span>
           <button
-            onClick={() => setZoomFactor && setZoomFactor((prev: number) => Math.min(180, prev + 10))}
-            className="w-6 h-6 rounded-full flex items-center justify-center bg-white/[0.05] hover:bg-[#303033] text-sm font-bold transition-colors cursor-pointer"
-            title="Zoom In (Ctrl +)"
+            type="button"
+            onClick={() => {
+              setSettingsInitialCategory("appearance");
+              setIsSettingsOpen(true);
+            }}
+            className="sn-statusbar-btn sn-statusbar-hide-sm capitalize"
+            title="Change Interface Density"
+            data-statusbar-density=""
           >
-            +
+            <span>{density}</span>
           </button>
-          <div className="h-3 w-px bg-white/10 mx-0.5" />
+
+          <span className="sn-statusbar-sep" aria-hidden="true" />
+          <span className="sn-statusbar-item" data-statusbar-mode="">
+            {bridgeStatus?.mode || (activeDoc.url ? "Read-Only" : "Read")}
+          </span>
+          <span className="sn-statusbar-sep sn-statusbar-hide-sm" aria-hidden="true" />
+          <span className="sn-statusbar-item sn-statusbar-hide-sm" data-statusbar-save="">
+            {bridgeStatus?.saveStatus || "Saved"}
+          </span>
+        </div>
+
+        <div className="sn-statusbar-group">
+          <span className="sn-statusbar-item" data-statusbar-words="">
+            {(bridgeStatus?.wordCount ?? wordCount).toLocaleString()} words · {bridgeStatus?.readTime ?? readingTime} min
+          </span>
+          <span className="sn-statusbar-sep sn-statusbar-hide-sm" aria-hidden="true" />
+          <span className="sn-statusbar-item sn-statusbar-hide-sm" data-statusbar-workspace="">
+            {bridgeStatus?.workspace || "Personal"}
+          </span>
+          <span className="sn-statusbar-sep sn-statusbar-hide-sm" aria-hidden="true" />
           <button
-            onClick={() => setZoomFactor && setZoomFactor(100)}
-            className="text-[10px] hover:text-[#F2F2F3] text-[#A1A1A6] font-medium px-2 py-1 rounded-full hover:bg-[#303033] transition-colors cursor-pointer"
-            title="Reset Zoom (Ctrl 0)"
+            type="button"
+            onClick={() => {
+              setSettingsInitialCategory("connections");
+              setIsSettingsOpen(true);
+            }}
+            className="sn-statusbar-btn sn-statusbar-hide-sm"
+            title="Manage Notion & Connections"
+            data-statusbar-notion=""
           >
-            Reset
+            <span
+              className={`sn-statusbar-dot ${
+                bridgeStatus?.notionStatus === "Connected" || bridgeStatus?.notionStatus === "Live"
+                  ? "is-live"
+                  : bridgeStatus?.notionStatus === "Cached" || bridgeStatus?.notionStatus === "Degraded"
+                    ? "is-warn"
+                    : ""
+              }`}
+            />
+            <span>Notion: {bridgeStatus?.notionStatus || "Ready"}</span>
           </button>
         </div>
-      )}
+
+        <div className="sn-statusbar-group">
+          <button
+            type="button"
+            onClick={() => {
+              setSettingsInitialCategory("ai-usage-control");
+              setIsSettingsOpen(true);
+            }}
+            className="sn-statusbar-btn"
+            title="Configure AI Usage Control"
+            data-statusbar-ai=""
+          >
+            <ShieldCheck className="w-3 h-3 text-[#FF9038]" />
+            <span>
+              AI: {aiModeLabel === "manual_only" ? "Manual" : aiModeLabel === "automatic" ? "Auto" : "Ask"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const pendingCount = botState.approvals.filter((a) => a.status === "pending").length;
+              setBotCenterTab(pendingCount > 0 ? "approvals" : "overview");
+              setIsBotCenterOpen(true);
+            }}
+            className="sn-statusbar-btn sn-statusbar-hide-sm"
+            title="Open Slate Notes Bot Center"
+            data-statusbar-bots=""
+          >
+            <Bot className="w-3 h-3 text-[#FF9038]" />
+            <span>
+              {(() => {
+                const running = botState.bots.filter((b) => b.status === "Running").length;
+                const pending = botState.approvals.filter((a) => a.status === "pending").length;
+                if (botState.settings.globalPaused) return "Bots: Paused";
+                if (running > 0) return `Bots: ${running} running`;
+                if (pending > 0) return `Bots: ${pending} pending`;
+                return "Bots: Idle";
+              })()}
+            </span>
+          </button>
+
+          <span className="sn-statusbar-sep" aria-hidden="true" />
+
+          <div className="flex items-center gap-0.5" data-statusbar-zoom="">
+            <button
+              type="button"
+              onClick={() => {
+                if (bridgeStatus?.pageViewActive) {
+                  window.dispatchEvent(new CustomEvent("slate-notes:status-zoom", { detail: { delta: -10 } }));
+                } else {
+                  setZoomFactor((prev) => Math.max(50, prev - 10));
+                }
+              }}
+              className="sn-statusbar-btn px-1.5"
+              title="Zoom Out"
+              aria-label="Zoom Out"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (bridgeStatus?.pageViewActive) {
+                  window.dispatchEvent(new CustomEvent("slate-notes:status-zoom", { detail: { reset: true } }));
+                } else {
+                  setZoomFactor(100);
+                }
+              }}
+              className="sn-statusbar-btn is-accent tabular-nums min-w-[40px] justify-center"
+              title="Reset Zoom to 100%"
+            >
+              {bridgeStatus?.pageViewActive && bridgeStatus.pageViewZoom
+                ? `${Math.round(bridgeStatus.pageViewZoom)}%`
+                : `${zoomFactor}%`}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (bridgeStatus?.pageViewActive) {
+                  window.dispatchEvent(new CustomEvent("slate-notes:status-zoom", { detail: { delta: 10 } }));
+                } else {
+                  setZoomFactor((prev) => Math.min(180, prev + 10));
+                }
+              }}
+              className="sn-statusbar-btn px-1.5"
+              title="Zoom In"
+              aria-label="Zoom In"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </footer>
 
       {/* 🌟 FLOATING CONTEXTUAL AI SELECTION MENU */}
       <AIContextMenu onAction={handleContextAIAction} />
@@ -1863,6 +2199,11 @@ export default function App() {
         bionicMode={bionicMode}
         setBionicMode={setBionicMode}
         onOpenRSVP={() => setIsRSVPOpen(true)}
+        onOpenBotCenter={(tab, botId) => {
+          if (tab) setBotCenterTab(tab as BotCenterTab);
+          if (botId) setBotCenterBotId(botId);
+          setIsBotCenterOpen(true);
+        }}
       />
 
       {/* R7.6: styled replacement for alert/confirm/prompt (also used by the bridge) */}

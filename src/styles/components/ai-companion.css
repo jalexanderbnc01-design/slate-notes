@@ -1,9 +1,83 @@
-/* Slate Notes — ai-companion component styles (Phase R0.4)
- * STATUS: placeholder created in R0. The live rules for this component are
- * currently owned by the bridge-injected sheets listed in
- * SLATE_NOTES_CSS_INVENTORY.md. Migration into this file happens in R1+
- * only after each source sheet's dependencies are mapped.
- * All values MUST come from ../tokens.css — no literal colors, radii,
- * shadows, or timings in this file.
- */
+/* Slate Notes — AI Companion, contextual popover, context pills, and diff review styles */
 
+.sn-ai-diff-card {
+  background: var(--sn-surface);
+  border: 1px solid var(--sn-line);
+  border-radius: var(--sn-radius-md);
+  overflow: hidden;
+}
+
+.sn-ai-diff-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sn-space-2);
+  padding: 7px 10px;
+  background: var(--sn-surface-elevated);
+  border-bottom: 1px solid var(--sn-border);
+  font-size: var(--sn-text-sm);
+  color: var(--sn-text);
+}
+
+.sn-ai-diff-body {
+  max-height: 240px;
+  overflow-y: auto;
+  font-family: var(--sn-font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 6px 0;
+  background: var(--sn-bg);
+}
+
+.sn-diff-line {
+  display: flex;
+  gap: 8px;
+  padding: 1px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sn-diff-line-add {
+  background: rgba(131, 214, 166, 0.12);
+  color: #b7ebd0;
+  border-left: 2px solid var(--sn-success);
+}
+
+.sn-diff-line-del {
+  background: rgba(244, 139, 139, 0.11);
+  color: #f6b7b7;
+  border-left: 2px solid var(--sn-error);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.sn-diff-line-eq {
+  color: var(--sn-text-secondary);
+  border-left: 2px solid transparent;
+}
+
+.sn-diff-gutter {
+  flex-shrink: 0;
+  width: 12px;
+  color: var(--sn-text-muted);
+  user-select: none;
+}
+
+.sn-svg-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sn-svg-icon svg {
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

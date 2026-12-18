@@ -42,33 +42,11 @@ export default function AIContextResultCard({
   };
 
   const getActionGradient = () => {
-    switch (action) {
-      case "explain":
-        return "from-[#FF8C32]/15 to-[#202124]/90 border-[#FF8C32]/30";
-      case "simplify":
-        return "from-emerald-500/15 to-[#202124]/90 border-emerald-500/30";
-      case "translate":
-        return "from-[#FF8C32]/15 to-[#202124]/90 border-[#FF8C32]/30";
-      case "summarize":
-        return "from-rose-500/15 to-[#202124]/90 border-rose-500/30";
-      default:
-        return "from-[#FF8C32]/15 to-[#202124]/90 border-[#FF8C32]/30";
-    }
+    return "from-[#FF9038]/10 to-[#18181A]/95 border-white/[0.10]";
   };
 
   const getActionBadgeColor = () => {
-    switch (action) {
-      case "explain":
-        return "bg-[#FF8C32]/15 text-[#FF8C32] border-[#FF8C32]/25";
-      case "simplify":
-        return "bg-emerald-500/15 text-emerald-300 border-emerald-500/20";
-      case "translate":
-        return "bg-[#FF8C32]/15 text-[#FF8C32] border-[#FF8C32]/25";
-      case "summarize":
-        return "bg-rose-500/15 text-rose-300 border-rose-500/20";
-      default:
-        return "bg-[#FF8C32]/15 text-[#FF8C32] border-[#FF8C32]/25";
-    }
+    return "bg-[#FF9038]/12 text-[#FF9038] border-[#FF9038]/25";
   };
 
   const handleSendToChatClick = () => {

@@ -47,6 +47,17 @@ export const NOTES_STORAGE_KEYS: readonly string[] = Object.freeze([
   "slate_notes_page_view_v1",
   "slate_notes_read_width_v1",
   "slate_notes_workspace_v1",
+  // Phase 2 studio preferences
+  "slate_notes_ui_density_v1",
+  "slate_notes_glass_blur_v1",
+  "slate_notes_diagnostics_expanded_v1",
+  "slate_notes_compare_mode_v1",
+  // Bot system (Section 1.8)
+  "slate_notes_bots_v1",
+  "slate_notes_bot_approvals_v1",
+  "slate_notes_bot_history_v1",
+  "slate_notes_bot_workflows_v1",
+  "slate_notes_bot_settings_v1",
   // Shell window host state for the Notes window
   "slate_notes_active_page",
   "slate_notes_search",

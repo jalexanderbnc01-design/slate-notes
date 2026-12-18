@@ -50,6 +50,8 @@ import CyberneticSheets from "./CyberneticSheets";
 import { appDialog } from "../lib/appDialog";
 import { clearNotesStorage } from "../lib/notesStorage";
 import { aiGate, AIUsageMode, AIHistoryEntry } from "../lib/aiGate";
+import { botSystem, useBotSystem } from "../lib/botSystem";
+import { useStudioPrefs, DENSITY_ROW_HEIGHTS, UIDensity } from "../lib/studioPrefs";
 
 /* R7.3: single connection-state vocabulary. In Slate the state comes from the
  * Slate OS authority (/api/notion/health, relayed by notion-sync-guard.js);
@@ -78,6 +80,7 @@ interface SettingsModalProps {
   onDeleteSaved: (id: string) => void;
   linkStatuses: Record<string, { status: 'idle' | 'checking' | 'public' | 'private' | 'error'; details?: string }>;
   setLinkStatuses: React.Dispatch<React.SetStateAction<Record<string, { status: 'idle' | 'checking' | 'public' | 'private' | 'error'; details?: string }>>>;
+  onOpenBotCenter?: (tab?: string) => void;
 }
 
 export type SettingsCategory =
@@ -85,11 +88,14 @@ export type SettingsCategory =
   | "appearance"
   | "editor"
   | "reading"
+  | "pageview"
+  | "navigator"
   | "import-sources"
   | "connections"
   | "slate-os"
   | "ai-companion"
   | "ai-usage-control"
+  | "bot-system"
   | "story-vault"
   | "knowledge-graph"
   | "data-storage"
@@ -107,8 +113,11 @@ export default function SettingsModal({
   onImport,
   onDeleteSaved,
   linkStatuses,
-  setLinkStatuses
+  setLinkStatuses,
+  onOpenBotCenter
 }: SettingsModalProps) {
+  const botSystemState = useBotSystem();
+  const { density, setDensity, glassBlur, setGlassBlur } = useStudioPrefs();
   const [activeCategory, setActiveCategory] = useState<SettingsCategory>(initialCategory || "connections");
   const [searchQuery, setSearchQuery] = useState("");
   /* R6.2: collapsed-group state, persisted so the nav remembers itself. */
@@ -129,6 +138,19 @@ export default function SettingsModal({
       setActiveCategory(initialCategory);
     }
   }, [initialCategory, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const bridgeP5 = (document as any).__slatePhase5;
+    if (activeCategory === "pageview" || activeCategory === "navigator") {
+      const timer = setTimeout(() => {
+        bridgeP5?.openCategory?.(activeCategory);
+      }, 40);
+      return () => clearTimeout(timer);
+    } else {
+      bridgeP5?.restoreReact?.();
+    }
+  }, [isOpen, activeCategory]);
 
   // Persistent preferences state
   const [fontSize, setFontSize] = useState<number>(() => Number(localStorage.getItem("stylo_font_size") || 18));
@@ -374,22 +396,28 @@ export default function SettingsModal({
    * content branches (activeCategory), so no branch logic changed.
    * "pageview" and "navigator" are rendered by the Slate bridge
    * (setupPhase5Settings) into the matching [data-settings-subs] slot. */
-  const settingsGroups: { id: string; label: string; icon: typeof Sliders; subs: { id: string; label: string; bridge?: boolean }[] }[] = [
-    { id: "general-group", label: "General", icon: Sliders, subs: [{ id: "general", label: "Preferences" }] },
-    { id: "appearance-group", label: "Appearance", icon: Palette, subs: [{ id: "appearance", label: "Themes & Typography" }] },
-    { id: "editor-reading", label: "Editor & Reading", icon: Type, subs: [{ id: "editor", label: "Editor" }, { id: "reading", label: "Reading Modes" }] },
-    { id: "pageview-group", label: "Page View", icon: LayoutTemplate, subs: [{ id: "pageview", label: "Page View", bridge: true }] },
-    { id: "navigator-group", label: "Navigator", icon: ListTree, subs: [{ id: "navigator", label: "Navigator", bridge: true }] },
-    { id: "connections-group", label: "Connections & Import", icon: Download, subs: [{ id: "import-sources", label: "Import & Sources" }, { id: "connections", label: "Notion & Connections" }] },
-    { id: "ai-context", label: "AI & Context", icon: Sparkles, subs: [{ id: "ai-companion", label: "AI Companion" }, { id: "ai-usage-control", label: "AI Usage Control" }, { id: "knowledge-graph", label: "Knowledge Graph" }] },
-    { id: "workspaces", label: "Workspaces", icon: Bookmark, subs: [{ id: "story-vault", label: "Story Vault" }, { id: "slate-os", label: "Slate OS Management" }] },
-    { id: "advanced-group", label: "Advanced", icon: Shield, subs: [{ id: "data-storage", label: "Data & Storage" }, { id: "keyboard-shortcuts", label: "Keyboard Shortcuts" }, { id: "advanced", label: "Advanced" }, { id: "about", label: "About" }] },
+  const settingsGroups: { id: string; label: string; icon: typeof Sliders; subs: { id: string; label: string; bridge?: boolean; keywords?: string }[] }[] = [
+    { id: "general-group", label: "General", icon: Sliders, subs: [{ id: "general", label: "Preferences", keywords: "autosave session startup workspace" }] },
+    { id: "appearance-group", label: "Appearance", icon: Palette, subs: [{ id: "appearance", label: "Themes, Density & Glass", keywords: "density compact standard comfortable 26px 30px 36px frosted glass blur palette" }] },
+    { id: "editor-reading", label: "Editor & Reading", icon: Type, subs: [{ id: "editor", label: "Editor", keywords: "font size line height typography" }, { id: "reading", label: "Reading Modes", keywords: "rsvp speed bionic reading fixation wpm" }] },
+    { id: "pageview-group", label: "Page View", icon: LayoutTemplate, subs: [{ id: "pageview", label: "Page View", bridge: true, keywords: "paper letter a4 legal tabloid orientation portrait landscape margin ruler grid guide minimap width" }] },
+    { id: "navigator-group", label: "Navigator", icon: ListTree, subs: [{ id: "navigator", label: "Navigator", bridge: true, keywords: "tree notion branch custom group export import reset width panel" }] },
+    { id: "connections-group", label: "Connections & Import", icon: Download, subs: [{ id: "import-sources", label: "Import & Sources", keywords: "url paste registry spreadsheet" }, { id: "connections", label: "Notion & Connections", keywords: "token api notion obsidian google drive sync test" }] },
+    { id: "ai-context", label: "AI & Context", icon: Sparkles, subs: [{ id: "ai-companion", label: "AI Companion", keywords: "context menu explain gemini ollama" }, { id: "ai-usage-control", label: "AI Usage Control", keywords: "manual ask before automatic approval history session" }, { id: "bot-system", label: "Bot System", keywords: "bot pause template workflow agent" }, { id: "knowledge-graph", label: "Knowledge Graph", keywords: "links citations clusters" }] },
+    { id: "workspaces", label: "Workspaces", icon: Bookmark, subs: [{ id: "story-vault", label: "Story Vault", keywords: "story chapters scenes bible characters locations" }, { id: "slate-os", label: "Slate OS Management", keywords: "cybernetic sheets workspace host" }] },
+    { id: "advanced-group", label: "Advanced", icon: Shield, subs: [{ id: "data-storage", label: "Data & Storage", keywords: "export backup json local storage" }, { id: "keyboard-shortcuts", label: "Keyboard Shortcuts", keywords: "cmd ctrl escape f11 hotkey" }, { id: "advanced", label: "Advanced", keywords: "reset clear cache diagnostics" }, { id: "about", label: "About", keywords: "version license" }] },
   ];
 
+  const q = searchQuery.trim().toLowerCase();
   const filteredGroups = settingsGroups
     .map((g) => ({
       ...g,
-      subs: g.subs.filter((s) => s.label.toLowerCase().includes(searchQuery.toLowerCase())),
+      subs: g.subs.filter((s) =>
+        !q ||
+        s.label.toLowerCase().includes(q) ||
+        g.label.toLowerCase().includes(q) ||
+        (s.keywords || "").includes(q)
+      ),
     }))
     .filter((g) => g.subs.length > 0);
 
@@ -511,9 +539,25 @@ export default function SettingsModal({
             {/* 1. GENERAL */}
             {activeCategory === "general" && (
               <div className="space-y-6 max-w-4xl animate-fade-in">
-                <div>
-                  <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">General Preferences</h3>
-                  <p className="text-xs text-[#A0A0A0] mt-0.5">Configure default launch state, window behavior, and session telemetry.</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">General Preferences</h3>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">Configure default launch state, window behavior, and workspace session saving.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await appDialog.confirm({
+                        title: "Reset General preferences?",
+                        message: "Restore Autosave Workspace Session to enabled.",
+                        confirmLabel: "Reset",
+                      });
+                      if (ok) setAutosaveEnabled(true);
+                    }}
+                    className="h-7 px-3 rounded-md bg-[#262628] hover:bg-[#303033] border border-white/[0.08] text-xs text-[#A1A1A6] hover:text-[#F2F2F3] cursor-pointer shrink-0"
+                  >
+                    Reset to Defaults
+                  </button>
                 </div>
 
                 <div className="space-y-4 p-6 rounded-xl bg-[#202124] border border-white/[0.07]">
@@ -536,9 +580,78 @@ export default function SettingsModal({
             {/* 2. APPEARANCE */}
             {activeCategory === "appearance" && (
               <div className="space-y-6 max-w-4xl animate-fade-in">
-                <div>
-                  <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Appearance & Themes</h3>
-                  <p className="text-xs text-[#A0A0A0] mt-0.5">Customize visual aesthetics, color palettes, and frosted glass effects.</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Appearance, Density & Materials</h3>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">Customize interface row density, frosted glass surfaces, and reading color palettes.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await appDialog.confirm({
+                        title: "Reset Appearance defaults?",
+                        message: "Restore Standard (30px) density, frosted glass materials, and default Graphite theme.",
+                        confirmLabel: "Reset",
+                      });
+                      if (ok) {
+                        setDensity("standard");
+                        setGlassBlur(true);
+                        setTheme(READING_THEMES[0]);
+                      }
+                    }}
+                    className="h-7 px-3 rounded-md bg-[#262628] hover:bg-[#303033] border border-white/[0.08] text-xs text-[#A1A1A6] hover:text-[#F2F2F3] cursor-pointer shrink-0"
+                  >
+                    Reset to Defaults
+                  </button>
+                </div>
+
+                {/* Interface Density Selector (26px / 30px / 36px) */}
+                <div className="space-y-3">
+                  <h4 className="text-xs font-mono uppercase tracking-wider text-[#A0A0A0] font-semibold">Interface Density</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-settings-density="">
+                    {(
+                      [
+                        { id: "compact", title: "Compact", purpose: "Large libraries & deep research" },
+                        { id: "standard", title: "Standard (Default)", purpose: "Balanced default studio" },
+                        { id: "comfortable", title: "Comfortable", purpose: "Spacious reading & focus" },
+                      ] as Array<{ id: UIDensity; title: string; purpose: string }>
+                    ).map((opt) => {
+                      const selected = density === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          data-density-option={opt.id}
+                          onClick={() => setDensity(opt.id)}
+                          className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            selected
+                              ? "bg-[#FF9038]/12 border-[#FF9038]"
+                              : "bg-[#202124] border-white/[0.07] hover:bg-[#292B2E]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-semibold text-[#F1F1F1]">{opt.title}</span>
+                            <span className="text-[11px] font-mono text-[#FF9038]">{DENSITY_ROW_HEIGHTS[opt.id]}px</span>
+                          </div>
+                          <div className="text-[11px] text-[#A0A0A0] mt-1">{opt.purpose}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Frosted Glass Materials */}
+                <div className="p-4 rounded-xl bg-[#202124] border border-white/[0.07] flex items-center justify-between">
+                  <div>
+                    <h4 className="text-sm font-semibold text-[#F1F1F1]">Frosted Glass Materials</h4>
+                    <p className="text-xs text-[#A0A0A0]">Apply subtle backdrop blur to floating menus, command palette, and contextual popovers.</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={glassBlur}
+                    onChange={(e) => setGlassBlur(e.target.checked)}
+                    className="w-4 h-4 accent-[#FF9038] rounded cursor-pointer"
+                  />
                 </div>
 
                 <div className="space-y-3">
@@ -572,9 +685,28 @@ export default function SettingsModal({
             {/* 3. EDITOR */}
             {activeCategory === "editor" && (
               <div className="space-y-6 max-w-4xl animate-fade-in">
-                <div>
-                  <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Editor & Typography</h3>
-                  <p className="text-xs text-[#A0A0A0] mt-0.5">Tune font sizes, line spacing, document width, and editorial margins.</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Editor & Typography</h3>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">Tune font sizes, line spacing, document width, and editorial margins.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await appDialog.confirm({
+                        title: "Reset Editor typography?",
+                        message: "Restore default 18px font size and 1.7 line height.",
+                        confirmLabel: "Reset",
+                      });
+                      if (ok) {
+                        setFontSize(18);
+                        setLineHeight(1.7);
+                      }
+                    }}
+                    className="h-7 px-3 rounded-md bg-[#262628] hover:bg-[#303033] border border-white/[0.08] text-xs text-[#A1A1A6] hover:text-[#F2F2F3] cursor-pointer shrink-0"
+                  >
+                    Reset to Defaults
+                  </button>
                 </div>
 
                 <div className="p-6 rounded-xl bg-[#202124] border border-white/[0.07] space-y-5">
@@ -615,9 +747,25 @@ export default function SettingsModal({
             {/* 4. READING */}
             {activeCategory === "reading" && (
               <div className="space-y-6 max-w-4xl animate-fade-in">
-                <div>
-                  <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Reading Sanctuaries (RSVP & Bionic)</h3>
-                  <p className="text-xs text-[#A0A0A0] mt-0.5">Customize rapid serial visual presentation and bionic reading fixation thresholds.</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Reading Sanctuaries (RSVP & Bionic)</h3>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">Customize rapid serial visual presentation and bionic reading fixation thresholds.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await appDialog.confirm({
+                        title: "Reset Reading defaults?",
+                        message: "Restore RSVP WPM to 350.",
+                        confirmLabel: "Reset",
+                      });
+                      if (ok) setRsvpDefaultWpm(350);
+                    }}
+                    className="h-7 px-3 rounded-md bg-[#262628] hover:bg-[#303033] border border-white/[0.08] text-xs text-[#A1A1A6] hover:text-[#F2F2F3] cursor-pointer shrink-0"
+                  >
+                    Reset to Defaults
+                  </button>
                 </div>
 
                 <div className="p-6 rounded-xl bg-[#202124] border border-white/[0.07] space-y-5">
@@ -866,10 +1014,10 @@ export default function SettingsModal({
                     const pill = state === "connected"
                       ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
                       : state === "ready"
-                        ? "bg-blue-500/15 text-blue-400 border-blue-500/30"
+                        ? "bg-[#FF9038]/15 text-[#FF9038] border-[#FF9038]/30"
                         : state === "checking"
-                          ? "bg-white/5 text-[#A0A0A0] border-white/10"
-                          : "bg-white/5 text-[#A0A0A0] border-white/10";
+                          ? "bg-white/5 text-[#A1A1A6] border-white/10"
+                          : "bg-white/5 text-[#A1A1A6] border-white/10";
                     return (
                       <div key={row.id} className="flex items-center justify-between gap-3 py-1.5">
                         <div>
@@ -1102,7 +1250,7 @@ export default function SettingsModal({
 
                 {/* Mode selector */}
                 <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] space-y-3">
-                  <h4 className="text-sm font-semibold text-[#F1F1F1]">AI Usage Mode</h4>
+                  <h4 className="text-sm font-semibold text-[#F2F2F3]">AI Usage Mode</h4>
                   {(
                     [
                       { id: "manual_only",       label: "Manual Only",       desc: "Block all automatic AI usage. AI is never invoked in the background." },
@@ -1114,7 +1262,7 @@ export default function SettingsModal({
                       key={id}
                       className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
                         aiUsageMode === id
-                          ? "border-indigo-500/50 bg-indigo-500/10"
+                          ? "border-[#FF9038]/45 bg-[#FF9038]/10"
                           : "border-white/[0.06] hover:bg-white/[0.03]"
                       }`}
                     >
@@ -1124,11 +1272,11 @@ export default function SettingsModal({
                         value={id}
                         checked={aiUsageMode === id}
                         onChange={() => handleSetAiMode(id)}
-                        className="mt-0.5 accent-indigo-500 flex-shrink-0"
+                        className="mt-0.5 accent-[#FF9038] flex-shrink-0"
                       />
                       <div>
-                        <p className="text-sm font-medium text-[#F1F1F1]">{label}</p>
-                        <p className="text-xs text-[#A0A0A0] mt-0.5">{desc}</p>
+                        <p className="text-sm font-medium text-[#F2F2F3]">{label}</p>
+                        <p className="text-xs text-[#A1A1A6] mt-0.5">{desc}</p>
                       </div>
                     </label>
                   ))}
@@ -1137,14 +1285,14 @@ export default function SettingsModal({
                 {/* Session approvals */}
                 <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-semibold text-[#F1F1F1]">Session Approvals</h4>
-                    <p className="text-xs text-[#A0A0A0] mt-0.5">
+                    <h4 className="text-sm font-semibold text-[#F2F2F3]">Session Approvals</h4>
+                    <p className="text-xs text-[#A1A1A6] mt-0.5">
                       Operations approved with "Allow Session" are remembered until the page is reloaded.
                     </p>
                   </div>
                   <button
                     onClick={() => { aiGate.clearSessionApprovals(); }}
-                    className="px-3 py-1.5 text-xs font-medium bg-zinc-700 hover:bg-zinc-600 text-zinc-200 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 text-xs font-medium bg-[#262628] hover:bg-[#303033] text-[#F2F2F3] border border-white/[0.08] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Clear Session
                   </button>
@@ -1154,41 +1302,95 @@ export default function SettingsModal({
                 <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-sm font-semibold text-[#F1F1F1]">AI Usage History</h4>
-                      <p className="text-xs text-[#A0A0A0] mt-0.5">Last {aiHistory.length} AI request decisions.</p>
+                      <h4 className="text-sm font-semibold text-[#F2F2F3]">AI Usage History</h4>
+                      <p className="text-xs text-[#A1A1A6] mt-0.5">Last {aiHistory.length} AI request decisions.</p>
                     </div>
                     <button
                       onClick={() => { aiGate.clearHistory(); setAiHistory([]); }}
-                      className="px-3 py-1.5 text-xs font-medium bg-zinc-700 hover:bg-red-700/60 text-zinc-200 rounded-lg transition-colors cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-medium bg-[#262628] hover:bg-red-500/20 text-[#F2F2F3] hover:text-red-300 border border-white/[0.08] rounded-lg transition-colors cursor-pointer"
                     >
                       Clear History
                     </button>
                   </div>
                   {aiHistory.length === 0 ? (
-                    <p className="text-xs text-[#A0A0A0] text-center py-4">No AI usage recorded yet.</p>
+                    <p className="text-xs text-[#8A8D94] text-center py-4">No AI usage recorded yet.</p>
                   ) : (
                     <div className="space-y-1 max-h-72 overflow-y-auto scrollbar-thin pr-1">
                       {aiHistory.map((entry) => (
                         <div
                           key={entry.id}
-                          className="flex items-center gap-3 px-3 py-2 rounded-lg bg-zinc-800/50 text-xs"
+                          className="flex items-center gap-3 px-3 py-2 rounded-lg bg-[#18181A] border border-white/[0.05] text-xs"
                         >
                           <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
                             entry.decision === "allow_session" || entry.decision === "allow_once" || entry.decision === "auto_allowed"
                               ? "bg-emerald-500"
                               : "bg-red-500"
                           }`} />
-                          <span className="text-zinc-300 flex-1 truncate">{entry.operation}</span>
-                          <span className="text-zinc-500 flex-shrink-0 capitalize">
+                          <span className="text-[#F2F2F3] flex-1 truncate">{entry.operation}</span>
+                          <span className="text-[#A1A1A6] flex-shrink-0 capitalize">
                             {entry.decision.replace(/_/g, " ")}
                           </span>
-                          <span className="text-zinc-600 flex-shrink-0 text-[10px]">
+                          <span className="text-[#8A8D94] flex-shrink-0 text-[10px] font-mono tabular-nums">
                             {new Date(entry.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </span>
                         </div>
                       ))}
                     </div>
                   )}
+                </div>
+              </div>
+            )}
+
+            {/* 8b. BOT SYSTEM */}
+            {activeCategory === "bot-system" && (
+              <div className="space-y-6 max-w-4xl animate-fade-in">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-[#F1F1F1] font-sans">Slate Notes Bot System</h3>
+                    <p className="text-xs text-[#A0A0A0] mt-0.5">
+                      Configure bot permissions, global pause state, approval defaults, and resource limits.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenBotCenter?.("overview")}
+                    className="h-8 px-3.5 rounded-lg bg-[#FF9038] hover:bg-[#ff9f52] text-[#101012] text-xs font-semibold cursor-pointer"
+                  >
+                    Open Bot Center
+                  </button>
+                </div>
+
+                <div className="p-5 rounded-xl bg-[#202124] border border-white/[0.07] space-y-4 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="text-sm font-semibold text-[#F1F1F1]">Pause All Bots</h4>
+                      <p className="text-[#A0A0A0] mt-0.5">Emergency safety halt blocking all bot executions.</p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={botSystemState.settings.globalPaused}
+                      onChange={(e) => botSystem.pauseAllBots(e.target.checked)}
+                      className="w-4 h-4 accent-[#FF9038] cursor-pointer"
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-3 pt-2 border-t border-white/[0.06]">
+                    <div className="p-3 rounded-lg bg-[#161618] border border-white/[0.06]">
+                      <div className="text-[#8A8D94]">Registered Bots</div>
+                      <div className="text-base font-semibold text-[#F2F2F3] mt-0.5">{botSystemState.bots.length}</div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-[#161618] border border-white/[0.06]">
+                      <div className="text-[#8A8D94]">Enabled Bots</div>
+                      <div className="text-base font-semibold text-emerald-300 mt-0.5">
+                        {botSystemState.bots.filter((b) => b.enabled).length}
+                      </div>
+                    </div>
+                    <div className="p-3 rounded-lg bg-[#161618] border border-white/[0.06]">
+                      <div className="text-[#8A8D94]">Pending Approvals</div>
+                      <div className="text-base font-semibold text-[#FF9038] mt-0.5">
+                        {botSystemState.approvals.filter((a) => a.status === "pending").length}
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

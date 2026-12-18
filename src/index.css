@@ -10,7 +10,15 @@
 @import "./styles/tokens.css";
 
 @import "tailwindcss";
-
+@import "./styles/utilities.css";
+@import "./styles/components/toolbar.css";
+@import "./styles/components/document.css";
+@import "./styles/components/ai-companion.css";
+@import "./styles/components/navigator.css";
+@import "./styles/components/tabs.css";
+@import "./styles/components/inspector.css";
+@import "./styles/components/page-view.css";
+@import "./styles/components/settings.css";
 
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
@@ -274,7 +282,7 @@ html[data-slate-editor-bridge="true"] #app-viewport > header { top: 64px; }
   #left-sidebar:not([hidden]):not(.slate-sidebar-collapsed) {
     position: fixed !important;
     top: 44px !important;
-    bottom: 0 !important;
+    bottom: 24px !important;
     left: 0 !important;
     width: 280px !important;
     min-width: 280px !important;
@@ -285,7 +293,7 @@ html[data-slate-editor-bridge="true"] #app-viewport > header { top: 64px; }
   #right-sidebar:not([hidden]):not(.slate-sidebar-collapsed) {
     position: fixed !important;
     top: 44px !important;
-    bottom: 0 !important;
+    bottom: 24px !important;
     right: 0 !important;
     left: auto !important;
     width: 320px !important;

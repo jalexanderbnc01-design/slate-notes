@@ -1,75 +1,68 @@
 /**
- * Slate Notes — Canonical Design Tokens (Phase R0.4)
- * ==================================================
+ * Slate Notes — Canonical Design Tokens (Phase 2 Graphite Precision Studio)
+ * =========================================================================
  * Single source of truth for the Slate Notes visual language.
- * Canonical palette: black / graphite gray / orange.
- *
- * Derivation: merged from the two pre-R0 token owners, reconciled to the
- * bridge's Graphite Glass table (SlateNotesEditorBridge.js "PHASE 6",
- * SLATE_NOTES_GRAPHITE_GLASS_TOKENS) and the compiled reader palette
- * (reader-Byuli2Ul.css :root --bg-* / --ink-* / --accent-*).
- *
- * STATUS (R7.4): the only definition of the --sn-* tokens. The bridge token
- * table was removed in R7.4; its two differing values (canvas #111214,
- * rule-bg 24,25,27) were the ones users saw, so they were adopted here.
- *
- * Naming convention: --sn-<role>[-<variant>]
+ * Palette: obsidian (#101012), graphite (#18181A / #1C1C1E), elevated (#262628),
+ * hover (#303033), crisp ink (#F2F2F3), muted ink (#A1A1A6), accent (#FF9038).
  */
 
 :root {
-  /* ---- Color: surfaces (dark graphite ramp, lightest -> darkest) ---- */
-  --sn-bg: #101012;                 /* app background (R2.2) */
-  --sn-canvas: #111214;             /* document canvas (R7.4: live value, was bridge-only) */
-  --sn-surface: #18181A;            /* navigator, panels */
-  --sn-surface-elevated: #262628;   /* toolbars, modals, popovers */
-  --sn-surface-hover: #303033;      /* hover state on list rows/buttons */
-  --sn-surface-selected: rgba(255, 144, 56, 0.14); /* selected row wash */
+  /* ---- Color: surfaces ---- */
+  --sn-bg: #101012;                 /* Application background */
+  --sn-surface: #18181A;            /* Navigator and Inspector sidebars */
+  --sn-canvas: #1C1C1E;             /* Document reading and editing surface */
+  --sn-surface-elevated: #262628;   /* Menus, popovers, controls */
+  --sn-surface-hover: #303033;      /* Interactive hover state */
+  --sn-surface-selected: rgba(255, 144, 56, 0.14);
 
   /* ---- Color: text ---- */
-  --sn-text: #F2F2F3;               /* primary */
-  --sn-text-secondary: #A1A1A6;     /* labels, meta */
-  --sn-text-muted: #8A8D94;         /* disabled, hints */
+  --sn-text: #F2F2F3;               /* Primary text */
+  --sn-text-secondary: #A1A1A6;     /* Secondary supporting text */
+  --sn-text-muted: #7C7F87;         /* Subtle hints and metadata */
 
-  /* ---- Color: accent (canonical orange) ---- */
-  --sn-accent: #FF9038;             /* primary action, focus, active tab */
-  --sn-accent-text: #FFB47A;        /* accent-tinted text on dark */
-  --sn-accent-strong: rgba(255, 144, 56, 0.42); /* accent borders */
-  --sn-accent-soft: rgba(255, 144, 56, 0.12);   /* accent wash */
+  /* ---- Color: accent ---- */
+  --sn-accent: #FF9038;             /* Active controls and selections */
+  --sn-accent-text: #FFB47A;
+  --sn-accent-strong: rgba(255, 144, 56, 0.42);
+  --sn-accent-soft: rgba(255, 144, 56, 0.12);
 
-  /* ---- Color: status ---- */
-  --sn-warning: #F5B942;            /* distinct semantic warning amber */
-  --sn-error: #f48b8b;
-  --sn-success: #83d6a6;
+  /* ---- Color: semantic status ---- */
+  --sn-success: #34C78A;            /* Verified positive states */
+  --sn-warning: #F5B942;            /* Attention required */
+  --sn-error: #EF5350;              /* Errors and failures */
 
-  /* ---- Color: borders and lines ---- */
-  --sn-border: rgba(255, 255, 255, 0.07);        /* subtle separators */
-  --sn-border-strong: rgba(255, 144, 56, 0.45);  /* emphasized/accent border */
-  --sn-line: rgba(255, 255, 255, 0.12);          /* hard rules */
-  --sn-line-faint: rgba(255, 255, 255, 0.045);   /* ghost rules */
+  /* ---- Color: dividers and hairlines ---- */
+  --sn-border: rgba(255, 255, 255, 0.07);
+  --sn-border-strong: rgba(255, 144, 56, 0.45);
+  --sn-line: rgba(255, 255, 255, 0.12);
+  --sn-line-faint: rgba(255, 255, 255, 0.045);
 
   /* ---- Glass material ---- */
   --sn-glass-bg: rgba(38, 38, 40, 0.88);
   --sn-glass-border: rgba(255, 255, 255, 0.10);
-  --sn-glass-blur: 20px;            /* backdrop-filter: blur(var(--sn-glass-blur)) */
+  --sn-glass-blur: 20px;
 
-  /* ---- Reader rule / measure furniture (Page View) ---- */
-  --sn-rule-bg: rgba(24, 25, 27, 0.94);
-  --sn-rule-tick: rgba(255, 255, 255, 0.2);
-  --sn-guide: #58c9df;              /* vertical guide lines */
-  --sn-measure: #65d89b;            /* measure markers */
-  --sn-paper-mini: #E3E3E7;         /* mini page preview */
+  /* ---- Page View ruler and guide furniture ---- */
+  --sn-rule-bg: rgba(24, 24, 26, 0.96);
+  --sn-rule-tick: rgba(242, 242, 243, 0.34);
+  --sn-rule-label: #B4B6BC;
+  --sn-guide: #58c9df;
+  --sn-measure: #34C78A;
+  --sn-paper-mini: #E3E3E7;
 
   /* ---- Typography ---- */
   --sn-font-ui: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --sn-font-serif: 'Playfair Display', Georgia, serif;      /* reading/display */
+  --sn-font-serif: 'Playfair Display', Georgia, serif;
   --sn-font-mono: 'JetBrains Mono', Consolas, monospace;
-  --sn-font-dyslexic: 'OpenDyslexic', var(--sn-font-ui);     /* accessibility */
+  --sn-font-dyslexic: 'OpenDyslexic', var(--sn-font-ui);
 
-  --sn-text-xs: 10px;
-  --sn-text-sm: 11px;
-  --sn-text-base: 12px;             /* bridge default control size */
-  --sn-text-md: 14px;
+  --sn-text-xs: 11px;
+  --sn-text-sm: 12px;
+  --sn-text-base: 13px;
+  --sn-text-md: 15px;
   --sn-text-lg: 16px;
+  --sn-doc-body: 15.5px;
+  --sn-doc-title: 30px;
 
   --sn-weight-regular: 400;
   --sn-weight-medium: 500;
@@ -85,15 +78,21 @@
   --sn-space-6: 24px;
   --sn-space-7: 32px;
 
-  /* ---- Component dimensions ---- */
-  --sn-navigator-width: 280px;      /* left sidebar default */
-  --sn-inspector-width: 320px;      /* right sidebar default */
+  /* ---- Dimensions & configurable density (Standard 30px default) ---- */
+  --sn-header-height: 44px;
+  --sn-statusbar-height: 24px;
+  --sn-control-height: 30px;
+  --sn-row-height: 30px;
+  --sn-navigator-width: 280px;
+  --sn-inspector-width: 320px;
   --sn-pane-min-width: 220px;
   --sn-pane-max-width: 480px;
-  --sn-toolbar-height: 34px;
-  --sn-tab-height: 26px;
-  --sn-article-width-narrow: 600px;
-  --sn-article-width-medium: 800px;
+  --sn-toolbar-height: 44px;
+  --sn-tab-height: 28px;
+  --sn-icon-size: 16px;
+  --sn-article-width-narrow: 640px;
+  --sn-article-width-medium: 760px;
+  --sn-article-width-wide: 960px;
   --sn-article-width-full: 1200px;
 
   /* ---- Border radii ---- */
@@ -105,29 +104,47 @@
   /* ---- Shadows ---- */
   --sn-shadow-1: 0 1px 3px rgba(0, 0, 0, 0.35);
   --sn-shadow-2: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --sn-shadow-3: 0 25px 50px -12px rgba(0, 0, 0, 0.45);   /* modals */
-  --sn-shadow-pop: 0 25px 80px rgba(0, 0, 0, 0.65);       /* search overlays */
+  --sn-shadow-3: 0 25px 50px -12px rgba(0, 0, 0, 0.48);
+  --sn-shadow-pop: 0 20px 60px rgba(0, 0, 0, 0.65);
 
   /* ---- Interaction states ---- */
-  --sn-focus-ring: 0 0 0 1px rgba(255, 140, 50, 0.7);
+  --sn-focus-ring: 0 0 0 2px rgba(255, 144, 56, 0.65);
   --sn-focus-ring-offset: -1px;
   --sn-disabled-opacity: 0.45;
 
   /* ---- Animation timing ---- */
-  --sn-dur-fast: 120ms;             /* hover / press */
-  --sn-dur-base: 180ms;             /* panels, tabs */
-  --sn-dur-slow: 320ms;             /* overlays, page transitions */
+  --sn-dur-fast: 120ms;
+  --sn-dur-base: 180ms;
+  --sn-dur-slow: 280ms;
   --sn-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --sn-ease-out: cubic-bezier(0, 0, 0.2, 1);
 
   /* ---- Scrollbars ---- */
   --sn-scrollbar-thumb: rgba(255, 255, 255, 0.14);
-  --sn-scrollbar-thumb-hover: rgba(255, 255, 255, 0.26);
-  --sn-scrollbar-width: 8px;
+  --sn-scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+  --sn-scrollbar-width: 7px;
 
-  /* ---- Responsive breakpoints (bridge/reader currently use Tailwind
-         lg = 1024px; declared here for R1 consolidation) ---- */
+  /* ---- Responsive breakpoints ---- */
   --sn-breakpoint-md: 768px;
   --sn-breakpoint-lg: 1024px;
   --sn-breakpoint-xl: 1440px;
+}
+
+/* Configurable Interface Density Modes */
+html[data-sn-density="compact"] {
+  --sn-row-height: 26px;
+}
+
+html[data-sn-density="standard"] {
+  --sn-row-height: 30px;
+}
+
+html[data-sn-density="comfortable"] {
+  --sn-row-height: 36px;
+}
+
+/* Optional glass-off accessibility / performance fallback */
+html[data-sn-glass="off"] {
+  --sn-glass-bg: #262628;
+  --sn-glass-blur: 0px;
 }

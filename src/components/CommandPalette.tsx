@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Compass, BookOpen, Layers, Zap, Sliders, Volume2, Maximize2, Palette } from "lucide-react";
+import { Search, Compass, BookOpen, Layers, Zap, Sliders, Volume2, Maximize2, Palette, Bot, Settings, Columns, Folder } from "lucide-react";
 import { ReadingTheme, SavedDocument } from "../types";
+import { botSystem } from "../lib/botSystem";
+import { openUnifiedSettings, setUIDensity, getUIDensity, UIDensity } from "../lib/studioPrefs";
 
 interface CommandPaletteProps {
   isOpen: boolean;
@@ -15,6 +17,7 @@ interface CommandPaletteProps {
   bionicMode: boolean;
   setBionicMode: (val: boolean) => void;
   onOpenRSVP: () => void;
+  onOpenBotCenter?: (tab?: string, botId?: string) => void;
 }
 
 export default function CommandPalette({
@@ -29,7 +32,8 @@ export default function CommandPalette({
   setFocusMode,
   bionicMode,
   setBionicMode,
-  onOpenRSVP
+  onOpenRSVP,
+  onOpenBotCenter
 }: CommandPaletteProps) {
   const [search, setSearch] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -44,14 +48,84 @@ export default function CommandPalette({
     }
   }, [isOpen]);
 
+  const customGroups: Array<{ id: string; name: string }> = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("slate_notes_custom_groups_v1") || "[]");
+      return Array.isArray(raw) ? raw.filter((g) => g && g.name) : [];
+    } catch {
+      return [];
+    }
+  })();
+
+  const botState = botSystem.getState();
+  const pendingApprovalCount = botState.approvals.filter((a) => a.status === "pending").length;
+  const activeDensity = getUIDensity();
+
   // Command items definitions
   const commands = [
+    // Interface density
+    ...(
+      [
+        ["compact", "Compact (26px rows)"],
+        ["standard", "Standard (30px rows · Default)"],
+        ["comfortable", "Comfortable (36px rows)"],
+      ] as Array<[UIDensity, string]>
+    ).map(([id, label]) => ({
+      id: `density-${id}`,
+      title: `Interface Density: ${label}${activeDensity === id ? " ✓" : ""}`,
+      category: "Appearance",
+      icon: Sliders,
+      action: () => setUIDensity(id),
+    })),
+    // Workspace & Layout modes
+    {
+      id: "workspace-split",
+      title: "Workspace: Toggle Split Pane",
+      category: "Workspace",
+      icon: Columns,
+      action: () => (document as any).__slateNotesPhase9?.toggleSplit?.(),
+    },
+    {
+      id: "workspace-compare",
+      title: "Workspace: Toggle Side-by-Side Compare View",
+      category: "Workspace",
+      icon: Columns,
+      action: () => (document as any).__slateNotesPhase9?.toggleCompareMode?.(),
+    },
+    {
+      id: "workspace-swap",
+      title: "Workspace: Swap Left & Right Panes",
+      category: "Workspace",
+      icon: Columns,
+      action: () => (document as any).__slateNotesPhase9?.swapPanes?.(),
+    },
+    {
+      id: "workspace-reveal",
+      title: "Navigator: Reveal Active Document in Tree",
+      category: "Workspace",
+      icon: Compass,
+      action: () => (document as any).__slateNotesNavigator?.revealActive?.(),
+    },
+    {
+      id: "workspace-pageview",
+      title: "View Mode: Switch to Page View",
+      category: "Workspace",
+      icon: Layers,
+      action: () => (document as any).__slatePhase4?.setPageMode?.("page"),
+    },
+    {
+      id: "workspace-readview",
+      title: "View Mode: Switch to Read View",
+      category: "Workspace",
+      icon: BookOpen,
+      action: () => (document as any).__slatePhase4?.setPageMode?.("read"),
+    },
     // Theme triggers
     ...themes.map(t => ({
       id: `theme-${t.id}`,
       title: `Apply Theme: ${t.name}`,
       category: "Theme skins",
-      icon: <Palette className="w-4 h-4 text-purple-400" />,
+      icon: Palette,
       action: () => setTheme(t)
     })),
     // Toggle focus
@@ -59,7 +133,7 @@ export default function CommandPalette({
       id: "toggle-focus",
       title: focusMode ? "Disable Zen Block Highlighting" : "Enable Zen Block Highlighting",
       category: "Reading tools",
-      icon: <Maximize2 className="w-4 h-4 text-emerald-400" />,
+      icon: Maximize2,
       action: () => setFocusMode(!focusMode)
     },
     // Toggle bionic reading
@@ -67,7 +141,7 @@ export default function CommandPalette({
       id: "toggle-bionic",
       title: bionicMode ? "Disable Bionic Reading (Eye-guider)" : "Enable Bionic Reading (Eye-guider)",
       category: "Reading tools",
-      icon: <Sliders className="w-4 h-4 text-amber-400" />,
+      icon: Sliders,
       action: () => setBionicMode(!bionicMode)
     },
     // RSVP mode
@@ -75,15 +149,71 @@ export default function CommandPalette({
       id: "open-rsvp",
       title: "Launch RSVP Speed Reader",
       category: "Reading tools",
-      icon: <Zap className="w-4 h-4 text-amber-500" />,
+      icon: Zap,
       action: () => onOpenRSVP()
     },
+    // Unified Settings deep-links
+    ...(
+      [
+        ["appearance", "Appearance & Density"],
+        ["pageview", "Page View Defaults"],
+        ["navigator", "Navigator & Tree"],
+        ["connections", "Notion & Connections"],
+        ["ai-usage-control", "AI Usage Control"],
+        ["bot-system", "Bot System Defaults"],
+        ["keyboard-shortcuts", "Keyboard Shortcuts"],
+        ["data-storage", "Data & Storage"],
+      ] as const
+    ).map(([cat, label]) => ({
+      id: `settings-${cat}`,
+      title: `Settings: ${label}`,
+      category: "Settings",
+      icon: Settings,
+      action: () => openUnifiedSettings(cat),
+    })),
+    // Bot Center commands
+    {
+      id: "open-bot-center",
+      title: "Bots: Open Bot Management Center",
+      category: "Bots",
+      icon: Bot,
+      action: () => onOpenBotCenter?.("overview")
+    },
+    {
+      id: "open-bot-approvals",
+      title: `Bots: Review Approval Queue${pendingApprovalCount > 0 ? ` (${pendingApprovalCount} pending)` : ""}`,
+      category: "Bots",
+      icon: Bot,
+      action: () => onOpenBotCenter?.("approvals")
+    },
+    {
+      id: "toggle-bot-pause",
+      title: botState.settings.globalPaused ? "Bots: Resume All Bots" : "Bots: Pause All Bots",
+      category: "Bots",
+      icon: Bot,
+      action: () => botSystem.pauseAllBots(!botState.settings.globalPaused)
+    },
+    ...botState.bots.map(b => ({
+      id: `bot-open-${b.id}`,
+      title: `Bot: ${b.name} (${b.enabled ? "Enabled" : "Configure"})`,
+      category: "Bots",
+      icon: Bot,
+      action: () => onOpenBotCenter?.("overview", b.id)
+    })),
+    // Custom Groups
+    ...customGroups.map(g => ({
+      id: `group-${g.id}`,
+      title: `Custom Group: ${g.name}`,
+      category: "Groups",
+      icon: Folder,
+      action: () => (document as any).__slateNotesNavigator?.focusGroup?.(g.id),
+    })),
     // Documents
     ...pages.map(p => ({
       id: `page-${p.id}`,
       title: `Open Page: ${p.title}`,
-      category: "Pages",
-      icon: <BookOpen className="w-4 h-4 text-blue-400" />,
+      category: p.url ? "Notion / Cached" : "Pages",
+      icon: BookOpen,
       action: () => onSelectPage(p)
     }))
   ];
@@ -124,14 +254,19 @@ export default function CommandPalette({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[15vh] bg-black/75 backdrop-blur-md animate-fade-in" id="cmd-palette-overlay">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[15vh] bg-black/75 backdrop-blur-md animate-fade-in"
+      id="cmd-palette-overlay"
+      onClick={onClose}
+    >
       <div 
-        className={`w-full max-w-xl rounded-2xl border border-white/[0.09] bg-[#202124] text-[#F1F1F1] ${theme.shadow} overflow-hidden flex flex-col`}
+        className={`w-full max-w-xl rounded-2xl border border-white/[0.11] bg-[#18181A]/94 backdrop-blur-xl text-[#F2F2F3] ${theme.shadow} overflow-hidden flex flex-col`}
         id="cmd-palette-box"
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Search input field */}
-        <div className="flex items-center border-b border-white/[0.07] p-3.5 gap-2.5 bg-[#18191B]/70">
-          <Search className="w-5 h-5 text-[#A0A0A0] shrink-0" />
+        <div className="flex items-center border-b border-white/[0.07] p-3.5 gap-2.5 bg-[#141416]/80">
+          <Search className="w-4 h-4 text-[#A1A1A6] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -141,21 +276,22 @@ export default function CommandPalette({
               setSelectedIndex(0);
             }}
             placeholder="Type a command or page title..."
-            className="w-full bg-transparent text-sm text-[#F1F1F1] focus:outline-none placeholder-[#585A60] font-sans"
+            className="w-full bg-transparent text-sm text-[#F2F2F3] focus:outline-none placeholder-[#8A8D94] font-sans"
             id="cmd-palette-input"
           />
-          <span className="text-[10px] font-mono text-[#A0A0A0] bg-white/[0.08] px-2 py-0.5 rounded shrink-0">ESC</span>
+          <span className="text-[10px] font-mono text-[#A1A1A6] bg-white/[0.07] px-2 py-0.5 rounded shrink-0">ESC</span>
         </div>
 
         {/* Action Results list */}
-        <div className="max-h-[350px] overflow-y-auto p-2 space-y-1.5 scrollbar-thin">
+        <div className="max-h-[350px] overflow-y-auto p-2 space-y-1 scrollbar-thin">
           {filtered.length === 0 ? (
-            <div className="text-center py-8 font-mono text-xs text-[#585A60]">
+            <div className="text-center py-8 font-mono text-xs text-[#8A8D94]">
               No matching commands or pages found.
             </div>
           ) : (
             filtered.map((cmd, idx) => {
               const isSelected = selectedIndex === idx;
+              const Icon = cmd.icon;
               return (
                 <button
                   key={cmd.id}
@@ -163,18 +299,18 @@ export default function CommandPalette({
                     cmd.action();
                     onClose();
                   }}
-                  className={`w-full p-2.5 rounded-lg text-left text-xs transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                  className={`w-full px-3 py-2 rounded-lg text-left text-xs transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                     isSelected 
-                      ? "bg-[rgba(255,140,50,0.14)] border border-[#FF8C32]/35 text-[#F1F1F1] font-medium" 
-                      : "border border-transparent text-[#A0A0A0] hover:bg-[#292B2E] hover:text-[#F1F1F1]"
+                      ? "bg-[rgba(255,144,56,0.14)] border border-[#FF9038]/35 text-[#F2F2F3] font-medium" 
+                      : "border border-transparent text-[#A1A1A6] hover:bg-[#303033] hover:text-[#F2F2F3]"
                   }`}
                   id={`cmd-item-${cmd.id}`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    {cmd.icon}
+                    <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-[#FF9038]" : "text-[#A1A1A6]"}`} />
                     <span className="truncate">{cmd.title}</span>
                   </div>
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-[#A0A0A0] bg-[#151618] px-1.5 py-0.5 rounded shrink-0 border border-white/[0.07]">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-[#8A8D94] bg-[#101012] px-1.5 py-0.5 rounded shrink-0 border border-white/[0.07]">
                     {cmd.category}
                   </span>
                 </button>
@@ -184,7 +320,7 @@ export default function CommandPalette({
         </div>
 
         {/* Palette Footer */}
-        <div className="p-3 border-t border-white/[0.07] bg-[#18191B] flex justify-between items-center text-[10px] font-mono text-[#585A60] select-none">
+        <div className="px-3.5 py-2.5 border-t border-white/[0.07] bg-[#141416] flex justify-between items-center text-[10px] font-mono text-[#8A8D94] select-none">
           <span>Use ↑↓ to navigate, ↵ to execute</span>
           <span>Slate Notes</span>
         </div>
